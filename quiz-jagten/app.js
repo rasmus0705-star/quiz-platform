@@ -202,7 +202,7 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
-async function keepAwake() { try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { } }
+async function keepAwake() { try { if (wakeLock && !wakeLock.released) return; wakeLock = await navigator.wakeLock?.request('screen'); wakeLock?.addEventListener('release', () => { wakeLock = null; }, { once: true }); } catch { } }
 function releaseWake() { try { wakeLock?.release(); } catch { } wakeLock = null; }
 const today = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString('sv-SE'); };
 
@@ -1075,6 +1075,7 @@ function liveHostSetup(pairCode = null) {
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
+    <label class="auto-next"><input id="phone-question-text" type="checkbox" checked><span><strong>${quizLanguage==='en'?'Show question text on phones':'Vis spørgsmålstekst på telefoner'}</strong><small class="hint">${quizLanguage==='en'?'Turn this off to show answer shapes only.':'Slå fra for kun at vise svarenes figurer.'}</small></span></label>
     <label class="auto-next"><input id="auto-next" type="checkbox" checked><span><strong>Gå automatisk videre</strong><small class="hint">Vis først svar og stilling. Gå videre efter 7 sekunder, når alle har svaret eller tiden er gået.</small></span></label>
     ${recentHost ? `<div class="resume-host-card"><p>${quizLanguage === 'en' ? `A saved game (${esc(recentHost.code)}) is available.` : `Et gemt spil (${esc(recentHost.code)}) kan fortsættes.`}</p><button class="btn" id="resume-recent-host">${quizLanguage === 'en' ? 'Continue saved game' : 'Fortsæt gemt spil'}</button></div>` : ''}
     <button class="btn primary" id="go">Opret rum</button></div>`);
@@ -1082,7 +1083,7 @@ function liveHostSetup(pairCode = null) {
   bindSetup();
   $('#board-frequency').value=String(store.get('quizjagten-board-frequency',1));
   $('#go').onclick = () => {
-    const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
+    const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.phoneQuestionText=$('#phone-question-text').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
     s.qs = pickSet(s);
     if (!s.qs.length) return toast('Ingen spørgsmål passer – vælg flere emner');
     rememberQuestions(s.qs);
@@ -1393,7 +1394,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       const { opts, correct } = optionsFor(cur);
       answers = {}; qStart = Date.now();
       const optOrder = cur.type === 'sandt_falsk' ? [0, 1] : opts.map(option => option === cur.korrekt ? 0 : cur.forkerte.indexOf(option) + 1);
-      st = { phase: 'q', qi: i, qid: cur.id, lang: quizLanguage, optOrder, total: s.qs.length, text: cur.spoergsmaal, kat: categoryName(cur.kategori), niv: cur.niveau, opts, startsAt: qStart, deadline: qStart + s.sek * 1000, sek: s.sek };
+      st = { phase: 'q', qi: i, qid: cur.id, lang: quizLanguage, optOrder, total: s.qs.length, text: cur.spoergsmaal, phoneQuestionText:s.phoneQuestionText!==false, kat: categoryName(cur.kategori), niv: cur.niveau, opts, startsAt: qStart, deadline: qStart + s.sek * 1000, sek: s.sek };
       st._correct = correct; // sendes ikke til deltagerne
       saveHostState();
       send(stripPrivate(publicState()));
@@ -1460,7 +1461,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
         } else streaks[id] = 0;
       }
       for (const id of Object.keys(players)) if (!answers[id]) streaks[id] = 0;
-      const rank = ranking(players);
+      const rank = ranking(players).map(player => ({ ...player, streak: streaks[player.id] || 0 }));
       const last = st.qi === st.total - 1;
       const revealedAnswers = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, answer.choice]));
       const revealAt = Date.now();
@@ -1700,8 +1701,14 @@ async function livePlayer(code, name, language = quizLanguage) {
   };
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
   let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0;
+  let lastPosition = null;
+  let phoneAudio=null;
+  const preparePhoneAudio=()=>{try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!phoneAudio&&AudioContext)phoneAudio=new AudioContext();if(phoneAudio?.state==='suspended')phoneAudio.resume();}catch{}};
+  const playPhoneTone=correct=>{try{preparePhoneAudio();if(!phoneAudio)return;const now=phoneAudio.currentTime,osc=phoneAudio.createOscillator(),gain=phoneAudio.createGain();osc.type='sine';osc.frequency.setValueAtTime(correct?660:260,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.07,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(phoneAudio.destination);osc.start(now);osc.stop(now+.19);}catch{}};
   keepAwake();
-  cleanup = () => { clearInterval(tick); stopHeartbeat?.(); clearTimeout(answerRetryTimer); clearTimeout(endTimer); sb.removeChannel(ch); };
+  const resumeWakeLock=()=>{if(document.visibilityState==='visible')keepAwake();};
+  document.addEventListener('visibilitychange',resumeWakeLock);
+  cleanup = () => { clearInterval(tick); stopHeartbeat?.(); clearTimeout(answerRetryTimer); clearTimeout(endTimer); document.removeEventListener('visibilitychange',resumeWakeLock); sb.removeChannel(ch); };
 
   let connectionBanner = false;
   const setConnectionBanner = visible => {
@@ -1710,7 +1717,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     if (visible && !existing) $('.screen')?.insertAdjacentHTML('afterbegin', `<p class="live-reconnect" role="status">${language === 'en' ? 'Reconnecting…' : 'Forbinder igen …'}</p>`);
     else if (!visible) existing?.remove();
   };
-  const wait = (h, p) => render(`<div class="screen">${connectionBanner ? `<p class="live-reconnect" role="status">${language === 'en' ? 'Reconnecting…' : 'Forbinder igen …'}</p>` : ''}${topbar(esc(name), code)}<div class="wait"><h1>${h}</h1><p>${p}</p></div></div>`);
+  const wait = (h, p, kind = '') => render(`<div class="screen">${connectionBanner ? `<p class="live-reconnect" role="status">${language === 'en' ? 'Reconnecting…' : 'Forbinder igen …'}</p>` : ''}${topbar(esc(name), code)}<div class="wait ${kind}"><h1>${h}</h1><p>${p}</p></div></div>`);
   function showAnswerRetry() {
     if (!pendingAnswer) return;
     if (currentState?.phase !== 'q' || currentState.qi !== pendingAnswer.qi || Date.now() >= answerDeadline) return wait('Tiden er gået', 'Venter på værtens resultat. Dit svar blev ikke bekræftet.');
@@ -1732,7 +1739,7 @@ async function livePlayer(code, name, language = quizLanguage) {
   ch.on('broadcast', { event: 'answer-ack' }, ({ payload: ack }) => {
     if (!ack || !pendingAnswer || ack.id !== id || ack.qi !== pendingAnswer.qi || ack.nonce !== pendingAnswer.nonce || ack.choice !== pendingAnswer.choice) return;
     clearTimeout(answerRetryTimer); myChoice[ack.qi] = ack.choice; pendingAnswer = null;
-    if (currentState?.phase === 'q' && currentState.qi === ack.qi) wait('Svar modtaget', 'Værten har registreret dit svar. Venter på de andre…');
+    if (currentState?.phase === 'q' && currentState.qi === ack.qi) wait(language==='en'?'Answer locked':'Svar låst', language==='en'?'Your answer is recorded. Waiting for the others…':'Værten har registreret dit svar. Venter på de andre…','answer-locked');
   });
 
   ch.on('broadcast', { event: 'state' }, ({ payload: s }) => { if (rejectedAsFull) return; gotState = true; setConnectionBanner(false); show(s); });
@@ -1829,16 +1836,16 @@ async function livePlayer(code, name, language = quizLanguage) {
     currentState = s;
     if (s.phase === 'q') {
       if (pendingAnswer?.qi === s.qi) return wait('Sender svar…', 'Venter på bekræftelse fra værten.');
-      if (myChoice[s.qi] !== undefined) return wait(language === 'en' ? 'Answer locked' : 'Svar låst', language === 'en' ? 'Your answer is recorded. Waiting for the others…' : 'Værten har registreret dit svar. Venter på de andre…');
+      if (myChoice[s.qi] !== undefined) return wait(language === 'en' ? 'Answer locked' : 'Svar låst', language === 'en' ? 'Your answer is recorded. Waiting for the others…' : 'Værten har registreret dit svar. Venter på de andre…', 'answer-locked');
       const deadline = Date.now() + (s.remaining ?? s.sek * 1000);
       answerDeadline = deadline;
-      render(`<div class="screen">${topbar(`${s.qi + 1} af ${s.total}`, '<span class="timer" id="t"></span>')}
-        <h2 class="question" style="font-size:1.25rem">${esc(s.text)}</h2>${tilesHtml(s.opts, 'big')}</div>`);
+      render(`<div class="screen live-phone-question">${topbar(`${s.qi + 1} af ${s.total}`, '<span class="timer" id="t"></span>')}
+        ${s.phoneQuestionText===false?'':`<h2 class="question" style="font-size:1.25rem">${esc(s.text)}</h2>`}${tilesHtml(s.opts, 'big')}</div>`);
       const upd = () => { const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); if ($('#t')) $('#t').textContent = left; if (!left) { clearInterval(tick); $$('.tile').forEach(t => t.disabled = true); } };
       upd(); tick = setInterval(upd, 250);
       $$('.tile').forEach(b => b.onclick = () => {
         pendingAnswer = { qi: s.qi, choice: +b.dataset.i, nonce: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}` };
-        navigator.vibrate?.(30); sendPendingAnswer();
+      if(navigator.vibrate)navigator.vibrate(30);else preparePhoneAudio();sendPendingAnswer();
       });
       return;
     }
@@ -1847,15 +1854,20 @@ async function livePlayer(code, name, language = quizLanguage) {
       const mine = s.answers && Object.prototype.hasOwnProperty.call(s.answers, id) ? s.answers[id] : myChoice[s.qi], ok = mine === s.correct, pts = s.gained?.[id] || 0;
       const pos = s.ranking.findIndex(r => r.id === id) + 1;
       const me = s.ranking.find(r => r.id === id);
-      navigator.vibrate?.(ok ? 40 : [60, 40, 60]);
-      render(`<div class="screen">${topbar(esc(name), me ? `${me.score} p` : '')}<div class="wait">
-        <h1 class="verdict ${ok ? 'ok' : 'no'}">${mine === undefined ? 'Intet svar' : ok ? `Rigtigt +${pts}` : 'Forkert'}</h1>
-        <p>Svaret var: <strong>${esc(s.opts[s.correct])}</strong></p>
-        ${pos ? `<p>Du ligger nummer ${pos} af ${s.ranking.length}</p>` : ''}</div></div>`);
+      const previousPosition=lastPosition;lastPosition=pos||lastPosition;
+      if(navigator.vibrate)navigator.vibrate(ok?40:[60,40,60]);else playPhoneTone(ok);
+      const resultClass=mine===undefined?'skip':ok?'ok':'no';
+      const movement=pos&&previousPosition&&pos<previousPosition?(language==='en'?`Up ${previousPosition-pos} place${previousPosition-pos===1?'':'s'}`:`Op ${previousPosition-pos} plads${previousPosition-pos===1?'':'er'}`):'';
+      render(`<div class="screen live-phone-reveal ${resultClass}">${topbar(esc(name), me ? `${me.score} p` : '')}<div class="wait">
+        <h1 class="verdict ${resultClass}">${mine === undefined ? (language==='en'?'No answer':'Intet svar') : ok ? `${language==='en'?'Correct':'Rigtigt'} +${pts}` : (language==='en'?'Incorrect':'Forkert')}</h1>
+        <p>${language==='en'?'The answer was:':'Svaret var:'} <strong>${esc(s.opts[s.correct])}</strong></p>
+        ${pos ? `<p>${language==='en'?'You are in place':'Du ligger nummer'} ${pos} ${language==='en'?'of':'af'} ${s.ranking.length}${movement?` · ${movement}`:''}</p>` : ''}
+        ${ok&&me?.streak>=2?`<p class="live-streak-badge">🔥 ${me.streak} ${language==='en'?'correct in a row':'rigtige i træk'}</p>`:''}</div></div>`);
       return;
     }
     if (s.phase === 'end') {
       releaseWake();
+      document.removeEventListener('visibilitychange',resumeWakeLock);
       const pos = s.ranking.findIndex(r => r.id === id) + 1;
       render(`<div class="screen">${topbar()}<h1 class="title">${pos === 1 ? 'Du vandt!' : pos ? `Du blev nummer ${pos}` : 'Spillet er slut'}</h1>
         <ol class="board">${s.ranking.map(r => `<li class="${r.id === id ? 'me' : ''}">${esc(r.name)}<span class="p">${r.score}</span></li>`).join('')}</ol><p class="hint">${quizLanguage === 'en' ? 'This quiz closes in 30 seconds if the host does not start a rematch.' : 'Quizzen lukker om 30 sekunder, hvis værten ikke starter et nyt spil.'}</p>

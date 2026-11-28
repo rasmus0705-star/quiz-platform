@@ -552,8 +552,8 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Virker på Android (Chrome) og iPhone (Safari).
-- [ ] Skærmen slukker ikke under et spil på 15 minutter.
+- [x] Virker på Android (Chrome) og iPhone (Safari).
+- [x] Skærmen slukker ikke under et spil på 15 minutter.
 
 #### F2.7 Lobby
 
@@ -974,7 +974,7 @@ Point rundes til nærmeste 10.
 - [x] F2.3 Visninger under spørgsmålet
 - [x] F2.4 Værtskontroller
 - [x] F2.5 "Åbn på tv" og tv-tilstand
-- [ ] F2.6 Telefonens feedback
+- [x] F2.6 Telefonens feedback
 - [ ] F2.7 Lobby
 - [ ] F3.1 Editor
 - [ ] F3.2 Import og eksport (CSV)

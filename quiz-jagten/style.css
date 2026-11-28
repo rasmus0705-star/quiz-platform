@@ -210,6 +210,23 @@ p.lead { color: var(--daemp); margin: 0; }
 .wait { text-align: center; padding: 18vh 0; }
 .wait h1 { font-size: 2.2rem; margin: 0 0 8px; }
 .wait p { color: var(--daemp); }
+.wait.answer-locked h1::after { content: ""; display: inline-block; width: 1.4em; text-align: left; animation: answer-wait-dots 1.2s steps(4,end) infinite; }
+@keyframes answer-wait-dots { 0%,20% { content: ""; } 40% { content: "."; } 60% { content: ".."; } 80%,100% { content: "..."; } }
+.screen.live-phone-question { max-width: 760px; padding-top: max(18px,env(safe-area-inset-top)); }
+.live-phone-question .tiles.big .tile { min-height: clamp(82px,12vh,112px); border: 1px solid rgba(255,255,255,.18); font-size: clamp(1.15rem,4.5vw,1.55rem); }
+.live-phone-question .tile.a0 { background: var(--answer-a); color: #fff; }
+.live-phone-question .tile.a1 { background: var(--answer-b); color: #fff; }
+.live-phone-question .tile.a2 { background: var(--answer-c); color: var(--answer-c-text); }
+.live-phone-question .tile.a3 { background: var(--answer-d); color: #fff; }
+.live-phone-question .tile .shape { font-size: 1.3em; }
+.screen.live-phone-reveal { width: 100%; max-width: none; min-height: 100dvh; display: grid; align-content: center; padding: max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); }
+.live-phone-reveal.ok { background: radial-gradient(ellipse at center,rgba(43,197,115,.28),rgba(13,15,20,.98) 78%); }
+.live-phone-reveal.no { background: radial-gradient(ellipse at center,rgba(255,114,122,.25),rgba(13,15,20,.98) 78%); }
+.live-phone-reveal.skip { background: radial-gradient(ellipse at center,rgba(232,200,74,.18),rgba(13,15,20,.98) 78%); }
+.live-phone-reveal .wait { padding: 8vh 0; }
+.live-phone-reveal .verdict { font-size: clamp(2rem,9vw,3.5rem); }
+.live-streak-badge { display: inline-block; padding: 8px 16px; border-radius: 999px; background: rgba(232,200,74,.16); color: var(--gold-2)!important; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .wait.answer-locked h1::after { animation: none; content: "…"; } }
 .live-intro { min-height: min(72vh, 760px); display: grid; place-items: center; text-align: center; overflow: hidden; }
 .intro-content { width: min(100%, 900px); padding: 36px 20px; animation: intro-in .55s cubic-bezier(.2,.8,.2,1) both; }
 .intro-kicker { color: var(--guld); font-weight: 900; letter-spacing: .2em; font-size: clamp(.8rem, 1.5vw, 1.1rem); }
