@@ -68,3 +68,53 @@ test('editor creates and exports timeline drafts when the timeline has no cards 
   const timeline = JSON.parse(require('node:fs').readFileSync(await download.path(), 'utf8'));
   expect(timeline.at(-1)).toMatchObject({ event: 'Testbegivenheden finder sted', status: 'draft', source_url: '' });
 });
+
+test('CSV parser supports UTF-8 BOM, commas, quotes and embedded newlines', async ({ page }) => {
+  await page.goto('/editor.html');
+  const result = await page.evaluate(() => window.QJCSV.parse('\uFEFFtype,text,correct,category,difficulty,explanation,status\r\nmc,"A question, with a comma","Answer","Historie",1,"Line one\nLine two",draft'));
+  expect(result.delimiter).toBe(',');
+  expect(result.rows[0].values.text).toBe('A question, with a comma');
+  expect(result.rows[0].values.explanation).toBe('Line one\nLine two');
+});
+
+test('provided Excel templates preview and import without row errors', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.locator('#csv-file').setInputFiles('../docs/quizjagten/data/spoergsmaal-skabelon.csv');
+  await expect(page.locator('#csv-summary')).toContainText('0 med fejl');
+  await expect(page.locator('#csv-preview-rows tr')).toHaveCount(3);
+  await page.locator('#apply-csv').click();
+  await expect(page.locator('#toast')).toContainText('3 gyldige CSV-rækker');
+  await expect(page.locator('#item-count')).toContainText('1705 af 1705');
+
+  await page.locator('[data-kind="timeline"]').click();
+  await page.locator('#csv-file').setInputFiles('../docs/quizjagten/data/tidslinje-kort-udkast.csv');
+  await expect(page.locator('#csv-summary')).toContainText('0 med fejl');
+  await page.locator('#apply-csv').click();
+  await expect(page.locator('#toast')).toContainText('37 gyldige CSV-rækker');
+  await expect(page.locator('#item-count')).toContainText('37 af 37');
+  const timelineDownloadPromise = page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const timelineDownload = await timelineDownloadPromise;
+  const timelineCsv = require('node:fs').readFileSync(await timelineDownload.path(), 'utf8');
+  const timelineParsed = await page.evaluate(text => window.QJCSV.parse(text), timelineCsv);
+  expect(timelineParsed.headers).toContain('source_url');
+  expect(timelineParsed.rows).toHaveLength(37);
+
+  await page.locator('[data-kind="questions"]').click();
+  const questionDownloadPromise = page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const questionDownload = await questionDownloadPromise;
+  const questionParsed = await page.evaluate(text => window.QJCSV.parse(text), require('node:fs').readFileSync(await questionDownload.path(), 'utf8'));
+  expect(questionParsed.headers).toContain('text_en');
+  expect(questionParsed.rows.length).toBeGreaterThan(1702);
+});
+
+test('CSV preview skips invalid rows and reports their line numbers', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.locator('#csv-file').setInputFiles({ name: 'bad.csv', mimeType: 'text/csv', buffer: Buffer.from('type;text;option_a;option_b;option_c;option_d;correct;category;difficulty;explanation;source;tags;status\nmc;Valid question;A;B;C;D;A;Historie;1;Fact;;;draft\nmc;Broken question;A;A;C;D;Z;Unknown;8;;;;draft', 'utf8') });
+  await expect(page.locator('#csv-summary')).toContainText('1 nye, 0 opdateret, 1 med fejl');
+  await expect(page.locator('#csv-preview-rows tr').nth(1).locator('td').first()).toHaveText('3');
+  await expect(page.locator('#csv-preview-rows tr').nth(1).locator('td').last()).toContainText('Emnet genkendes ikke');
+  await page.locator('#apply-csv').click();
+  await expect(page.locator('#item-count')).toContainText('1703 af 1703');
+});

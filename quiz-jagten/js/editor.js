@@ -12,6 +12,7 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const state = { da: [], en: [], timeline: [], kind: 'questions', selectedId: null, draftLoaded: false, timelineMissing: false };
   let toastTimer = null;
+  let pendingImport = null;
 
   function toast(message) {
     const node = $('#toast'); node.textContent = message; node.classList.add('show');
@@ -235,6 +236,150 @@
     if (kind === 'timeline' || kind === 'all') download('timeline.json', state.timeline);
     toast(kind === 'all' ? 'Tre JSON-filer er sendt til browserens overførsler.' : 'JSON-filen er sendt til browserens overførsler.');
   }
+  const QUESTION_CSV_FIELDS = ['id','type','text','option_a','option_b','option_c','option_d','correct','category','difficulty','explanation','source','tags','status','text_en','option_a_en','option_b_en','option_c_en','option_d_en','correct_en','explanation_en'];
+  const TIMELINE_CSV_FIELDS = ['id','event','event_en','year','month','day','category','region','difficulty','is_anchor','explanation','explanation_en','source_url','status'];
+  const normalizeText = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('da').replace(/\s+/g, ' ').trim();
+  function categoryKey(value) {
+    const normalized = normalizeText(value).replace(/[\s-]+/g, '_');
+    const aliases = { sprog_og_kultur: 'sprog_kultur', mad_og_drikke: 'mad_drikke' };
+    return aliases[normalized] || Object.keys(CATEGORIES).find(key => normalizeText(key) === normalized || normalizeText(CATEGORIES[key]).replace(/[\s-]+/g, '_') === normalized) || '';
+  }
+  function nextQuestionId(category, reserved) {
+    const prefix = QUESTION_PREFIXES[category] || 'bla';
+    let index = Math.max(0, ...state.da.filter(item => item.id.startsWith(`${prefix}-`)).map(item => Number(item.id.slice(prefix.length + 1)) || 0));
+    let id;
+    do { id = `${prefix}-${String(++index).padStart(4, '0')}`; } while (state.da.some(item => item.id === id) || reserved.has(id));
+    reserved.add(id); return id;
+  }
+  function nextTimelineId(reserved) {
+    let index = Math.max(0, ...state.timeline.map(item => Number(item.id.match(/^tl-(\d+)$/)?.[1]) || 0));
+    let id;
+    do { id = `tl-${String(++index).padStart(4, '0')}`; } while (state.timeline.some(item => item.id === id) || reserved.has(id));
+    reserved.add(id); return id;
+  }
+  function csvRecord(row, kind, reservedIds, seenText) {
+    const value = key => String(row.values[key] ?? '').trim();
+    const errors = [];
+    if (row.columnCount !== row.expectedColumns) errors.push('Antallet af felter passer ikke til overskrifterne. Kontrollér separator og citationstegn.');
+    if (kind === 'questions') {
+      const title = value('text'), category = categoryKey(value('category'));
+      let type = value('type').toLocaleLowerCase('da');
+      if (type === 'year') type = 'fri';
+      if (!['mc','fri','sandt_falsk'].includes(type)) errors.push('Type skal være mc, year/fri eller sandt_falsk.');
+      if (!title) errors.push('Spørgsmålsteksten mangler.');
+      if (!category) errors.push('Emnet genkendes ikke. Brug et af appens ni emner.');
+      const correct = value('correct');
+      if (!correct) errors.push('Det rigtige svar mangler.');
+      const wrong = ['option_a','option_b','option_c','option_d'].filter(key => value(key)).map(key => value(key)).filter(option => option !== correct);
+      if (type === 'mc') {
+        const options = ['option_a','option_b','option_c','option_d'].map(value);
+        if (options.some(option => !option)) errors.push('Flere svar kræver fire udfyldte svarmuligheder.');
+        if (!options.includes(correct)) errors.push('Det rigtige svar skal være en af de fire svarmuligheder.');
+        if (new Set(options.map(normalizeText)).size !== 4) errors.push('De fire svarmuligheder skal være forskellige.');
+      }
+      const difficulty = Number(value('difficulty'));
+      if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
+      const status = value('status') || 'draft';
+      if (!QUESTION_STATUSES.includes(status)) errors.push('Status skal være draft, review, live eller retired.');
+      if (status === 'live' && (!value('source') || !value('explanation') || !value('text_en') || !value('correct_en') || !value('explanation_en'))) errors.push('Et live-spørgsmål kræver kilde, forklaring og dansk/engelsk spørgsmål og svar.');
+      const duplicateKey = normalizeText(title);
+      if (duplicateKey && seenText.has(duplicateKey)) errors.push('Spørgsmålsteksten findes allerede i denne CSV.');
+      if (duplicateKey) seenText.add(duplicateKey);
+      const existing = state.da.find(item => (value('id') && item.id === value('id')) || normalizeText(item.spoergsmaal) === duplicateKey);
+      const id = existing?.id || value('id') || nextQuestionId(category || 'blandet', reservedIds);
+      if (value('id') && !existing && state.da.some(item => item.id === value('id'))) errors.push(`ID'et ${value('id')} er allerede brugt.`);
+      if (!/^[a-z]{3}-\d{4}$/.test(id)) errors.push('ID skal have formatet emn-0001.');
+      const answers = type === 'mc' ? ['option_a','option_b','option_c','option_d'].map(value).filter(option => option && option !== correct) : [];
+      const record = { id, kategori: category, niveau: difficulty, type, status, spoergsmaal: title, korrekt: correct, forkerte: answers, forklaring: value('explanation'), source: value('source'), tags: value('tags').split(',').map(tag => tag.trim()).filter(Boolean) };
+      const translation = { ...(state.en.find(item => item.id === id) || {}), id, kategori: category, niveau: difficulty, type, status,
+        spoergsmaal: value('text_en') || (state.en.find(item => item.id === id)?.spoergsmaal || ''),
+        korrekt: value('correct_en') || (state.en.find(item => item.id === id)?.korrekt || ''),
+        forkerte: type === 'mc' ? ['option_a_en','option_b_en','option_c_en','option_d_en'].map(value).filter(option => option && option !== value('correct_en')) : [],
+        forklaring: value('explanation_en') || (state.en.find(item => item.id === id)?.forklaring || ''), source: value('source'), tags: record.tags };
+      if (type === 'mc' && value('text_en') && translation.forkerte.length !== 3) errors.push('Udfyld fire engelske svarmuligheder, når den engelske tekst er med.');
+      return { row: row.line, kind, action: existing ? 'Opdateres' : 'Ny', record, translation, error: [...new Set(errors)].join(' ') };
+    }
+    const event = value('event'), year = Number(value('year')), category = value('category'), difficulty = Number(value('difficulty'));
+    if (!event) errors.push('Begivenhedsteksten mangler.');
+    if (!Number.isInteger(year) || year < 1000 || year > new Date().getFullYear()) errors.push(`Årstallet skal være mellem 1000 og ${new Date().getFullYear()}.`);
+    if (!category) errors.push('Kategori mangler.');
+    if (!['dk','world'].includes(value('region'))) errors.push('Region skal være dk eller world.');
+    if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
+    const month = value('month') ? Number(value('month')) : null, day = value('day') ? Number(value('day')) : null;
+    if (month != null && (!Number.isInteger(month) || month < 1 || month > 12)) errors.push('Måned skal være fra 1 til 12 eller tom.');
+    if (day != null && (!Number.isInteger(day) || day < 1 || day > 31)) errors.push('Dag skal være fra 1 til 31 eller tom.');
+    const status = value('status') || 'draft';
+    if (!TIMELINE_STATUSES.includes(status)) errors.push('Status skal være draft, review, live eller retired.');
+    if (status === 'live' && !value('source_url')) errors.push('Et live-kort kræver en kilde-URL.');
+    const duplicateKey = normalizeText(event);
+    if (duplicateKey && seenText.has(duplicateKey)) errors.push('Begivenheden findes allerede i denne CSV.');
+    if (duplicateKey) seenText.add(duplicateKey);
+    const existing = state.timeline.find(item => (value('id') && item.id === value('id')) || normalizeText(item.event) === duplicateKey);
+    const id = existing?.id || value('id') || nextTimelineId(reservedIds);
+    if (!/^tl-[a-z0-9-]+$/.test(id)) errors.push('ID skal starte med tl-.');
+    const anchor = value('is_anchor').toLocaleLowerCase('da');
+    if (anchor && !['true','false','1','0','ja','nej'].includes(anchor)) errors.push('Startkort skal være true/false, 1/0 eller ja/nej.');
+    const record = { id, event, event_en: value('event_en'), year, month, day, category, region: value('region'), difficulty, is_anchor: ['true','1','ja'].includes(anchor), explanation: value('explanation'), explanation_en: value('explanation_en'), source_url: value('source_url'), status };
+    return { row: row.line, kind, action: existing ? 'Opdateres' : 'Ny', record, error: [...new Set(errors)].join(' ') };
+  }
+  function prepareCsv(text) {
+    const parsed = window.QJCSV.parse(text);
+    const headers = parsed.headers;
+    const kind = headers.includes('event') && headers.includes('year') ? 'timeline' : headers.includes('text') && headers.includes('correct') ? 'questions' : '';
+    if (!kind) throw new Error('Kolonneoverskrifterne ligner hverken spørgsmålsskabelonen eller tidslinjeskabelonen.');
+    const required = kind === 'timeline' ? ['event','year','category','region','difficulty','status'] : ['type','text','correct','category','difficulty','explanation','status'];
+    const missing = required.filter(header => !headers.includes(header));
+    if (missing.length) throw new Error(`Disse kolonner mangler: ${missing.join(', ')}.`);
+    const reserved = new Set(), seen = new Set();
+    const rows = parsed.rows.map(row => csvRecord({ ...row, expectedColumns: parsed.headers.length }, kind, reserved, seen));
+    pendingImport = { kind, rows: rows.filter(row => !row.error) };
+    const created = rows.filter(row => !row.error && row.action === 'Ny').length;
+    const updated = rows.filter(row => !row.error && row.action === 'Opdateres').length;
+    const invalid = rows.filter(row => row.error).length;
+    $('#csv-summary').textContent = `${created} nye, ${updated} opdateret, ${invalid} med fejl. ${rows.length} rækker i alt.`;
+    $('#csv-preview-rows').innerHTML = rows.map(row => `<tr><td>${row.row}</td><td class="${row.error ? 'csv-row-error' : 'csv-row-ready'}">${esc(row.error ? 'Fejl' : row.action)}</td><td>${esc(row.record.spoergsmaal || row.record.event)}</td><td class="csv-row-error">${esc(row.error)}</td></tr>`).join('');
+    $('#apply-csv').disabled = !pendingImport.rows.length;
+    $('#csv-preview').hidden = false; $('#csv-preview').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function applyCsv() {
+    if (!pendingImport?.rows.length) return;
+    const { kind, rows } = pendingImport;
+    for (const item of rows) {
+      if (kind === 'questions') {
+        const index = state.da.findIndex(record => record.id === item.record.id);
+        if (index < 0) state.da.push(item.record); else state.da[index] = item.record;
+        const enIndex = state.en.findIndex(record => record.id === item.translation.id);
+        if (enIndex < 0) state.en.push(item.translation); else state.en[enIndex] = item.translation;
+      } else {
+        const index = state.timeline.findIndex(record => record.id === item.record.id);
+        if (index < 0) state.timeline.push(item.record); else state.timeline[index] = item.record;
+      }
+    }
+    state.kind = kind; state.selectedId = rows[0]?.record.id || null;
+    document.querySelectorAll('.dataset-tab').forEach(button => button.classList.toggle('active', button.dataset.kind === kind));
+    pendingImport = null; $('#csv-preview').hidden = true; saveDraft(); renderList(); renderForm();
+    toast(`${rows.length} gyldige CSV-rækker er lagt i den lokale kladde.`);
+  }
+  async function importCsvFile(file) {
+    if (!file) return;
+    try { prepareCsv(await file.text()); }
+    catch (error) { pendingImport = null; $('#csv-preview').hidden = true; showNotice(`CSV kunne ikke indlæses: ${error.message}`); }
+  }
+  function exportCsv() {
+    const kind = state.kind;
+    const rows = kind === 'questions' ? state.da.map(item => {
+      const en = englishItem(item.id) || {};
+      const options = [...(item.forkerte || [])]; while (options.length < 3) options.push('');
+      const enOptions = [...(en.forkerte || [])]; while (enOptions.length < 3) enOptions.push('');
+      return { id: item.id, type: item.type, text: item.spoergsmaal, option_a: item.type === 'mc' ? item.korrekt : '', option_b: options[0], option_c: options[1], option_d: options[2], correct: item.korrekt, category: CATEGORIES[item.kategori] || item.kategori, difficulty: item.niveau, explanation: item.forklaring, source: item.source, tags: (item.tags || []).join(', '), status: item.status,
+        text_en: en.spoergsmaal, option_a_en: item.type === 'mc' ? en.korrekt : '', option_b_en: enOptions[0], option_c_en: enOptions[1], option_d_en: enOptions[2], correct_en: en.korrekt, explanation_en: en.forklaring };
+    }) : state.timeline;
+    const headers = kind === 'questions' ? QUESTION_CSV_FIELDS : TIMELINE_CSV_FIELDS;
+    const data = kind === 'timeline' ? rows.map(item => ({ id: item.id, event: item.event, event_en: item.event_en, year: item.year, month: item.month, day: item.day, category: item.category, region: item.region, difficulty: item.difficulty, is_anchor: item.is_anchor, explanation: item.explanation, explanation_en: item.explanation_en, source_url: item.source_url, status: item.status })) : rows;
+    const url = URL.createObjectURL(new Blob([window.QJCSV.stringify(headers, data)], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = kind === 'questions' ? 'spoergsmaal.csv' : 'tidslinjekort.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('CSV-filen er sendt til browserens overførsler.');
+  }
   function switchKind(kind) {
     state.kind = kind; state.selectedId = null;
     document.querySelectorAll('.dataset-tab').forEach(button => button.classList.toggle('active', button.dataset.kind === kind));
@@ -261,6 +406,11 @@
   $('#new-item').addEventListener('click', addItem);
   document.querySelectorAll('.dataset-tab').forEach(button => button.addEventListener('click', () => switchKind(button.dataset.kind)));
   document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => { exportData(button.dataset.export); $('.export-menu').open = false; }));
+  $('#import-csv').addEventListener('click', () => $('#csv-file').click());
+  $('#csv-file').addEventListener('change', event => { importCsvFile(event.target.files[0]); event.target.value = ''; });
+  $('#apply-csv').addEventListener('click', applyCsv);
+  $('#cancel-csv').addEventListener('click', () => { pendingImport = null; $('#csv-preview').hidden = true; });
+  $('#export-csv').addEventListener('click', exportCsv);
   $('#clear-draft').addEventListener('click', () => {
     if (!confirm('Slet de lokale editorændringer og hent JSON-filerne fra repoet igen?')) return;
     localStorage.removeItem(DRAFT_KEY); location.reload();

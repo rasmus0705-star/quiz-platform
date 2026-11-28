@@ -9,6 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="editor.css">
+  <script defer src="js/editor-csv.js"></script>
   <script defer src="js/editor.js"></script>
 </head>
 <body>
@@ -16,6 +17,9 @@
     <div><a class="editor-brand" href="index.html">Quizjagten</a><span class="editor-subtitle">Indholdseditor</span></div>
     <div class="header-actions">
       <span id="draft-state" class="draft-state" role="status">Indlæser…</span>
+      <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+      <button class="button quiet" id="import-csv" type="button">Importér CSV</button>
+      <button class="button quiet" id="export-csv" type="button">Eksportér CSV</button>
       <button class="button quiet" id="clear-draft" type="button">Nulstil lokale ændringer</button>
       <details class="export-menu"><summary class="button primary">Eksportér JSON</summary><div class="export-options">
         <button type="button" data-export="da">Spørgsmål · dansk</button>
@@ -31,6 +35,10 @@
       <button type="button" class="dataset-tab" data-kind="timeline">Tidslinjekort</button>
     </nav>
     <p class="editor-notice" id="editor-notice" role="status" hidden></p>
+    <section class="csv-preview" id="csv-preview" aria-live="polite" hidden>
+      <div class="csv-preview-heading"><div><h2>Forhåndsvis CSV</h2><p id="csv-summary"></p></div><div class="form-actions"><button class="button primary" id="apply-csv" type="button">Importér gyldige rækker</button><button class="button quiet" id="cancel-csv" type="button">Annuller</button></div></div>
+      <div class="csv-table-wrap"><table><thead><tr><th>Række</th><th>Resultat</th><th>Indhold</th><th>Fejl</th></tr></thead><tbody id="csv-preview-rows"></tbody></table></div>
+    </section>
     <div class="editor-workspace">
       <aside class="item-sidebar">
         <div class="sidebar-heading"><h1 id="list-heading">Spørgsmål</h1><button class="button primary" id="new-item" type="button">+ Nyt</button></div>

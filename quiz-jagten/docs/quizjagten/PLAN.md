@@ -977,7 +977,7 @@ Point rundes til nærmeste 10.
 - [x] F2.6 Telefonens feedback
 - [x] F2.7 Lobby
 - [x] F3.1 Editor
-- [ ] F3.2 Import og eksport (CSV)
+- [x] F3.2 Import og eksport (CSV)
 - [ ] F3.3 Validering
 - [ ] F3.4 Kvalitetskø
 - [ ] F3.5 Automatisk sværhedsgrad
