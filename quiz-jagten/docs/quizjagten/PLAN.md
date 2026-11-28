@@ -432,8 +432,8 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Testspillere kan tilføjes i lobbyen og spiller et helt spil.
-- [ ] Menuen er usynlig uden `?debug=1`.
+- [x] Testspillere kan tilføjes i lobbyen og spiller et helt spil.
+- [x] Menuen er usynlig uden `?debug=1`.
 
 #### F1.5 Automatisk live-test (Playwright)
 
@@ -966,7 +966,7 @@ Point rundes til nærmeste 10.
 - [x] F1.1 Genforbindelse for spillere
 - [x] F1.2 Værten kan genoptage spillet
 - [x] F1.3 Tilstedeværelse
-- [ ] F1.4 Testspillere
+- [x] F1.4 Testspillere
 - [ ] F1.5 Automatisk live-test
 - [ ] F1.6 Grænser for antal spillere
 - [ ] F2.1 Pointtavle-motor

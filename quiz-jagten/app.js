@@ -1093,6 +1093,8 @@ async function liveHost(s, recovery = null) {
   const players = recovery?.players && typeof recovery.players === 'object' ? recovery.players : {}; // id -> {name, score, online}
   Object.values(players).forEach(player => { player.online = false; });
   const removedPlayers = new Set(Array.isArray(recovery?.removedPlayers) ? recovery.removedPlayers : []);
+  const debugEnabled = new URLSearchParams(location.search).get('debug') === '1';
+  const testBotTimers = new Map();
   let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
   let answers = recovery?.answers && typeof recovery.answers === 'object' ? recovery.answers : {};
   let qStart = Number.isFinite(recovery?.startsAt) ? recovery.startsAt : Number.isFinite(recovery?.qStart) ? recovery.qStart : 0;
@@ -1150,7 +1152,7 @@ async function liveHost(s, recovery = null) {
     showControls();
   };
   document.addEventListener('keydown',onHostKey); document.addEventListener('mousemove',showControls); showControls();
-  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(controlsTimer); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
+  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
 
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
   const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
@@ -1169,7 +1171,7 @@ async function liveHost(s, recovery = null) {
     const ps = ch.presenceState();
     const now = Date.now();
     const previouslyOnline = new Set(online().map(([id]) => id));
-    Object.values(players).forEach(p => p.online = false);
+    Object.values(players).forEach(p => { if (!p.testBot) p.online = false; });
     for (const [id, metas] of Object.entries(ps)) {
       if (id === 'host' || removedPlayers.has(id)) continue;
       const m = metas[0] || {};
@@ -1215,7 +1217,9 @@ async function liveHost(s, recovery = null) {
       saveHostState();
     }
   });
-  ch.on('broadcast', { event: 'answer' }, ({ payload: a }) => {
+  ch.on('broadcast', { event: 'answer' }, ({ payload: a }) => acceptAnswer(a));
+
+  function acceptAnswer(a) {
     if (!a || typeof a.id !== 'string' || !a.id || !Number.isInteger(a.qi) || !Number.isInteger(a.choice)) return;
     if (st.phase !== 'q' || a.qi !== st.qi) return;
     if (Date.now() >= st.deadline) { reveal('timeout'); return; }
@@ -1230,7 +1234,68 @@ async function liveHost(s, recovery = null) {
     updateCount();
     acknowledge(answers[a.id]);
     revealIfEveryoneOnlineAnswered();
-  });
+  }
+
+  function startTestBot(id) {
+    const player = players[id];
+    if (!player?.testBot) return;
+    player.online = true;
+    player.lastSeen = Date.now();
+    const timer = testBotTimers.get(id) || {};
+    if (!timer.heartbeat) timer.heartbeat = setInterval(() => {
+      if (!players[id]?.testBot) return stopTestBot(id);
+      players[id].online = true;
+      players[id].lastSeen = Date.now();
+    }, 5000);
+    testBotTimers.set(id, timer);
+  }
+
+  function stopTestBot(id) {
+    const timer = testBotTimers.get(id);
+    if (timer) { clearInterval(timer.heartbeat); clearTimeout(timer.answer); testBotTimers.delete(id); }
+  }
+
+  function clearTestBotAnswers() {
+    for (const timer of testBotTimers.values()) { clearTimeout(timer.answer); timer.answer = null; }
+  }
+
+  function scheduleTestBotAnswers() {
+    clearTestBotAnswers();
+    if (st.phase !== 'q' || !Array.isArray(st.opts) || !st.opts.length) return;
+    const correct = Number.isInteger(st._correct) ? st._correct : st.opts.indexOf(cur?.korrekt);
+    for (const [id, player] of Object.entries(players)) {
+      if (!player.testBot || !player.online || answers[id]) continue;
+      const timer = testBotTimers.get(id) || {};
+      const remaining = Math.max(0, st.deadline - Date.now());
+      if (remaining < 250) continue;
+      const delay = Math.floor(300 + Math.random() * Math.max(1, remaining - 550));
+      timer.answer = setTimeout(() => {
+        if (st.phase !== 'q' || answers[id] || !players[id]?.online) return;
+        const isCorrect = Math.random() < 0.6 && correct >= 0;
+        const wrong = st.opts.map((_, index) => index).filter(index => index !== correct);
+        const choice = isCorrect ? correct : wrong[Math.floor(Math.random() * wrong.length)];
+        if (Number.isInteger(choice)) acceptAnswer({ id, qi: st.qi, choice, nonce: `test-${st.qi}-${Date.now()}` });
+      }, delay);
+      testBotTimers.set(id, timer);
+    }
+  }
+
+  function addTestPlayers() {
+    if (!debugEnabled || st.phase !== 'lobby') return;
+    const existing = new Set(Object.values(players).filter(player => player.testBot).map(player => player.botIndex));
+    for (let index = 1; index <= 8; index++) {
+      if (existing.has(index)) continue;
+      const id = `test-${crypto.randomUUID()}`;
+      players[id] = {
+        name: quizLanguage === 'en' ? `Test player ${index}` : `Testspiller ${index}`,
+        score: 0, online: true, lastSeen: Date.now(), language: quizLanguage,
+        testBot: true, botIndex: index,
+      };
+      startTestBot(id);
+    }
+    lobby();
+    saveHostState();
+  }
 
   await new Promise((res, rej) => ch.subscribe(async status => {
     if (status === 'SUBSCRIBED') { await ch.track({ role: 'host' }); res(); }
@@ -1246,10 +1311,13 @@ async function liveHost(s, recovery = null) {
         <div><p class="lead">Gå ind på</p><p class="joinurl">${esc(location.host + location.pathname)}</p>
           <p class="lead">og tast koden</p><div class="roomcode" id="roomcode">${code}</div><div id="qr"></div></div>
         <div><h1 class="title" id="pc"></h1><div class="names" id="names"></div>
+          ${debugEnabled ? `<details class="debug-test-players"><summary>${quizLanguage === 'en' ? 'Testing tools' : 'Testværktøjer'}</summary><button class="btn" id="add-test-players" type="button">${quizLanguage === 'en' ? 'Add 8 test players' : 'Tilføj 8 testspillere'}</button></details>` : ''}
           <button class="btn primary" id="start" disabled>Start quizzen</button>
           <p class="explain" style="margin-top:12px">${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål</p></div></div></div>`);
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => nextQ(0);
+      const addBots = $('#add-test-players');
+      if (addBots) addBots.onclick = addTestPlayers;
     }
     $('#pc').textContent = connected.length
       ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} total` : `${connected.length} tilsluttet · ${list.length} deltagere`)
@@ -1261,6 +1329,7 @@ async function liveHost(s, recovery = null) {
 
   function removePlayer(id) {
     if (st.phase !== 'lobby' || !players[id]) return;
+    stopTestBot(id);
     removedPlayers.add(id);
     delete players[id]; delete answers[id]; delete streaks[id];
     ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } });
@@ -1301,6 +1370,7 @@ async function liveHost(s, recovery = null) {
     clearInterval(tick);
     const upd = () => { const left = Math.ceil((st.deadline - Date.now()) / 1000); if ($('#t')) $('#t').textContent = Math.max(0, left); if (left <= 0) reveal('timeout'); };
     upd(); tick = setInterval(upd, 250);
+    scheduleTestBotAnswers();
   }
   function updateCount() {
     const connected = online();
@@ -1319,6 +1389,7 @@ async function liveHost(s, recovery = null) {
   }
   function reveal(cause = 'manual', restoring = false) {
     if (st.phase !== (restoring ? 'reveal' : 'q')) return;
+    clearTestBotAnswers();
     clearInterval(tick);
     let correct, gained, counts;
     if (restoring) {
@@ -1332,7 +1403,7 @@ async function liveHost(s, recovery = null) {
       correct = st._correct; gained = {}; counts = st.opts.map(() => 0);
       for (const [id, a] of Object.entries(answers)) {
         if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++;
-        logAnswer(cur.id, a.choice === correct);
+        if (!players[id]?.testBot) logAnswer(cur.id, a.choice === correct);
         if (a.choice === correct) {
           streaks[id] = (streaks[id] || 0) + 1;
           const bonus = streaks[id] >= 2 ? 100 * Math.min(streaks[id], 5) : 0;
@@ -1452,6 +1523,7 @@ async function liveHost(s, recovery = null) {
     else if (st.phase === 'q') { updateCount(); revealIfEveryoneOnlineAnswered(); }
     saveHostState();
   }, 1000);
+  Object.entries(players).forEach(([id, player]) => { if (player.testBot) startTestBot(id); });
   if (recovery) {
     if (st.phase === 'lobby') lobby();
     else if (st.phase === 'q') nextQ(st.qi, true);
