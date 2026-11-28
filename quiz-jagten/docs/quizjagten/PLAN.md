@@ -455,7 +455,7 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Loftet virker og kan ændres ét sted i koden.
+- [x] Loftet virker og kan ændres ét sted i koden.
 
 ---
 
@@ -968,7 +968,7 @@ Point rundes til nærmeste 10.
 - [x] F1.3 Tilstedeværelse
 - [x] F1.4 Testspillere
 - [x] F1.5 Automatisk live-test
-- [ ] F1.6 Grænser for antal spillere
+- [x] F1.6 Grænser for antal spillere
 - [ ] F2.1 Pointtavle-motor
 - [ ] F2.2 Storskærmens forløb
 - [ ] F2.3 Visninger under spørgsmålet

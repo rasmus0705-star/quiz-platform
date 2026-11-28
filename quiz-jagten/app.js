@@ -6,6 +6,7 @@ const CFG = Object.assign({
   APP_NAVN: 'Quizjagten', VIS_KLADDER: false,
   SUPABASE_URL: '', SUPABASE_ANON_KEY: '', LIVE_SEKUNDER: 20
 }, window.QUIZ_CONFIG || {});
+const MAX_LIVE_PLAYERS = 50;
 
 const KAT = {
   historie: 'Historie', geografi: 'Geografi', natur: 'Natur', sport: 'Sport',
@@ -1093,6 +1094,7 @@ async function liveHost(s, recovery = null) {
   const players = recovery?.players && typeof recovery.players === 'object' ? recovery.players : {}; // id -> {name, score, online}
   Object.values(players).forEach(player => { player.online = false; });
   const removedPlayers = new Set(Array.isArray(recovery?.removedPlayers) ? recovery.removedPlayers : []);
+  const rejectedPlayers = new Set();
   const debugEnabled = new URLSearchParams(location.search).get('debug') === '1';
   const testBotTimers = new Map();
   let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
@@ -1157,6 +1159,12 @@ async function liveHost(s, recovery = null) {
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
   const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
+  const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
+  const rejectFullPlayer = id => {
+    if (!id || rejectedPlayers.has(id)) return;
+    rejectedPlayers.add(id);
+    ch.send({ type: 'broadcast', event: 'room-full', payload: { id, limit: MAX_LIVE_PLAYERS } });
+  };
   let storageWarningShown = false;
   const saveHostState = () => {
     const saved = window.QJHostState?.save({ code, setup: s, players, removedPlayers: [...removedPlayers], state: st, answers, startsAt: qStart, qStart, streaks, boardView, boardMuted });
@@ -1174,6 +1182,10 @@ async function liveHost(s, recovery = null) {
     Object.values(players).forEach(p => { if (!p.testBot) p.online = false; });
     for (const [id, metas] of Object.entries(ps)) {
       if (id === 'host' || removedPlayers.has(id)) continue;
+      if (!players[id] && (rejectedPlayers.has(id) || roomPlayerCount() >= MAX_LIVE_PLAYERS)) {
+        rejectFullPlayer(id);
+        continue;
+      }
       const m = metas[0] || {};
       players[id] = players[id] || { name: String(m.name || 'Gæst').slice(0, 16), score: 0, lastSeen: now };
       players[id].language = m.language === 'en' ? 'en' : 'da';
@@ -1190,6 +1202,10 @@ async function liveHost(s, recovery = null) {
     const id = typeof hello?.playerId === 'string' ? hello.playerId.slice(0, 80) : '';
     if (id && removedPlayers.has(id)) {
       ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } });
+      return;
+    }
+    if (id && !players[id] && (rejectedPlayers.has(id) || roomPlayerCount() >= MAX_LIVE_PLAYERS)) {
+      rejectFullPlayer(id);
       return;
     }
     if (id && players[id]) {
@@ -1331,6 +1347,7 @@ async function liveHost(s, recovery = null) {
     if (st.phase !== 'lobby' || !players[id]) return;
     stopTestBot(id);
     removedPlayers.add(id);
+    rejectedPlayers.clear();
     delete players[id]; delete answers[id]; delete streaks[id];
     ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } });
     lobby();
@@ -1646,7 +1663,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     goHome();
   };
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
-  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0;
+  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0;
   keepAwake();
   cleanup = () => { clearInterval(tick); stopHeartbeat?.(); clearTimeout(answerRetryTimer); clearTimeout(endTimer); sb.removeChannel(ch); };
 
@@ -1682,8 +1699,9 @@ async function livePlayer(code, name, language = quizLanguage) {
     if (currentState?.phase === 'q' && currentState.qi === ack.qi) wait('Svar modtaget', 'Værten har registreret dit svar. Venter på de andre…');
   });
 
-  ch.on('broadcast', { event: 'state' }, ({ payload: s }) => { gotState = true; setConnectionBanner(false); show(s); });
+  ch.on('broadcast', { event: 'state' }, ({ payload: s }) => { if (rejectedAsFull) return; gotState = true; setConnectionBanner(false); show(s); });
   ch.on('broadcast', { event: 'snapshot' }, ({ payload: s }) => {
+    if (rejectedAsFull) return;
     if (!s || (s.playerId && s.playerId !== id)) return;
     gotState = true; setConnectionBanner(false);
     if ((s.playerAnswered === id || s.answeredIds?.includes(id)) && s.phase === 'q') myChoice[s.qi] = -1;
@@ -1695,6 +1713,16 @@ async function livePlayer(code, name, language = quizLanguage) {
     stopHeartbeat?.(); stopHeartbeat = null; clearTimeout(endTimer);
     wait(language === 'en' ? 'Removed from the lobby' : 'Fjernet fra lobbyen', language === 'en' ? 'The host removed you from this room.' : 'Værten har fjernet dig fra dette rum.');
     endTimer = setTimeout(leaveRoom, 4000);
+  });
+  ch.on('broadcast', { event: 'room-full' }, ({ payload } = {}) => {
+    if (payload?.id !== id) return;
+    rejectedAsFull = true;
+    stopHeartbeat?.(); stopHeartbeat = null;
+    clearInterval(tick); clearTimeout(answerRetryTimer); clearTimeout(endTimer);
+    sb.removeChannel(ch);
+    wait(language === 'en' ? 'Room is full' : 'Rummet er fuldt', language === 'en'
+      ? `This room has reached its limit of ${payload.limit || MAX_LIVE_PLAYERS} players.`
+      : `Dette rum har nået grænsen på ${payload.limit || MAX_LIVE_PLAYERS} deltagere.`);
   });
   ch.on('presence', { event: 'sync' }, () => {
     if (!gotState || currentState?.phase === 'end') return;
@@ -1731,6 +1759,7 @@ async function livePlayer(code, name, language = quizLanguage) {
       }
     });
   });
+  if (rejectedAsFull) return;
   wait('Du er med', 'Venter på at værten starter quizzen.');
   setTimeout(() => { if (!gotState) wait('Ingen vært endnu', `Tjek at koden ${code} er rigtig. Du kommer automatisk med, når værten åbner rummet.`); }, 5000);
 

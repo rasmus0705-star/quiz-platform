@@ -64,6 +64,12 @@ Repoets `supabase/migrations/` indeholder migrations til GPS Jagten i schemaet `
 
 Svarstatistik-RPC'en afbrydes i testkonteksterne, så testbesvarelser ikke ændrer produktionsstatistikken. Selve live-kanalen bruger det konfigurerede Supabase-projekt; rum og deltagere ligger ikke i databasen.
 
+### Supabase Realtime-kapacitet (F1.6)
+
+Supabases officielle grænser tjekket 2026-11-28: Free-planen har 200 samtidige Realtime-forbindelser og 100 beskeder pr. sekund; Pro/Team har 500 forbindelser inkluderet og 500 beskeder pr. sekund. Pro uden spend cap kan have en højere, support-/projektkonfigureret grænse. Se [Realtime limits](https://supabase.com/docs/guides/realtime/limits) og [Realtime pricing](https://supabase.com/docs/guides/realtime/pricing). Grænserne gælder projektet, og det faktiske abonnement/forbrug skal kontrolleres i Supabase-dashboardet.
+
+Quizjagtens loft på 50 spillere betyder højst 51 forbindelser for ét fuldt rum (vært + deltagere). På Free-planen er tre fulde rum teoretisk 153 forbindelser; det er ikke en driftsgaranti, fordi projektet deles med GPS Jagten og eventuelle andre klienter. Hold øje med projektets Realtime-forbrug, og sæt loftet ét sted i `app.js` (`MAX_LIVE_PLAYERS`).
+
 ## Afvigelser fra planen og tilpasninger
 
 1. Planens mappestruktur er et forslag. Den nuværende app er en klassisk `app.js` uden ES-moduler. Moduler kan indføres gradvist uden et build-trin; undgå en stor omskrivning af alle spil på én gang.
