@@ -13,3 +13,4 @@
 - 2026-11-28 · F1.4 · Tilføjet skjulte testværktøjer med otte automatiske testspillere, tilfældige svar og ca. 60 % rigtige uden database eller statistik-påvirkning.
 - 2026-11-28 · F1.5 · Tilføjet Playwright-live-test med vært og seks spillere, genindlæsning af vært/spiller og kontrol af ens slutstilling.
 - 2026-11-28 · F1.6 · Begrænset live-rum til 50 deltagere med besked ved fuldt rum og dokumenteret Supabase Realtime-kapacitet.
+- 2026-11-28 · F2.1 · Tilpasset scoreboardet til 1–12 spillere, vandret raketløb på brede skærme, energikerner på én række, pause ved skjult lærred og reduceret bevægelse.

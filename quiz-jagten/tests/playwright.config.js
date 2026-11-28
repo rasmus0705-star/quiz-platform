@@ -5,7 +5,7 @@ const path = require('node:path');
 module.exports = defineConfig({
   outputDir: path.join(os.tmpdir(), 'quizjagten-playwright-results'),
   testDir: '.',
-  testMatch: 'live.spec.js',
+  testMatch: '*.spec.js',
   timeout: 180_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,

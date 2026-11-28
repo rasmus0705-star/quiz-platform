@@ -969,7 +969,7 @@ Point rundes til nærmeste 10.
 - [x] F1.4 Testspillere
 - [x] F1.5 Automatisk live-test
 - [x] F1.6 Grænser for antal spillere
-- [ ] F2.1 Pointtavle-motor
+- [x] F2.1 Pointtavle-motor
 - [ ] F2.2 Storskærmens forløb
 - [ ] F2.3 Visninger under spørgsmålet
 - [ ] F2.4 Værtskontroller
