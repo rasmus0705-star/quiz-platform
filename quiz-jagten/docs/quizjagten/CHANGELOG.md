@@ -19,3 +19,4 @@
 - 2026-11-28 · F2.4 · Tilføjet F-fuldskærm, P-pause, visning af stillingen pr. 1/2/3 spørgsmål og værtsmenu, der skjules efter tre sekunders inaktivitet.
 - 2026-11-28 · F2.5 · Tilføjet tv-side med QR-parring, lobby-/spilvisning over den eksisterende kanal, display-rolle uden deltageroptælling, automatisk og manuel tv-tilstand samt guide til brug af separat skærm.
 - 2026-11-28 · F2.6 · Tilføjet farve- og figurkodede telefonsvar, valgfri skjulning af spørgsmålstekst, animeret svarlås, fuldskærms point-/placerings-/stimefeedback, iPhone-lydfallback og genanmodning af skærmlås efter appskift.
+- 2026-11-28 · F2.7 · Udvidet tv-lobbyen med synlig QR og rumkode oven på scoreboardets levende bobler, navnebadges med blød ind-animation, antal tilsluttede og valgfri ploplyd; testet at nye spillere vises inden for fem sekunder.

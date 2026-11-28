@@ -563,7 +563,7 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Fra scanning af QR til spilleren ses på storskærmen: under 5 sekunder.
+- [x] Fra scanning af QR til spilleren ses på storskærmen: under 5 sekunder.
 
 ---
 
@@ -975,7 +975,7 @@ Point rundes til nærmeste 10.
 - [x] F2.4 Værtskontroller
 - [x] F2.5 "Åbn på tv" og tv-tilstand
 - [x] F2.6 Telefonens feedback
-- [ ] F2.7 Lobby
+- [x] F2.7 Lobby
 - [ ] F3.1 Editor
 - [ ] F3.2 Import og eksport (CSV)
 - [ ] F3.3 Validering

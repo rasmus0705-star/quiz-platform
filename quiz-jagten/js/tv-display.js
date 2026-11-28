@@ -6,7 +6,7 @@
   const randomCode=()=>Array.from({length:4},()=>alphabet[crypto.getRandomValues(new Uint32Array(1))[0]%alphabet.length]).join('');
   const code=(query.get('code')||randomCode()).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
   const $=selector=>document.querySelector(selector);
-  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode')};
+  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
   const rootUrl=new URL('index.html',location.href);
   const controllerUrl=new URL(rootUrl);controllerUrl.searchParams.set('styr',code);
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
@@ -14,7 +14,8 @@
   $('#tv-room-code').textContent=code;
   if(!query.has('code')){const url=new URL(location.href);url.searchParams.set('code',code);history.replaceState(null,'',url.href);}
 
-  let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false;
+  let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
+  const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'];
   const pending=[];
   function makeQr(){
     if(typeof QRCode!=='function')return;
@@ -29,9 +30,22 @@
     els.mode.classList.toggle('tv-mode-on',tvMode);
     els.scoreboard.contentWindow?.postMessage({type:'quizjagten-tv-mode',enabled:tvMode},location.origin);
   }
+  function renderLobbyPlayers(players=[]){
+    const active=new Set();
+    players.forEach((player,index)=>{
+      const id=String(player.id||index);active.add(id);
+      let pill=lobbyPlayers.get(id);
+      if(!pill){pill=document.createElement('span');pill.className='tv-player-bubble';pill.dataset.playerId=id;pill.style.setProperty('--player-color',playerColors[index%playerColors.length]);lobbyPlayers.set(id,pill);els.players.append(pill);if(soundEnabled)playPlop();}
+      pill.textContent=player.name||'Gæst';
+    });
+    for(const [id,pill] of lobbyPlayers)if(!active.has(id)){pill.remove();lobbyPlayers.delete(id);}
+  }
+  function playPlop(){try{if(!tvAudio)return;const now=tvAudio.currentTime,osc=tvAudio.createOscillator(),gain=tvAudio.createGain();osc.type='sine';osc.frequency.setValueAtTime(320,now);osc.frequency.exponentialRampToValueAtTime(620,now+.12);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.17);osc.connect(gain);gain.connect(tvAudio.destination);osc.start(now);osc.stop(now+.18);}catch{}}
+  function updateSoundLabel(){const english=document.documentElement.lang==='en';$('#tv-sound').textContent=english?`Sound: ${soundEnabled?'on':'off'}`:`Lyd: ${soundEnabled?'til':'fra'}`;}
   els.mode.onclick=()=>setTvMode(!tvMode);
+  $('#tv-sound').onclick=()=>{soundEnabled=!soundEnabled;updateSoundLabel();if(soundEnabled){try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(AudioContext){tvAudio=tvAudio||new AudioContext();tvAudio.resume().catch(()=>{});}}catch{}}};
   $('#tv-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('#tv-fullscreen').textContent='Fuld skærm understøttes ikke';}};
-  els.scoreboard.src='scoreboard.html?embed=1&v=21';
+  els.scoreboard.src='scoreboard.html?embed=1&v=22';
   els.scoreboard.addEventListener('load',()=>{els.scoreboard.contentWindow.postMessage({type:'quizjagten-sync'},location.origin);if(manualTvMode)els.scoreboard.contentWindow.postMessage({type:'quizjagten-tv-mode',enabled:tvMode},location.origin);});
   window.addEventListener('message',event=>{
     if(event.source!==els.scoreboard.contentWindow||event.origin!==location.origin)return;
@@ -41,11 +55,13 @@
   function sendToBoard(message){if(!els.scoreboard.contentWindow)return;const localized={...message};if(message.language)document.documentElement.lang=message.language;if(boardReady)els.scoreboard.contentWindow.postMessage(localized,location.origin);else{pending.push(localized);if(pending.length>20)pending.splice(0,pending.length-20);}}
   function renderState(data){
     const state=data?.state||{},phase=state.phase||'lobby';
-    if(data?.language){document.documentElement.lang=data.language;}
+    if(data?.language){document.documentElement.lang=data.language;updateSoundLabel();}
     paired=true;clearInterval(helloTimer);els.pair.hidden=true;els.state.classList.remove('tv-error');
     if(phase==='lobby'){
+      const english=data.language==='en';$('#tv-lobby-title').textContent=english?'Scan to join':'Scan for at deltage';$('#tv-mode').title=english?'Turns on automatically when frame rate is low':'Aktiveres automatisk ved lav billedhastighed';$('#tv-fullscreen').textContent=english?'Fullscreen':'Fuld skærm';
       els.state.textContent=data.language==='en'?'Lobby · join with the QR code':'Lobby · scan QR-koden';
-      els.lobby.hidden=false;els.stage.hidden=true;$('#tv-player-count').textContent=data.language==='en'?`${data.connected||0} of ${data.total||0} connected`:`${data.connected||0} af ${data.total||0} tilsluttet`;
+      els.lobby.hidden=false;els.stage.hidden=false;$('#tv-player-count').textContent=data.language==='en'?`${data.connected||0} of ${data.total||0} connected`:`${data.connected||0} af ${data.total||0} tilsluttet`;
+      renderLobbyPlayers(data.players||[]);sendToBoard({type:'quizjagten-lobby',players:data.players||[],language:data.language});
       if(!qrReady)makeQr();return;
     }
     els.lobby.hidden=true;els.stage.hidden=false;

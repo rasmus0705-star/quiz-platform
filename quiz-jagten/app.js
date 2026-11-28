@@ -119,7 +119,7 @@ function ensureScoreboardFrame() {
       scoreboardReady = false;
       liveScoreboardFrame.contentWindow.postMessage({ type: 'quizjagten-sync' }, location.origin);
     });
-    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=21';
+    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=22';
     ensureScoreboardHost().append(liveScoreboardFrame);
   }
   return liveScoreboardFrame;
@@ -1178,7 +1178,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   const publicState = () => st.phase === 'q' ? { ...st, remaining: st.paused?Math.max(0,st.remaining||0):Math.max(0, st.deadline - Date.now()) } : st;
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
-  const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),language:quizLanguage}});
+  const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),players:online().map(([id,p])=>({id,name:p.name,score:p.score||0})),language:quizLanguage}});
   ch.on('broadcast',{event:'display-hello'},()=>{broadcastDisplayState();for(const message of scoreboardSnapshot)ch.send({type:'broadcast',event:'display',payload:message});});
   const rejectFullPlayer = id => {
     if (!id || rejectedPlayers.has(id)) return;
@@ -1411,7 +1411,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     bindLiveToolbar();
     const standingPlayers=Object.entries(players).map(([id,p])=>({id,name:p.name,score:p.score,gain:0,from:p.score,streak:streaks[id]||0,answered:false}));
     const frame=ensureScoreboardFrame();if(!liveScoreboardFullscreen)$('#scoreboard-frame-slot').append(frame);setBoardView(boardView);
-    sendScoreboardMessage({type:'quizjagten-question',round:i+1,total:s.qs.length,text:st.text,category:st.kat,options:opts,deadline:st.deadline,seconds:s.sek,players:standingPlayers});
+    sendScoreboardMessage({type:'quizjagten-question',round:i+1,total:s.qs.length,text:st.text,category:st.kat,options:opts,deadline:st.deadline,seconds:s.sek,concept:localStorage.getItem('quizjagten-board-concept')||'bubbles',players:standingPlayers});
     $$('.tile').forEach(t => t.disabled = true);
     $('#now').onclick = () => reveal('manual');
     updateCount();

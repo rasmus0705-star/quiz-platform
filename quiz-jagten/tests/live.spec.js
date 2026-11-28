@@ -60,6 +60,8 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   await expect(tv.locator('#tv-mode')).toHaveText('TV-tilstand: til');
   await tv.locator('#tv-mode').click();
   await expect(tv.locator('#tv-mode')).toHaveText('TV-tilstand: fra');
+  await tv.locator('#tv-sound').click();
+  await expect(tv.locator('#tv-sound')).toHaveText('Lyd: til');
   const code = await createHost(host, 2, 'TVAB');
   await expect(tv.locator('#tv-lobby')).toBeVisible();
   await expect(tv.locator('#tv-player-count')).toContainText('0 af 0');
@@ -70,10 +72,13 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
     await context.route('**/*', rpcBlock);
     contexts.push(context);
     players.push(await createPlayer(context, code, `Spiller ${index}`));
+    await expect(tv.locator('#tv-player-bubbles [data-player-id]')).toHaveCount(index,{timeout:5000});
   }
 
   await expect(host.locator('.lobby-player')).toHaveCount(6);
   await expect(tv.locator('#tv-player-count')).toContainText('6 af 6');
+  await expect(tv.locator('#tv-scoreboard')).toBeVisible();
+  await expect(tv.frameLocator('#tv-scoreboard').locator('canvas')).toBeVisible();
   await host.locator('#start').click();
   await expect(tv.locator('#tv-intro')).toBeVisible();
   await expect(host.locator('.intro-count')).toContainText('Spørgsmål 1 af 5');

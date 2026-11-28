@@ -113,7 +113,8 @@ const sfx={
   whoosh(){noise(.55,.55,300,3200);tone(220,.4,'triangle',.12,0,880);},
   fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.22,i*.09));},
   tick(i){tone(500+Math.min(i,30)*35,.06,'square',.035);},
-  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.22,i*.12));}
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.22,i*.12));},
+  plop(){tone(300,.12,'sine',.07,0,560);}
 };
 
 /* ---------- state ---------- */
@@ -365,6 +366,8 @@ function drawLiveGraphicUI(time){
   const sx=W,sy=top;ctx.fillStyle='rgba(9,11,21,.96)';ctx.fillRect(sx,sy,side,CH-sy);ctx.strokeStyle='#2a3060';ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,CH);ctx.stroke();const ranked=[...teams].sort((a,b)=>b.disp-a.disp||a.i-b.i);font(17,900);ctx.textAlign='left';ctx.fillStyle='#ffd23f';ctx.fillText(banner?.text||boardText('STILLING'),sx+14,sy+22);const rowH=Math.min(62,Math.max(36,(CH-sy-76)/Math.max(1,ranked.length)));ranked.forEach((t,i)=>{const y=sy+48+i*rowH,old=priorRanks.get(t.id),arrow=old==null?'·':old>i+1?'↑':old<i+1?'↓':'·';font(13,900);ctx.fillStyle='#9aa3d6';ctx.textAlign='left';ctx.fillText(String(i+1),sx+14,y);ctx.fillStyle=t.color;ctx.fillText(t.name.slice(0,14),sx+38,y);ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(fmt(t.disp),CW-36,y);ctx.textAlign='center';ctx.fillStyle=arrow==='↑'?'#3ddc97':arrow==='↓'?'#ff6b75':'#9aa3d6';ctx.fillText(arrow,CW-17,y);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(sx+12,y+rowH*.35);ctx.lineTo(CW-12,y+rowH*.35);ctx.stroke();});if(liveQuestion.fastest){font(12,800);ctx.textAlign='left';ctx.fillStyle='#ffd23f';ctx.fillText(boardText('Hurtigst:')+' '+liveQuestion.fastest.name,sx+14,CH-36);}font(11,700);ctx.textAlign='left';ctx.fillStyle='#9aa3d6';ctx.fillText(nextCountdown?`${boardText('Næste spørgsmål om')} ${nextCountdown} ${boardText('sek.')}`:boardText('Mellemrum')+' · '+boardText('næste spørgsmål'),sx+14,CH-16);ctx.restore();
 }
 function applyExternalQuestion(data){
+  externalLobbySignature='';
+  if(ORDER.includes(data.concept)&&concept!==data.concept)setConcept(data.concept);
   if(!data||!Array.isArray(data.players))return;
   const ordered=[...data.players].sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));priorRanks=new Map(ordered.map((p,i)=>[String(p.id),i+1]));
   teams=data.players.map((p,i)=>{const color=teamColor(i),score=Math.max(0,Number(p.score)||0);return{i,id:String(p.id||i),name:String(p.name||'Gæst').slice(0,18),color,score,from:score,disp:score,vis:score,gain:0,streak:Math.max(0,Number(p.streak)||0),pulse:0,charge:0,boost:0,hit:0,x:0,y:0,vx:0,vy:0,r:30,rv:0,rot:Math.random()*6,waves:[],waveT:0,answered:false,choice:-1,correct:false};});
@@ -382,12 +385,25 @@ function applyExternalStandings(data){
   const high=Math.max(...teams.map(t=>t.score)),leaders=teams.map((t,i)=>t.score===high?i:-1).filter(i=>i>=0);
   round=Math.max(1,Number(data.round)||1);leaderIdx=high>0&&leaders.length===1?leaders[0]:-1;winner=-1;gameOver=false;liveQuestion=null;phase='idle';phaseT=0;particles=[];floaters=[];banner=null;C[concept].init();resize();
 }
+let externalLobbySignature='';
+function applyExternalLobby(data){
+  if(!Array.isArray(data?.players))return;
+  const players=data.players.map((p,i)=>({id:String(p.id||i),name:String(p.name||`Team ${i+1}`).slice(0,18),score:0,streak:0}));
+  const signature=players.map(p=>`${p.id}:${p.name}`).join('|');if(signature===externalLobbySignature)return;
+  const existing=new Set(teams.map(t=>t.id));externalLobbySignature=signature;
+  if(concept!=='bubbles')setConcept('bubbles');
+  if(players.length)applyExternalStandings({round:0,players});
+  else{teams=[];leaderIdx=-1;winner=-1;phase='idle';particles=[];C[concept].init();resize();}
+  teams.forEach(t=>{if(!existing.has(t.id)){t.r=8;t.rv=900;t.pulse=1;t.charge=.8;}});
+  if(players.some(p=>!existing.has(p.id))&&AC&&!muted)sfx.plop();
+}
 function setTvMode(enabled,automatic=false){tvMode=!!enabled;if(!automatic)tvModeManual=true;if(tvMode)particles=particles.filter((_,i)=>i%4===0);if(EXTERNAL&&automatic)parent.postMessage({type:'quizjagten-tv-mode-auto',enabled:tvMode},location.origin);}
 if(EXTERNAL)window.addEventListener('message',event=>{
   if(event.source!==parent||event.origin!==location.origin)return;
   if(event.data?.type==='quizjagten-tv-mode')setTvMode(!!event.data.enabled);
   if(event.data?.language)setBoardLanguage(event.data.language);
   if(event.data?.type==='quizjagten-sync')parent.postMessage({type:'quizjagten-ready'},location.origin);
+  if(event.data?.type==='quizjagten-lobby')applyExternalLobby(event.data);
   if(event.data?.type==='quizjagten-question')applyExternalQuestion(event.data);
   if(event.data?.type==='quizjagten-player-left'){const name=String(event.data.name||'');banner={text:boardLanguage==='en'?`${name} left the quiz`:`${name} har forladt quizzen`,color:'#ff8c42',t:0};}
   if(event.data?.type==='quizjagten-answer-status')applyExternalAnswerStatus(event.data);
@@ -448,7 +464,7 @@ function render(time){
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.28})`;ctx.fillRect(0,0,W,H);}
 }
 let last=performance.now();
-function frame(now){frameHandle=0;if(!stageVisible)return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);if(EXTERNAL){if(!fpsWindowStart)fpsWindowStart=now;fpsFrames++;if(now-fpsWindowStart>=1000){const fps=fpsFrames*1000/(now-fpsWindowStart);fpsWindowStart=now;fpsFrames=0;if(fps<40){if(!slowSince)slowSince=now;if(!tvMode&&!tvModeManual&&now-slowSince>=3000)setTvMode(true,true);}else slowSince=0;}}frameHandle=requestAnimationFrame(frame);}
+function frame(now){frameHandle=0;if(!stageVisible)return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(now/1000);if(EXTERNAL){if(!fpsWindowStart)fpsWindowStart=now;fpsFrames++;if(now-fpsWindowStart>=1000){const windowStart=fpsWindowStart,fps=fpsFrames*1000/(now-windowStart);fpsWindowStart=now;fpsFrames=0;if(fps<40){if(!slowSince)slowSince=windowStart;if(!tvMode&&!tvModeManual&&now-slowSince>=3000)setTvMode(true,true);}else slowSince=0;}}frameHandle=requestAnimationFrame(frame);}
 
 /* ---------- UI ---------- */
 const tabs=document.getElementById('tabs'),desc=document.getElementById('desc'),sel=document.getElementById('nTeams');
