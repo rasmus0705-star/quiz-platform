@@ -78,6 +78,7 @@ Quizjagtens loft på 50 spillere betyder højst 51 forbindelser for ét fuldt ru
 4. De 37 tidslinjekort er kun udkast uden kilder. De skal gennemgås og have kildehenvisninger via editor-/reviewflow, før status ændres til live.
 5. UI-tekster lokaliseres i dag primært gennem `UI_EN`-opslag i `app.js`, mens den nye plan kræver dansk UI. Nye flows bør tilføje komplette tekster for de understøttede sprog og undgå tekstnøgler, der fejler ved tegnsætning/æøå.
 6. Den nuværende animationstilgængelighed dækker kun CSS-overgange. Nye storskærms-/scoreboard-effekter skal også kunne reduceres eller slås fra i JavaScript.
+7. **F3.4-kvalitetskø:** Version 1 importerer CSV-eksporten fra `public.question_quality`; der er ingen direkte browseradgang til viewet og ingen databaseændringer. Viewet tæller fejlmeldinger samlet, så det kan ikke skelne åbne/lukkede rapporter. `question_stats` gemmer kun samlet antal svar og rigtige svar, ikke hvilken forkert svarmulighed der blev valgt. Køen viser derfor samlede fejlmeldinger og lav svarprocent, mens “gennemgået” huskes lokalt i editoren; distraktor-analyse kræver en fremtidig additiv statistikændring.
 
 ## Anbefalet rækkefølge
 

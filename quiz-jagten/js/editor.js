@@ -10,7 +10,7 @@
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const clone = value => JSON.parse(JSON.stringify(value));
-  const state = { da: [], en: [], timeline: [], kind: 'questions', selectedId: null, draftLoaded: false, timelineMissing: false };
+  const state = { da: [], en: [], timeline: [], quality: [], reviewed: new Set(), kind: 'questions', selectedId: null, draftLoaded: false, timelineMissing: false };
   let toastTimer = null;
   let pendingImport = null;
 
@@ -21,7 +21,7 @@
   function setDraftState(message = 'Lokalt gemt') { $('#draft-state').textContent = message; }
   function saveDraft() {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ da: state.da, en: state.en, timeline: state.timeline }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ da: state.da, en: state.en, timeline: state.timeline, quality: state.quality, reviewed: [...state.reviewed] }));
       state.draftLoaded = true; setDraftState('Lokalt gemt');
     } catch { setDraftState('Kunne ikke gemme lokalt'); }
   }
@@ -40,13 +40,15 @@
       const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!draft || !Array.isArray(draft.da) || !Array.isArray(draft.en) || !Array.isArray(draft.timeline)) return false;
       state.da = draft.da; state.en = draft.en; state.timeline = draft.timeline;
+      state.quality = Array.isArray(draft.quality) ? draft.quality : [];
+      state.reviewed = new Set(Array.isArray(draft.reviewed) ? draft.reviewed : []);
       state.draftLoaded = true; setDraftState('Lokale ændringer gendannet'); return true;
     } catch { return false; }
   }
   function categories() {
     return [...new Set([...state.da.map(q => q.kategori), ...Object.keys(CATEGORIES)])].filter(Boolean).sort((a, b) => (CATEGORIES[a] || a).localeCompare(CATEGORIES[b] || b, 'da'));
   }
-  function currentItems() { return state.kind === 'questions' ? state.da : state.timeline; }
+  function currentItems() { return state.kind === 'questions' ? state.da : state.kind === 'timeline' ? state.timeline : state.quality; }
   function currentItem() { return currentItems().find(item => item.id === state.selectedId) || null; }
   function englishItem(id) { return state.en.find(item => item.id === id) || null; }
   function localizedStatus(status) { return ({ godkendt: 'godkendt (ældre)', kladde: 'kladde (ældre)' })[status] || status; }
@@ -83,6 +85,12 @@
     });
   }
   function renderList() {
+    $('#editor-workspace').hidden = state.kind === 'quality';
+    $('#quality-panel').hidden = state.kind !== 'quality';
+    $('#quality-import').hidden = state.kind !== 'quality';
+    $('#new-item').hidden = state.kind === 'quality';
+    $('#export-csv').hidden = state.kind === 'quality';
+    if (state.kind === 'quality') { renderQualityQueue(); return; }
     renderFilters();
     const items = visibleItems();
     $('#list-heading').textContent = state.kind === 'questions' ? 'Spørgsmål' : 'Tidslinjekort';
@@ -98,6 +106,48 @@
   }
   function selectItem(id) {
     state.selectedId = id; renderList(); renderForm();
+  }
+  function renderQualityQueue() {
+    const filter = $('#quality-filter').value;
+    const metricsById = new Map(state.quality.map(row => [row.question_id, row]));
+    const all = state.da.map(question => {
+      const metrics = metricsById.get(question.id) || null;
+      const missing = !String(question.forklaring || '').trim();
+      const reports = Number(metrics?.fejlmeldinger) || 0;
+      const answered = Number(metrics?.answered) || 0;
+      const percentage = metrics?.pct_rigtige === '' || metrics?.pct_rigtige == null ? null : Number(metrics.pct_rigtige);
+      const lowRate = answered >= 30 && Number.isFinite(percentage) && percentage < 25;
+      const reviewed = state.reviewed.has(question.id);
+      return { question, metrics, missing, reports, answered, percentage, lowRate, reviewed, signal: missing || reports > 0 || lowRate };
+    }).filter(row => {
+      if (!row.signal) return false;
+      if (filter === 'missing') return row.missing;
+      if (filter === 'unreviewed') return !row.reviewed;
+      if (filter === 'reviewed') return row.reviewed;
+      return true;
+    }).sort((a, b) => b.reports - a.reports || Number(b.lowRate) - Number(a.lowRate) || Number(b.missing) - Number(a.missing) || a.question.id.localeCompare(b.question.id));
+    const missingCount = state.da.filter(question => !String(question.forklaring || '').trim()).length;
+    const reportsCount = state.quality.reduce((sum, row) => sum + (Number(row.fejlmeldinger) || 0), 0);
+    $('#quality-summary').textContent = `${all.length} vist · ${missingCount} uden forklaring · ${reportsCount} fejlmeldinger i importeret statistik`;
+    $('#quality-list').innerHTML = all.map(({ question, metrics, missing, reports, answered, percentage, lowRate, reviewed }) => {
+      const flags = [reports ? `${reports} fejlmeldinger` : '', lowRate ? `${percentage}% rigtige ved ${answered} svar` : '', missing ? 'Mangler forklaring' : '', !metrics ? 'Ingen statistik importeret' : ''].filter(Boolean);
+      return `<article class="quality-card ${missing ? 'quality-missing' : ''}" data-id="${esc(question.id)}"><div><h2>${esc(question.spoergsmaal)}</h2><p>${esc(CATEGORIES[question.kategori] || question.kategori)} · ${esc(question.id)} · niveau ${esc(question.niveau)}</p><div class="quality-metrics">${flags.map(flag => `<span class="${flag === 'Mangler forklaring' ? 'quality-flag' : ''}">${esc(flag)}</span>`).join('')}</div></div><div class="quality-actions"><button type="button" class="button" data-qaction="edit" data-id="${esc(question.id)}">Ret</button><button type="button" class="button delete-button" data-qaction="archive" data-id="${esc(question.id)}">Arkivér</button><button type="button" class="button" data-qaction="review" data-id="${esc(question.id)}">${reviewed ? 'Markér ugennemgået' : 'Markér gennemgået'}</button></div></article>`;
+    }).join('') || '<p class="quality-empty">Ingen spørgsmål matcher køen. Importér en CSV fra question_quality, eller vælg et andet filter.</p>';
+    $('#quality-list').querySelectorAll('[data-qaction]').forEach(button => button.addEventListener('click', () => {
+      const id = button.dataset.id, action = button.dataset.qaction;
+      if (action === 'edit') {
+        state.kind = 'questions'; state.selectedId = id;
+        document.querySelectorAll('.dataset-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.kind === 'questions'));
+        renderList(); renderForm(); $('#form-panel').scrollIntoView({ block: 'start' });
+      } else if (action === 'archive') {
+        const question = state.da.find(item => item.id === id), translated = state.en.find(item => item.id === id);
+        if (question) question.status = 'retired'; if (translated) translated.status = 'retired';
+        state.reviewed.add(id); saveDraft(); renderQualityQueue(); toast('Spørgsmålet er arkiveret i den lokale kladde.');
+      } else {
+        if (state.reviewed.has(id)) state.reviewed.delete(id); else state.reviewed.add(id);
+        saveDraft(); renderQualityQueue();
+      }
+    }));
   }
   function statusOptions(status, values) {
     return values.map(value => `<option value="${esc(value)}" ${value === status ? 'selected' : ''}>${esc(localizedStatus(value))}</option>`).join('');
@@ -146,6 +196,7 @@
       </form>`;
   }
   function renderForm() {
+    if (state.kind === 'quality') { $('#form-panel').innerHTML = ''; return; }
     const item = currentItem();
     if (!item) { $('#form-panel').innerHTML = '<div class="empty-state"><span aria-hidden="true">✎</span><h2>Vælg et element</h2><p>Redigér indhold her. Ændringer gemmes kun lokalt, indtil du eksporterer.</p></div>'; return; }
     $('#form-panel').innerHTML = state.kind === 'questions' ? renderQuestionForm(item) : renderTimelineForm(item);
@@ -319,6 +370,23 @@
       if (type === 'mc' && value('text_en') && translation.forkerte.length !== 3) errors.push('Udfyld fire engelske svarmuligheder, når den engelske tekst er med.');
       return { row: row.line, kind, action: existing ? 'Opdateres' : 'Ny', record, translation, error: [...new Set(errors)].join(' ') };
     }
+    if (kind === 'quality') {
+      const id = value('question_id'), answered = Number(value('answered')), correct = Number(value('correct'));
+      const percentage = value('pct_rigtige') === '' ? null : Number(value('pct_rigtige'));
+      const suggested = value('foreslaaet_niveau') === '' ? null : Number(value('foreslaaet_niveau'));
+      const reports = Number(value('fejlmeldinger'));
+      if (!id) errors.push('Spørgsmåls-id mangler.');
+      if (!state.da.some(question => question.id === id)) errors.push(`Spørgsmålet ${id || '(tomt id)'} findes ikke i den danske bank.`);
+      if (!Number.isInteger(answered) || answered < 0) errors.push('Antal svar skal være et helt tal på mindst 0.');
+      if (!Number.isInteger(correct) || correct < 0 || correct > answered) errors.push('Antal rigtige skal være fra 0 til antal svar.');
+      if (percentage != null && (!Number.isFinite(percentage) || percentage < 0 || percentage > 100)) errors.push('Svarprocent skal være fra 0 til 100 eller tom.');
+      if (suggested != null && (!Number.isInteger(suggested) || suggested < 1 || suggested > 4)) errors.push('Foreslået niveau skal være 1–4 eller tom.');
+      if (!Number.isInteger(reports) || reports < 0) errors.push('Antal fejlmeldinger skal være et helt tal på mindst 0.');
+      if (seenText.has(id)) errors.push('Spørgsmåls-id findes flere gange i denne statistik-CSV.');
+      seenText.add(id);
+      const record = { question_id: id, answered, correct, pct_rigtige: percentage, foreslaaet_niveau: suggested, fejlmeldinger: reports, updated_at: value('updated_at') };
+      return { row: row.line, kind, action: 'Opdateres', record, error: [...new Set(errors)].join(' ') };
+    }
     const event = value('event'), year = Number(value('year')), category = value('category'), difficulty = Number(value('difficulty'));
     if (!event) errors.push('Begivenhedsteksten mangler.');
     if (!Number.isInteger(year) || year < 1000 || year > new Date().getFullYear()) errors.push(`Årstallet skal være mellem 1000 og ${new Date().getFullYear()}.`);
@@ -348,9 +416,9 @@
   function prepareCsv(text) {
     const parsed = window.QJCSV.parse(text);
     const headers = parsed.headers;
-    const kind = headers.includes('event') && headers.includes('year') ? 'timeline' : headers.includes('text') && headers.includes('correct') ? 'questions' : '';
-    if (!kind) throw new Error('Kolonneoverskrifterne ligner hverken spørgsmålsskabelonen eller tidslinjeskabelonen.');
-    const required = kind === 'timeline' ? ['event','year','category','region','difficulty','status'] : ['type','text','correct','category','difficulty','explanation','status'];
+    const kind = headers.includes('question_id') && headers.includes('foreslaaet_niveau') ? 'quality' : headers.includes('event') && headers.includes('year') ? 'timeline' : headers.includes('text') && headers.includes('correct') ? 'questions' : '';
+    if (!kind) throw new Error('Kolonneoverskrifterne ligner hverken spørgsmålsskabelonen, tidslinjeskabelonen eller question_quality-CSV.');
+    const required = kind === 'quality' ? ['question_id','answered','correct','pct_rigtige','foreslaaet_niveau','fejlmeldinger','updated_at'] : kind === 'timeline' ? ['event','year','category','region','difficulty','status'] : ['type','text','correct','category','difficulty','explanation','status'];
     const missing = required.filter(header => !headers.includes(header));
     if (missing.length) throw new Error(`Disse kolonner mangler: ${missing.join(', ')}.`);
     const reserved = new Set(), seen = new Set();
@@ -360,14 +428,15 @@
     const updated = rows.filter(row => !row.error && row.action === 'Opdateres').length;
     const invalid = rows.filter(row => row.error).length;
     $('#csv-summary').textContent = `${created} nye, ${updated} opdateret, ${invalid} med fejl. ${rows.length} rækker i alt.`;
-    $('#csv-preview-rows').innerHTML = rows.map(row => `<tr><td>${row.row}</td><td class="${row.error ? 'csv-row-error' : 'csv-row-ready'}">${esc(row.error ? 'Fejl' : row.action)}</td><td>${esc(row.record.spoergsmaal || row.record.event)}</td><td class="csv-row-error">${esc(row.error)}</td></tr>`).join('');
+    $('#csv-preview-rows').innerHTML = rows.map(row => `<tr><td>${row.row}</td><td class="${row.error ? 'csv-row-error' : 'csv-row-ready'}">${esc(row.error ? 'Fejl' : row.action)}</td><td>${esc(row.record.spoergsmaal || row.record.event || row.record.question_id)}</td><td class="csv-row-error">${esc(row.error)}</td></tr>`).join('');
     $('#apply-csv').disabled = !pendingImport.rows.length;
     $('#csv-preview').hidden = false; $('#csv-preview').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function applyCsv() {
     if (!pendingImport?.rows.length) return;
     const { kind, rows } = pendingImport;
-    for (const item of rows) {
+    if (kind === 'quality') state.quality = rows.map(item => item.record);
+    else for (const item of rows) {
       if (kind === 'questions') {
         const index = state.da.findIndex(record => record.id === item.record.id);
         if (index < 0) state.da.push(item.record); else state.da[index] = item.record;
@@ -378,7 +447,7 @@
         if (index < 0) state.timeline.push(item.record); else state.timeline[index] = item.record;
       }
     }
-    state.kind = kind; state.selectedId = rows[0]?.record.id || null;
+    state.kind = kind; state.selectedId = kind === 'quality' ? null : rows[0]?.record.id || null;
     document.querySelectorAll('.dataset-tab').forEach(button => button.classList.toggle('active', button.dataset.kind === kind));
     pendingImport = null; $('#csv-preview').hidden = true; saveDraft(); renderList(); renderForm();
     toast(`${rows.length} gyldige CSV-rækker er lagt i den lokale kladde.`);
@@ -430,10 +499,12 @@
   document.querySelectorAll('.dataset-tab').forEach(button => button.addEventListener('click', () => switchKind(button.dataset.kind)));
   document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => { exportData(button.dataset.export); $('.export-menu').open = false; }));
   $('#import-csv').addEventListener('click', () => $('#csv-file').click());
+  $('#quality-import').addEventListener('click', () => $('#csv-file').click());
   $('#csv-file').addEventListener('change', event => { importCsvFile(event.target.files[0]); event.target.value = ''; });
   $('#apply-csv').addEventListener('click', applyCsv);
   $('#cancel-csv').addEventListener('click', () => { pendingImport = null; $('#csv-preview').hidden = true; });
   $('#export-csv').addEventListener('click', exportCsv);
+  $('#quality-filter').addEventListener('change', renderQualityQueue);
   $('#clear-draft').addEventListener('click', () => {
     if (!confirm('Slet de lokale editorændringer og hent JSON-filerne fra repoet igen?')) return;
     localStorage.removeItem(DRAFT_KEY); location.reload();

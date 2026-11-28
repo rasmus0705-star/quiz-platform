@@ -153,3 +153,26 @@ test('timeline validation hides the year until reveal and requires a source for 
   await expect(page.locator('#validation-errors')).toContainText('Skriv ikke årstallet i begivenhedsteksten');
   await expect(page.locator('#validation-errors')).toContainText('Tilføj en gyldig HTTP- eller HTTPS-kilde');
 });
+
+test('quality queue imports question_quality CSV, filters missing explanations and persists review marks', async ({ page }) => {
+  await page.goto('/editor.html');
+  const bank = JSON.parse(require('node:fs').readFileSync('../questions.json', 'utf8'));
+  const missing = bank.find(question => !question.forklaring.trim());
+  const csv = `question_id;answered;correct;pct_rigtige;foreslaaet_niveau;fejlmeldinger;updated_at\nhis-0001;40;5;13;4;2;2026-11-28T10:00:00Z\n${missing.id};10;5;50;;0;2026-11-28T10:00:00Z`;
+  await page.locator('[data-kind="quality"]').click();
+  await page.locator('#csv-file').setInputFiles({ name: 'question_quality.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
+  await expect(page.locator('#csv-summary')).toContainText('2 opdateret, 0 med fejl');
+  await page.locator('#apply-csv').click();
+  await expect(page.locator('#quality-panel')).toBeVisible();
+  await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toContainText('2 fejlmeldinger');
+  await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toContainText('13% rigtige ved 40 svar');
+  await page.locator('#quality-list .quality-card[data-id="his-0001"] [data-qaction="review"]').click();
+  await page.locator('#quality-filter').selectOption('missing');
+  await expect(page.locator(`#quality-list .quality-card[data-id="${missing.id}"]`)).toBeVisible();
+  await page.locator('#quality-filter').selectOption('reviewed');
+  await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toBeVisible();
+  await page.reload();
+  await page.locator('[data-kind="quality"]').click();
+  await page.locator('#quality-filter').selectOption('reviewed');
+  await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toBeVisible();
+});

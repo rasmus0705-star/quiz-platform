@@ -979,7 +979,7 @@ Point rundes til nærmeste 10.
 - [x] F3.1 Editor
 - [x] F3.2 Import og eksport (CSV)
 - [x] F3.3 Validering
-- [ ] F3.4 Kvalitetskø
+- [x] F3.4 Kvalitetskø
 - [ ] F3.5 Automatisk sværhedsgrad
 - [ ] F3.6 Blanding af svarmuligheder
 - [ ] F4.1 Tidslinjen: data

@@ -33,13 +33,14 @@
     <nav class="dataset-tabs" aria-label="Indholdstype">
       <button type="button" class="dataset-tab active" data-kind="questions">Spørgsmål</button>
       <button type="button" class="dataset-tab" data-kind="timeline">Tidslinjekort</button>
+      <button type="button" class="dataset-tab" data-kind="quality">Kvalitetskø</button>
     </nav>
     <p class="editor-notice" id="editor-notice" role="status" hidden></p>
     <section class="csv-preview" id="csv-preview" aria-live="polite" hidden>
       <div class="csv-preview-heading"><div><h2>Forhåndsvis CSV</h2><p id="csv-summary"></p></div><div class="form-actions"><button class="button primary" id="apply-csv" type="button">Importér gyldige rækker</button><button class="button quiet" id="cancel-csv" type="button">Annuller</button></div></div>
       <div class="csv-table-wrap"><table><thead><tr><th>Række</th><th>Resultat</th><th>Indhold</th><th>Fejl</th></tr></thead><tbody id="csv-preview-rows"></tbody></table></div>
     </section>
-    <div class="editor-workspace">
+    <div class="editor-workspace" id="editor-workspace">
       <aside class="item-sidebar">
         <div class="sidebar-heading"><h1 id="list-heading">Spørgsmål</h1><button class="button primary" id="new-item" type="button">+ Nyt</button></div>
         <label class="sr-only" for="search">Søg</label><input id="search" type="search" placeholder="Søg i spørgsmål…">
@@ -56,6 +57,12 @@
         <div class="empty-state"><span aria-hidden="true">✎</span><h2>Vælg et element</h2><p>Redigér spørgsmål eller tidslinjekort. Ændringer gemmes lokalt i denne browser.</p></div>
       </section>
     </div>
+    <section id="quality-panel" class="quality-panel" hidden>
+      <div class="quality-heading"><div><h1>Kvalitetskø</h1><p>Prioritér fejlmeldinger, lav svarprocent og manglende forklaringer. Statistikken importeres som CSV fra Supabase.</p></div><button type="button" id="quality-import" class="button primary">Importér statistik-CSV</button></div>
+      <p class="quality-help">I Supabase SQL Editor kan du køre <code>select * from public.question_quality order by answered desc;</code>, eksportere resultatet som CSV og importere filen her. CSV'en indeholder kun aggregerede tal; den viser ikke, hvilken forkert svarmulighed der blev valgt.</p>
+      <div class="quality-toolbar"><label for="quality-filter">Vis</label><select id="quality-filter"><option value="priority">Prioriterede</option><option value="missing">Mangler forklaring</option><option value="unreviewed">Afventer gennemgang</option><option value="reviewed">Gennemgået</option><option value="all">Alle signaler</option></select><span id="quality-summary" role="status"></span></div>
+      <div id="quality-list" class="quality-list"></div>
+    </section>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

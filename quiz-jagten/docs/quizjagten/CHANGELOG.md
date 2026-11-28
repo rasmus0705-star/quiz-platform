@@ -23,3 +23,4 @@
 - 2026-11-28 · F3.1 · Tilføjet lokal indholdseditor med søgning, emne-/type-/status-/sværhedsfiltre, dansk/engelsk spørgsmål, tidslinjekort, lokal kladde og JSON-eksport; `live`-spørgsmål kan nu afspilles, og tom `timeline.json` er klar til F4.1.
 - 2026-11-28 · F3.2 · Tilføjet CSV-import med BOM/UTF-8, semikolon/komma, forhåndsvisning, validering pr. række samt dansk Excel-import af begge skabeloner; tilføjet dansk CSV-eksport med felter til begge sprog.
 - 2026-11-28 · F3.3 · Udvidet formular- og CSV-validering med normaliserede dubletter, unikke svar, gyldige sværhedsgrader og HTTP(S)-kilder før live samt forbud mod årstal i tidslinjens begivenhedstekst.
+- 2026-11-28 · F3.4 · Tilføjet kvalitetskø med import af question_quality-CSV, sortering på fejlmeldinger/svarprocent, filter for manglende forklaring, lokal gennemgået-markering, ret/arkivér og dokumenteret grænse for manglende distraktordata.
