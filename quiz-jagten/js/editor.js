@@ -116,9 +116,10 @@
       const reports = Number(metrics?.fejlmeldinger) || 0;
       const answered = Number(metrics?.answered) || 0;
       const percentage = metrics?.pct_rigtige === '' || metrics?.pct_rigtige == null ? null : Number(metrics.pct_rigtige);
+      const suggested = metrics?.foreslaaet_niveau == null || metrics.foreslaaet_niveau === '' ? null : Number(metrics.foreslaaet_niveau);
       const lowRate = answered >= 30 && Number.isFinite(percentage) && percentage < 25;
       const reviewed = state.reviewed.has(question.id);
-      return { question, metrics, missing, reports, answered, percentage, lowRate, reviewed, signal: missing || reports > 0 || lowRate };
+      return { question, metrics, missing, reports, answered, percentage, suggested, lowRate, reviewed, signal: missing || reports > 0 || lowRate };
     }).filter(row => {
       if (!row.signal) return false;
       if (filter === 'missing') return row.missing;
@@ -129,8 +130,9 @@
     const missingCount = state.da.filter(question => !String(question.forklaring || '').trim()).length;
     const reportsCount = state.quality.reduce((sum, row) => sum + (Number(row.fejlmeldinger) || 0), 0);
     $('#quality-summary').textContent = `${all.length} vist · ${missingCount} uden forklaring · ${reportsCount} fejlmeldinger i importeret statistik`;
-    $('#quality-list').innerHTML = all.map(({ question, metrics, missing, reports, answered, percentage, lowRate, reviewed }) => {
-      const flags = [reports ? `${reports} fejlmeldinger` : '', lowRate ? `${percentage}% rigtige ved ${answered} svar` : '', missing ? 'Mangler forklaring' : '', !metrics ? 'Ingen statistik importeret' : ''].filter(Boolean);
+    $('#quality-list').innerHTML = all.map(({ question, metrics, missing, reports, answered, percentage, suggested, lowRate, reviewed }) => {
+      const levelProposal = answered >= 30 && Number.isInteger(suggested) ? `Niveau ${question.niveau} · forslag ${suggested}` : '';
+      const flags = [reports ? `${reports} fejlmeldinger` : '', lowRate ? `${percentage}% rigtige ved ${answered} svar` : '', levelProposal, missing ? 'Mangler forklaring' : '', !metrics ? 'Ingen statistik importeret' : ''].filter(Boolean);
       return `<article class="quality-card ${missing ? 'quality-missing' : ''}" data-id="${esc(question.id)}"><div><h2>${esc(question.spoergsmaal)}</h2><p>${esc(CATEGORIES[question.kategori] || question.kategori)} · ${esc(question.id)} · niveau ${esc(question.niveau)}</p><div class="quality-metrics">${flags.map(flag => `<span class="${flag === 'Mangler forklaring' ? 'quality-flag' : ''}">${esc(flag)}</span>`).join('')}</div></div><div class="quality-actions"><button type="button" class="button" data-qaction="edit" data-id="${esc(question.id)}">Ret</button><button type="button" class="button delete-button" data-qaction="archive" data-id="${esc(question.id)}">Arkivér</button><button type="button" class="button" data-qaction="review" data-id="${esc(question.id)}">${reviewed ? 'Markér ugennemgået' : 'Markér gennemgået'}</button></div></article>`;
     }).join('') || '<p class="quality-empty">Ingen spørgsmål matcher køen. Importér en CSV fra question_quality, eller vælg et andet filter.</p>';
     $('#quality-list').querySelectorAll('[data-qaction]').forEach(button => button.addEventListener('click', () => {
@@ -157,8 +159,15 @@
     const wrong = Array.isArray(question.forkerte) ? question.forkerte : [];
     const wrongEn = Array.isArray(english.forkerte) ? english.forkerte : [];
     const multiple = question.type === 'mc';
+    const metric = state.quality.find(row => row.question_id === question.id);
+    const answered = Number(metric?.answered) || 0;
+    const suggested = metric?.foreslaaet_niveau == null || metric.foreslaaet_niveau === '' ? null : Number(metric.foreslaaet_niveau);
+    const suggestion = answered >= 30 && Number.isInteger(suggested) && suggested >= 1 && suggested <= 4
+      ? `<aside class="difficulty-suggestion"><div><strong>Forslag til sværhedsgrad</strong><p>Nuværende: niveau ${esc(question.niveau)} · foreslået: niveau ${suggested} · ${answered} besvarelser</p></div>${Number(question.niveau) !== suggested ? '<button type="button" class="button primary" id="apply-suggested-level">Anvend forslag</button>' : '<span class="suggestion-applied">Niveauet er allerede anvendt</span>'}</aside>`
+      : '';
     return `<div class="form-title"><div><h2>${esc(question.spoergsmaal || 'Nyt spørgsmål')}</h2><p>ID: ${esc(question.id)} · ${english.id ? 'Dansk og engelsk version' : 'Engelsk version mangler'}</p></div><div class="form-actions"><button class="button primary" type="button" id="save-item">Gem lokalt</button><button class="button delete-button" type="button" id="delete-item">Slet</button></div></div>
       <div class="validation-errors" id="validation-errors" role="alert"></div>
+      ${suggestion}
       <form id="item-form" class="form-grid">
         <div class="field"><label for="category">Emne</label><select id="category" name="kategori">${categories().map(key => `<option value="${esc(key)}" ${question.kategori === key ? 'selected' : ''}>${esc(CATEGORIES[key] || key)}</option>`).join('')}</select></div>
         <div class="field"><label for="difficulty">Sværhedsgrad</label><select id="difficulty" name="niveau">${[1,2,3,4].map(level => `<option value="${level}" ${Number(question.niveau) === level ? 'selected' : ''}>${level} · ${['','Let','Middel','Svær','Ekspert'][level]}</option>`).join('')}</select></div>
@@ -202,10 +211,22 @@
     $('#form-panel').innerHTML = state.kind === 'questions' ? renderQuestionForm(item) : renderTimelineForm(item);
     $('#save-item').addEventListener('click', saveItem);
     $('#delete-item').addEventListener('click', deleteItem);
+    $('#apply-suggested-level')?.addEventListener('click', applySuggestedLevel);
     $('#question-type')?.addEventListener('change', event => {
       const multiple = event.target.value === 'mc';
       document.querySelectorAll('.wrong-field').forEach(field => { field.hidden = !multiple; field.querySelector('input').required = multiple; });
     });
+  }
+  function applySuggestedLevel() {
+    const question = currentItem();
+    const metric = question && state.quality.find(row => row.question_id === question.id);
+    const suggested = Number(metric?.foreslaaet_niveau);
+    if (!question || Number(metric?.answered) < 30 || !Number.isInteger(suggested) || suggested < 1 || suggested > 4) return;
+    question.niveau = suggested;
+    const translated = englishItem(question.id);
+    if (translated) translated.niveau = suggested;
+    saveDraft(); renderList(); renderForm();
+    toast(`Niveau ${suggested} er anvendt i den lokale kladde.`);
   }
   function questionErrors(question, english) {
     const errors = [];

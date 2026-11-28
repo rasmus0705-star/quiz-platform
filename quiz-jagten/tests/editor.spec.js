@@ -166,6 +166,13 @@ test('quality queue imports question_quality CSV, filters missing explanations a
   await expect(page.locator('#quality-panel')).toBeVisible();
   await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toContainText('2 fejlmeldinger');
   await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toContainText('13% rigtige ved 40 svar');
+  await page.locator('#quality-list .quality-card[data-id="his-0001"] [data-qaction="edit"]').click();
+  await expect(page.locator('.difficulty-suggestion')).toContainText('Nuværende: niveau 1 · foreslået: niveau 4 · 40 besvarelser');
+  await page.locator('#apply-suggested-level').click();
+  const updatedLevels = await page.evaluate(() => JSON.parse(localStorage.getItem('qj-editor-draft-v1')));
+  expect(updatedLevels.da.find(item => item.id === 'his-0001').niveau).toBe(4);
+  expect(updatedLevels.en.find(item => item.id === 'his-0001').niveau).toBe(4);
+  await page.locator('[data-kind="quality"]').click();
   await page.locator('#quality-list .quality-card[data-id="his-0001"] [data-qaction="review"]').click();
   await page.locator('#quality-filter').selectOption('missing');
   await expect(page.locator(`#quality-list .quality-card[data-id="${missing.id}"]`)).toBeVisible();
