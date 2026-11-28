@@ -970,7 +970,7 @@ Point rundes til nærmeste 10.
 - [x] F1.5 Automatisk live-test
 - [x] F1.6 Grænser for antal spillere
 - [x] F2.1 Pointtavle-motor
-- [ ] F2.2 Storskærmens forløb
+- [x] F2.2 Storskærmens forløb
 - [ ] F2.3 Visninger under spørgsmålet
 - [ ] F2.4 Værtskontroller
 - [ ] F2.5 "Åbn på tv" og tv-tilstand

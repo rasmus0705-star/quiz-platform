@@ -59,6 +59,9 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
 
   await expect(host.locator('.lobby-player')).toHaveCount(6);
   await host.locator('#start').click();
+  await expect(host.locator('.intro-count')).toContainText('Spørgsmål 1 af 5');
+  await expect(host.locator('.intro-topic')).toBeVisible();
+  await expect(host.locator('.top')).toContainText('Spørgsmål 1 af 5');
 
   for (let round = 1; round <= 5; round++) {
     await expect(host.locator('.top')).toContainText(`Spørgsmål ${round} af 5`);
@@ -82,6 +85,10 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   }
 
   await expect(host.locator('.board li')).toHaveCount(6);
+  await expect(host.locator('.podium-place')).toContainText('3.');
+  await expect(host.locator('.podium-place')).toContainText('2.', { timeout: 4_000 });
+  await expect(host.locator('.podium-place')).toContainText('1.', { timeout: 4_000 });
+  await expect(host.locator('#final-standings')).toBeVisible({ timeout: 4_000 });
   const hostStandings = await readStandings(host);
   for (const page of players) {
     await expect(page.locator('.board li')).toHaveCount(6);

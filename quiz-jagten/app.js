@@ -1053,6 +1053,7 @@ function liveHostResumePrompt(code) {
   if (!saved) { clearHostResumeUrl(); return liveHostSetup(); }
   const en = quizLanguage === 'en';
   const phase = saved.state.phase === 'lobby' ? (en ? 'Lobby' : 'Lobby')
+    : saved.state.phase === 'intro' ? (en ? 'Question intro' : 'Spørgsmålsintro')
     : saved.state.phase === 'q' ? (en ? `Question ${saved.state.qi + 1} of ${saved.state.total}` : `Spørgsmål ${saved.state.qi + 1} af ${saved.state.total}`)
       : saved.state.phase === 'reveal' ? (en ? 'Standings' : 'Pointtavle') : (en ? 'Game finished' : 'Spillet er afsluttet');
   render(`<div class="screen">${topbar()}<h1 class="title">${en ? 'Resume live game?' : 'Fortsæt live-spillet?'}</h1>
@@ -1100,7 +1101,7 @@ async function liveHost(s, recovery = null) {
   let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
   let answers = recovery?.answers && typeof recovery.answers === 'object' ? recovery.answers : {};
   let qStart = Number.isFinite(recovery?.startsAt) ? recovery.startsAt : Number.isFinite(recovery?.qStart) ? recovery.qStart : 0;
-  let tick = null, autoTimer = null, presenceTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
+  let tick = null, autoTimer = null, introTimer = null, podiumTimer = null, presenceTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
   let streaks = recovery?.streaks && typeof recovery.streaks === 'object' ? recovery.streaks : {};
   let boardView = recovery?.boardView || store.get('quizjagten-board-view', 'split'), controlsTimer = null;
   if (!['question', 'split', 'graphic'].includes(boardView)) boardView = 'split';
@@ -1154,7 +1155,7 @@ async function liveHost(s, recovery = null) {
     showControls();
   };
   document.addEventListener('keydown',onHostKey); document.addEventListener('mousemove',showControls); showControls();
-  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
+  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(introTimer); clearTimeout(podiumTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
 
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
   const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
@@ -1331,7 +1332,7 @@ async function liveHost(s, recovery = null) {
           <button class="btn primary" id="start" disabled>Start quizzen</button>
           <p class="explain" style="margin-top:12px">${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål</p></div></div></div>`);
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
-      $('#start').onclick = () => nextQ(0);
+      $('#start').onclick = () => startIntro(0);
       const addBots = $('#add-test-players');
       if (addBots) addBots.onclick = addTestPlayers;
     }
@@ -1354,6 +1355,15 @@ async function liveHost(s, recovery = null) {
     saveHostState();
   }
 
+  function startIntro(i, restoring = false) {
+    clearTimeout(introTimer);
+    const question=s.qs[i]; if(!question)return;
+    if(!(restoring&&st.phase==='intro')) {st={phase:'intro',qi:i,total:s.qs.length,category:categoryName(question.kategori),difficulty:question.niveau};saveHostState();send(st);}
+    const hue=[...String(st.category||categoryName(question.kategori))].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%360,0);
+    render(`<div class="screen wide live-host-screen live-intro"><div class="intro-content" style="--topic-hue:${hue}"><p class="intro-kicker">${quizLanguage==='en'?'GET READY':'GØR JER KLAR'}</p><p class="intro-count">${quizLanguage==='en'?'Question':'Spørgsmål'} ${i+1} ${quizLanguage==='en'?'of':'af'} ${s.qs.length}</p><span class="intro-topic">${esc(st.category||categoryName(question.kategori))}</span><h1>${esc(difficultyName(question.niveau)||'')}</h1><div class="intro-ring" aria-hidden="true"><span>3</span></div></div></div>`);
+    let left=3;const ring=$('.intro-ring span');const countdown=()=>{left--;if(left<=0){clearTimeout(introTimer);nextQ(i);return;}if(ring)ring.textContent=String(left);introTimer=setTimeout(countdown,1000);};
+    introTimer=setTimeout(countdown,1000);
+  }
   function nextQ(i, restoring = false) {
     if (restoring) {
       cur = s.qs[i];
@@ -1476,7 +1486,7 @@ async function liveHost(s, recovery = null) {
         toast('Fuld skærm understøttes ikke i denne browser');
       }
     };
-    const advance = () => { clearTimeout(autoTimer); autoTimer = null; last ? finish() : nextQ(st.qi + 1); };
+    const advance = () => { clearTimeout(autoTimer); autoTimer = null; last ? finish() : startIntro(st.qi + 1); };
     $('#next').classList.add('host-control'); $('#next').onclick = advance;
     if (s.autoNext) {
       let shown = -1;
@@ -1500,14 +1510,16 @@ async function liveHost(s, recovery = null) {
     if (!restoring) send(st);
     releaseWake();
     const r = st.ranking;
-    render(`<div class="screen wide">${topbar()}<h1 class="title">${r.length ? esc(r[0].name) + ' vinder' : 'Spillet er slut'}</h1>
-      <ol class="board">${r.map(x => `<li>${esc(x.name)}<span class="p">${x.score}</span></li>`).join('')}</ol>
-      <div class="final-scoreboard-wrap" id="scoreboard-frame-slot"></div><button class="btn primary" id="again">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" id="new-room">${quizLanguage === 'en' ? 'Create a new room' : 'Opret nyt rum'}</button><button class="btn" data-home>Til forsiden</button></div>`);
+    const awards=[{place:3,index:2},{place:2,index:1},{place:1,index:0}].filter(item=>item.index<r.length);
+    render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage==='en'?'Final podium':'Podiet'}</h1><div class="podium-layout"><div class="podium-panel"><div id="podium-award" class="podium-award" aria-live="polite"></div><ol class="board" id="final-standings" hidden>${r.map(x=>`<li>${esc(x.name)}<span class="p">${x.score}</span></li>`).join('')}</ol><div class="podium-actions" id="podium-actions" hidden><button class="btn primary" id="again">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" id="new-room">${quizLanguage === 'en' ? 'Create a new room' : 'Opret nyt rum'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div><button class="btn podium-skip" id="podium-skip">${quizLanguage==='en'?'Show final standings':'Vis hele stillingen'}</button></div><div class="final-scoreboard-wrap" id="scoreboard-frame-slot"></div></div></div>`);
     const frame=ensureScoreboardFrame();if(!liveScoreboardFullscreen)$('#scoreboard-frame-slot').append(frame);
     sendScoreboardMessage({type:'quizjagten-view-mode',mode:'graphic'});
     sendScoreboardMessage({type:'quizjagten-standings',round:s.qs.length,players:r.map(x=>({id:x.id,name:x.name,score:x.score,from:x.score,gain:0,streak:0}))});
-    $('#again').onclick = rematch;
-    $('#new-room').onclick = () => { goHome(); liveHostSetup(); };
+    const showStandings=()=>{clearTimeout(podiumTimer);$('#podium-award').innerHTML=`<h2>${quizLanguage==='en'?'Final standings':'Endelig stilling'}</h2>`;$('#final-standings').hidden=false;$('#podium-actions').hidden=false;$('#podium-skip').hidden=true;$('#again').onclick=rematch;$('#new-room').onclick=()=>{goHome();liveHostSetup();};};
+    let awardIndex=0;
+    const showAward=()=>{if(awardIndex>=awards.length)return showStandings();const {place,index}=awards[awardIndex++],player=r[index],suffix=place===1?'🥇':place===2?'🥈':'🥉';$('#podium-award').innerHTML=`<p class="podium-place">${place}${place===1?'.':'.'} ${quizLanguage==='en'?'place':'plads'}</p><div class="podium-medal">${suffix}</div><h2>${esc(player.name)}</h2><p>${player.score} ${quizLanguage==='en'?'points':'point'}</p>`;podiumTimer=setTimeout(showAward,1800);};
+    $('#podium-skip').onclick=showStandings;
+    showAward();
   }
   function rematch() {
     for (const [id, player] of Object.entries(players)) if (!player.online) delete players[id];
@@ -1523,7 +1535,7 @@ async function liveHost(s, recovery = null) {
     clearTimeout(autoTimer); autoTimer = null;
     st = { phase: 'lobby' };
     send(st);
-    nextQ(0);
+    startIntro(0);
   }
   presenceTimer = setInterval(() => {
     const now = Date.now();
@@ -1543,6 +1555,7 @@ async function liveHost(s, recovery = null) {
   Object.entries(players).forEach(([id, player]) => { if (player.testBot) startTestBot(id); });
   if (recovery) {
     if (st.phase === 'lobby') lobby();
+    else if (st.phase === 'intro') startIntro(st.qi, true);
     else if (st.phase === 'q') nextQ(st.qi, true);
     else if (st.phase === 'reveal') reveal(st.cause || 'manual', true);
     else if (st.phase === 'end') finish(true);
@@ -1779,6 +1792,11 @@ async function livePlayer(code, name, language = quizLanguage) {
       pendingAnswer = null; myChoice = {}; currentState = s;
       clearTimeout(answerRetryTimer); answerRetryTimer = null;
       return wait('Du er med', 'Venter på at værten starter quizzen.');
+    }
+    if (s.phase === 'intro') {
+      currentState = s;
+      pendingAnswer = null; clearTimeout(answerRetryTimer); answerRetryTimer = null;
+      return wait(language === 'en' ? 'Get ready' : 'Gør dig klar', language === 'en' ? 'The next question is starting.' : 'Det næste spørgsmål starter om et øjeblik.');
     }
     if (s.phase === 'q' && currentState?.phase === 'end') { pendingAnswer = null; myChoice = {}; }
     currentState = s;

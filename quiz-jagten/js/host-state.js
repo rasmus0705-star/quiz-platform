@@ -14,7 +14,7 @@
       localStorage.removeItem(key(code));
       return null;
     }
-    if (saved.version !== 1 || saved.code !== code || !saved.setup || !Array.isArray(saved.setup.qs) || !saved.state || !['lobby', 'q', 'reveal', 'end'].includes(saved.state.phase)) return null;
+    if (saved.version !== 1 || saved.code !== code || !saved.setup || !Array.isArray(saved.setup.qs) || !saved.state || !['lobby', 'intro', 'q', 'reveal', 'end'].includes(saved.state.phase)) return null;
     return saved;
   }
 
