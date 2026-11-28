@@ -1,12 +1,13 @@
 const { test, expect } = require('@playwright/test');
 
-async function createHost(page) {
+async function createHost(page, boardFrequency = 1) {
   await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
   await page.goto('/?debug=1');
   await page.locator('.mode[data-m="host"]').click();
   await page.locator('#n [data-v="5"]').click();
   await page.locator('#sek [data-v="10"]').click();
   await page.locator('#auto-next').uncheck();
+  await page.locator('#board-frequency').selectOption(String(boardFrequency));
   await page.locator('#go').click();
   await expect(page.locator('#roomcode')).toBeVisible();
   return page.locator('#roomcode').innerText();
@@ -48,7 +49,7 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
     : route.continue();
   await hostContext.route('**/*', rpcBlock);
 
-  const code = await createHost(host);
+  const code = await createHost(host, 2);
   const contexts = [];
   const players = [];
   for (let index = 1; index <= 6; index++) {
@@ -71,6 +72,20 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
     expect(await scoreboard.evaluate(frame => frame === window.__scoreboardFrame)).toBe(true);
   }
   expect(await host.locator('.live-side-question').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(32);
+  await host.waitForTimeout(3100);
+  await expect.poll(() => host.locator('.live-host-toolbar').evaluate(el => getComputedStyle(el).opacity)).toBe('0');
+  await expect.poll(() => host.locator('#now').evaluate(el => getComputedStyle(el).opacity)).toBe('0');
+  await host.keyboard.press('f');
+  await expect.poll(() => host.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await host.keyboard.press('f');
+  await expect.poll(() => host.evaluate(() => !document.fullscreenElement)).toBe(true);
+  const timeBeforePause = await host.locator('#t').innerText();
+  await host.keyboard.press('p');
+  await expect(players[0].getByText('Quizzen er sat på pause')).toBeVisible();
+  await host.waitForTimeout(1100);
+  expect(await host.locator('#t').innerText()).toBe(timeBeforePause);
+  await host.keyboard.press('p');
+  await expect(players[0].locator('.tile').first()).toBeVisible();
 
   for (let round = 1; round <= 5; round++) {
     await expect(host.locator('.top')).toContainText(`Spørgsmål ${round} af 5`);
@@ -90,6 +105,10 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
 
     await answerRound(players);
     await expect(host.locator('#next')).toBeVisible();
+    const standingsExpected = round % 2 === 0 || round === 5;
+    await expect(host.locator('.live-reveal-layout')).toHaveAttribute('data-board-show', String(standingsExpected));
+    if (round === 1) await expect(host.locator('#scoreboard-frame-slot')).toBeHidden();
+    if (round === 2) await expect(host.locator('#scoreboard-frame-slot')).toBeVisible();
     await host.locator('#next').click();
   }
 

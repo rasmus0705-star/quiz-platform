@@ -1070,14 +1070,16 @@ function liveHostSetup() {
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${setupFields({ defaultN: 15 })}
+    <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
     <label class="auto-next"><input id="auto-next" type="checkbox" checked><span><strong>Gå automatisk videre</strong><small class="hint">Vis først svar og stilling. Gå videre efter 7 sekunder, når alle har svaret eller tiden er gået.</small></span></label>
     ${recentHost ? `<div class="resume-host-card"><p>${quizLanguage === 'en' ? `A saved game (${esc(recentHost.code)}) is available.` : `Et gemt spil (${esc(recentHost.code)}) kan fortsættes.`}</p><button class="btn" id="resume-recent-host">${quizLanguage === 'en' ? 'Continue saved game' : 'Fortsæt gemt spil'}</button></div>` : ''}
     <button class="btn primary" id="go">Opret rum</button></div>`);
   if (recentHost) $('#resume-recent-host').onclick = () => liveHost(recentHost.setup, recentHost).catch(e => { toast(e.message); goHome(); });
   bindSetup();
+  $('#board-frequency').value=String(store.get('quizjagten-board-frequency',1));
   $('#go').onclick = () => {
-    const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked;
+    const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
     s.qs = pickSet(s);
     if (!s.qs.length) return toast('Ingen spørgsmål passer – vælg flere emner');
     rememberQuestions(s.qs);
@@ -1112,13 +1114,15 @@ async function liveHost(s, recovery = null) {
   const liveHostToolbar = () => `<div class="live-host-toolbar host-control" aria-label="Værtskontroller">
     <label>Visning <select id="live-view-select"><option value="question">Spørgsmål</option><option value="split">Delt</option><option value="graphic">Grafik</option></select></label>
     <label>${quizLanguage === 'en' ? 'Graphic style' : 'Grafiktype'} <select id="live-concept-select">${boardConcepts.map((key,i)=>`<option value="${key}">${boardLabels[i]}</option>`).join('')}</select></label>
-    <button class="btn" type="button" id="live-sound-toggle"></button><span class="live-shortcuts">G: visning · V: grafik · 1–5: vælg · M: lyd · mellemrum: fortsæt</span>
+    <label>${quizLanguage==='en'?'Standings':'Stilling'} <select id="live-board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></label>
+    <button class="btn" type="button" id="live-pause-toggle">${st.paused?(quizLanguage==='en'?'Resume (P)':'Fortsæt (P)'):(quizLanguage==='en'?'Pause (P)':'Pause (P)')}</button><button class="btn" type="button" id="live-fullscreen">${quizLanguage==='en'?'Fullscreen (F)':'Fuld skærm (F)'}</button><button class="btn" type="button" id="live-sound-toggle"></button><span class="live-shortcuts">G: visning · V: grafik · 1–5: vælg · M: lyd · P: pause · F: fuld skærm · mellemrum: fortsæt</span>
   </div>`;
+  let showRevealBoard=true;
   const setBoardView = mode => {
     if (!['question','split','graphic'].includes(mode)) return;
     boardView=mode; store.set('quizjagten-board-view',mode);
     saveHostState();
-    const layout=$('.live-question-layout'); if(layout)layout.dataset.view=mode;
+    const layout=$('.live-question-layout'); if(layout)layout.dataset.view=layout.classList.contains('live-reveal-layout')&&!showRevealBoard?'question':mode;
     const progress=$('.live-question-progress'); if(progress){progress.hidden=mode==='graphic';progress.dataset.view=mode;}
     const select=$('#live-view-select'); if(select)select.value=mode;
     sendScoreboardMessage({type:'quizjagten-view-mode',mode});
@@ -1135,21 +1139,29 @@ async function liveHost(s, recovery = null) {
     sendScoreboardMessage({type:'quizjagten-toggle-sound'});
   };
   const bindLiveToolbar = () => {
-    const view=$('#live-view-select'),concept=$('#live-concept-select'),sound=$('#live-sound-toggle');
+    const view=$('#live-view-select'),concept=$('#live-concept-select'),sound=$('#live-sound-toggle'),frequency=$('#live-board-frequency');
     if(view){view.value=boardView;view.onchange=()=>setBoardView(view.value);}
     const current=localStorage.getItem('quizjagten-board-concept')||'bubbles';
     if(concept){concept.value=boardConcepts.includes(current)?current:'bubbles';concept.onchange=()=>setBoardConcept(boardConcepts.indexOf(concept.value));}
     if(sound){sound.textContent=`Lyd: ${boardMuted?'fra':'til'}`;sound.onclick=toggleBoardSound;}
+    if(frequency){frequency.value=String(s.boardFrequency||1);frequency.onchange=()=>{s.boardFrequency=Number(frequency.value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);saveHostState();};}
+    $('#live-pause-toggle').onclick=togglePause;
+    $('#live-pause-toggle').disabled=st.phase!=='q';
+    $('#live-fullscreen').onclick=toggleHostFullscreen;
     showControls();
   };
-  const showControls=()=>{document.body.classList.remove('live-controls-hidden');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>document.body.classList.add('live-controls-hidden'),2600);};
+  const showControls=()=>{document.body.classList.remove('live-controls-hidden');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>document.body.classList.add('live-controls-hidden'),3000);};
+  async function toggleHostFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast(quizLanguage==='en'?'Fullscreen is not supported in this browser':'Fuld skærm understøttes ikke i denne browser');}}
+  function togglePause(){if(st.phase!=='q')return;if(!st.paused){st.remaining=Math.max(0,st.deadline-Date.now());st.paused=true;st.pausedAt=Date.now();clearInterval(tick);}else{const now=Date.now();st.deadline=now+Math.max(0,Number(st.remaining)||0);qStart+=now-(st.pausedAt||now);st.paused=false;delete st.pausedAt;delete st.remaining;clearInterval(tick);const upd=()=>{if(st.paused)return;const left=Math.ceil((st.deadline-Date.now())/1000);if($('#t'))$('#t').textContent=Math.max(0,left);if(left<=0)reveal('timeout');};upd();tick=setInterval(upd,250);}saveHostState();send(stripPrivate(publicState()));if($('#live-pause-toggle')){$('#live-pause-toggle').textContent=st.paused?(quizLanguage==='en'?'Resume (P)':'Fortsæt (P)'):'Pause (P)';$('#live-pause-toggle').disabled=st.phase!=='q';}updateCount();}
   const onHostKey=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal'].includes(st.phase))return;
     const k=e.key.toLowerCase();
-    if(e.code==='Space'){e.preventDefault();(st.phase==='q'?$('#now'):$('#next'))?.click();}
+    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();}
     else if(k==='g'){e.preventDefault();setBoardView(({question:'split',split:'graphic',graphic:'question'})[boardView]||'split');}
     else if(k==='v'){const current=localStorage.getItem('quizjagten-board-concept')||'bubbles';setBoardConcept((boardConcepts.indexOf(current)+1)%boardConcepts.length);}
     else if(k==='m')toggleBoardSound();
+    else if(k==='p'&&st.phase==='q')togglePause();
+    else if(k==='f')toggleHostFullscreen();
     else if(/^[1-5]$/.test(k))setBoardConcept(Number(k)-1);
     else return;
     showControls();
@@ -1158,7 +1170,7 @@ async function liveHost(s, recovery = null) {
   cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(introTimer); clearTimeout(podiumTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
 
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
-  const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
+  const publicState = () => st.phase === 'q' ? { ...st, remaining: st.paused?Math.max(0,st.remaining||0):Math.max(0, st.deadline - Date.now()) } : st;
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
   const rejectFullPlayer = id => {
@@ -1238,7 +1250,7 @@ async function liveHost(s, recovery = null) {
 
   function acceptAnswer(a) {
     if (!a || typeof a.id !== 'string' || !a.id || !Number.isInteger(a.qi) || !Number.isInteger(a.choice)) return;
-    if (st.phase !== 'q' || a.qi !== st.qi) return;
+    if (st.phase !== 'q' || st.paused || a.qi !== st.qi) return;
     if (Date.now() >= st.deadline) { reveal('timeout'); return; }
     const player = players[a.id];
     if (!player?.online || a.choice < 0 || a.choice >= st.opts.length) return;
@@ -1395,7 +1407,7 @@ async function liveHost(s, recovery = null) {
     $('#now').onclick = () => reveal('manual');
     updateCount();
     clearInterval(tick);
-    const upd = () => { const left = Math.ceil((st.deadline - Date.now()) / 1000); if ($('#t')) $('#t').textContent = Math.max(0, left); if (left <= 0) reveal('timeout'); };
+    const upd = () => { if(st.paused){if($('#t'))$('#t').textContent='Ⅱ';return;}const left = Math.ceil((st.deadline - Date.now()) / 1000); if ($('#t')) $('#t').textContent = Math.max(0, left); if (left <= 0) reveal('timeout'); };
     upd(); tick = setInterval(upd, 250);
     scheduleTestBotAnswers();
   }
@@ -1404,7 +1416,7 @@ async function liveHost(s, recovery = null) {
     const statuses=Object.entries(players).map(([id,p])=>({id,name:p.name,answered:!!answers[id],online:p.online}));
     const answeredCount = connected.filter(([id]) => !!answers[id]).length;
     const disconnectedCount = statuses.filter(player => !player.online).length;
-    if ($('#cnt')) $('#cnt').textContent = quizLanguage === 'en'
+    if ($('#cnt')) $('#cnt').textContent = st.paused?(quizLanguage==='en'?'Quiz paused':'Quizzen er sat på pause'):quizLanguage === 'en'
       ? `${answeredCount} of ${connected.length} answered${disconnectedCount ? ` · ${disconnectedCount} connection lost` : ''}`
       : `${answeredCount} af ${connected.length} har svaret${disconnectedCount ? ` · ${disconnectedCount} mistet forbindelsen` : ''}`;
     const avatars=$('#answer-avatars'); if(avatars)avatars.innerHTML=statuses.map(p=>`<span class="live-answer-avatar ${p.answered?'answered':''} ${p.online?'':'offline'}" title="${esc(p.name)}${p.online?'':quizLanguage === 'en'?' · Connection lost':' · Mistet forbindelse'}">${p.answered?'✓':esc(p.name.slice(0,2).toUpperCase())}</span>`).join('');
@@ -1415,6 +1427,7 @@ async function liveHost(s, recovery = null) {
     if (st.phase === 'q' && connected.length && connected.every(([id]) => !!answers[id])) reveal('all');
   }
   function reveal(cause = 'manual', restoring = false) {
+    if(st.paused)return;
     if (st.phase !== (restoring ? 'reveal' : 'q')) return;
     clearTestBotAnswers();
     clearInterval(tick);
@@ -1448,6 +1461,8 @@ async function liveHost(s, recovery = null) {
       send(st);
     }
     const last = st.last;
+    showRevealBoard=last||((st.qi+1)%Math.max(1,Number(s.boardFrequency)||1)===0);
+    const revealView=showRevealBoard?boardView:'question';
     const fastestEntry=Object.entries(answers).sort((a,b)=>a[1].ms-b[1].ms)[0];
     const fastest=fastestEntry?{id:fastestEntry[0],name:players[fastestEntry[0]]?.name||'Gæst',ms:fastestEntry[1].ms}:null;
     const boardPlayers=Object.entries(players).map(([id,p])=>({id,name:p.name,score:p.score,gain:gained[id]||0,from:p.score-(gained[id]||0),streak:streaks[id]||0,answered:!!answers[id],choice:answers[id]?.choice??-1,correct:answers[id]?.choice===correct}));
@@ -1458,7 +1473,7 @@ async function liveHost(s, recovery = null) {
     render(`<div class="screen wide live-reveal live-host-screen">${topbar(`Spørgsmål ${st.qi+1} af ${st.total}`, '')}
       ${liveHostToolbar()}
       <div class="live-question-progress" data-view="${boardView}" style="--question-count:${st.total}" aria-label="Spørgsmål ${st.qi+1} af ${st.total}">${progress}</div>
-      <div class="live-question-layout" data-view="${boardView}"><aside class="live-question-panel"><p class="reveal-question">${esc(cur.spoergsmaal)}</p>
+      <div class="live-question-layout live-reveal-layout" data-view="${revealView}" data-board-show="${showRevealBoard}"><aside class="live-question-panel"><p class="reveal-question">${esc(cur.spoergsmaal)}</p>
         <div class="answer-reveal"><strong>Rigtigt svar:</strong> ${esc(st.opts[correct])}</div>${fastestHtml}
         <button class="btn graphic-fullscreen host-control" id="graphic-fullscreen">⛶ Vis kun grafikken</button>
         <details class="answer-explanation"><summary>Vis svarfordeling og forklaring</summary><div class="tiles reveal-tiles">${st.opts.map((o, i) => `<button class="tile a${i} ${i === correct ? 'right' : 'dim'}" disabled>
@@ -1797,6 +1812,10 @@ async function livePlayer(code, name, language = quizLanguage) {
       currentState = s;
       pendingAnswer = null; clearTimeout(answerRetryTimer); answerRetryTimer = null;
       return wait(language === 'en' ? 'Get ready' : 'Gør dig klar', language === 'en' ? 'The next question is starting.' : 'Det næste spørgsmål starter om et øjeblik.');
+    }
+    if (s.phase === 'q' && s.paused) {
+      currentState=s; clearTimeout(answerRetryTimer); answerRetryTimer=null;
+      return wait(language==='en'?'Quiz paused':'Quizzen er sat på pause',language==='en'?'The host will resume shortly.':'Værten fortsætter om et øjeblik.');
     }
     if (s.phase === 'q' && currentState?.phase === 'end') { pendingAnswer = null; myChoice = {}; }
     currentState = s;

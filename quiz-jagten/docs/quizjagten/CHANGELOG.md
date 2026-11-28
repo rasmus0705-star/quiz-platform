@@ -16,3 +16,4 @@
 - 2026-11-28 · F2.1 · Tilpasset scoreboardet til 1–12 spillere, vandret raketløb på brede skærme, energikerner på én række, pause ved skjult lærred og reduceret bevægelse.
 - 2026-11-28 · F2.2 · Tilføjet 3-sekunders spørgsmålsintro med genoptagelse og podieceremoni med 3., 2. og 1. plads før den fulde stilling.
 - 2026-11-28 · F2.3 · Ændret visningen Delt til svarbånd over grafikken og testet G-skift mellem alle tre visninger uden at genindlæse scoreboardet.
+- 2026-11-28 · F2.4 · Tilføjet F-fuldskærm, P-pause, visning af stillingen pr. 1/2/3 spørgsmål og værtsmenu, der skjules efter tre sekunders inaktivitet.
