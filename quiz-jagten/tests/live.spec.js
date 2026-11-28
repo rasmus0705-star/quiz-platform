@@ -1,0 +1,92 @@
+const { test, expect } = require('@playwright/test');
+
+async function createHost(page) {
+  await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
+  await page.goto('/?debug=1');
+  await page.locator('.mode[data-m="host"]').click();
+  await page.locator('#n [data-v="5"]').click();
+  await page.locator('#sek [data-v="10"]').click();
+  await page.locator('#auto-next').uncheck();
+  await page.locator('#go').click();
+  await expect(page.locator('#roomcode')).toBeVisible();
+  return page.locator('#roomcode').innerText();
+}
+
+async function createPlayer(context, code, name) {
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
+  await page.goto('/');
+  await page.locator('.mode[data-m="join"]').click();
+  await page.locator('#code').fill(code);
+  await page.locator('#nm').fill(name);
+  await page.locator('#go').click();
+  await expect(page.getByText('Du er med')).toBeVisible();
+  return page;
+}
+
+async function answerRound(players) {
+  await Promise.all(players.map(async page => {
+    const answer = page.locator('.tile').first();
+    await expect(answer).toBeVisible();
+    await answer.click();
+  }));
+}
+
+async function readStandings(page) {
+  return page.locator('.board li').evaluateAll(rows => rows.map(row => ({
+    name: row.childNodes[0].textContent.trim(),
+    score: Number(row.querySelector('.p').textContent.trim()),
+  })));
+}
+
+test('live game reconnects host and player and keeps one shared scoreboard', async ({ browser }) => {
+  const hostContext = await browser.newContext({ serviceWorkers: 'block' });
+  const host = await hostContext.newPage();
+  const rpcBlock = route => route.request().url().includes('/rest/v1/rpc/log_answers')
+    ? route.abort()
+    : route.continue();
+  await hostContext.route('**/*', rpcBlock);
+
+  const code = await createHost(host);
+  const contexts = [];
+  const players = [];
+  for (let index = 1; index <= 6; index++) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.route('**/*', rpcBlock);
+    contexts.push(context);
+    players.push(await createPlayer(context, code, `Spiller ${index}`));
+  }
+
+  await expect(host.locator('.lobby-player')).toHaveCount(6);
+  await host.locator('#start').click();
+
+  for (let round = 1; round <= 5; round++) {
+    await expect(host.locator('.top')).toContainText(`Spørgsmål ${round} af 5`);
+
+    if (round === 1) {
+      await players[0].reload();
+      await expect(players[0].locator('.tile').first()).toBeVisible();
+    }
+
+    if (round === 2) {
+      await host.reload();
+      await expect(host.locator('#resume-host')).toBeVisible();
+      await host.locator('#resume-host').click();
+      await expect(host.locator('.top')).toContainText('Spørgsmål 2 af 5');
+      for (const page of players) await expect(page.locator('.tile').first()).toBeVisible();
+    }
+
+    await answerRound(players);
+    await expect(host.locator('#next')).toBeVisible();
+    await host.locator('#next').click();
+  }
+
+  await expect(host.locator('.board li')).toHaveCount(6);
+  const hostStandings = await readStandings(host);
+  for (const page of players) {
+    await expect(page.locator('.board li')).toHaveCount(6);
+    expect(await readStandings(page)).toEqual(hostStandings);
+  }
+
+  await Promise.all([hostContext.close(), ...contexts.map(context => context.close())]);
+});

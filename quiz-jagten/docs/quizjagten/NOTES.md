@@ -52,8 +52,17 @@ Repoets `supabase/migrations/` indeholder migrations til GPS Jagten i schemaet `
 ## Eksisterende tests
 
 - `quiz-jagten/tools/check-project.mjs` validerer spørgsmål, oversættelser og syntaks i app/scoreboard.
-- Der er ingen `package.json`, Playwright-konfiguration eller automatiserede browser-/multiklienttests i repoet.
+- Playwright-multiklienttesten ligger isoleret i `quiz-jagten/tests/`; appens runtime har fortsat ingen `package.json`.
 - `quiz-jagten/README.md` dokumenterer manuel lokal kørsel via en HTTP-server.
+
+### Kør live-testen (F1.5)
+
+1. Kontrollér, at `quiz-jagten/config.js` har Supabase Project URL og en publishable/anon public key, og at Realtime er aktiveret. Brug aldrig en service-role- eller secret key.
+2. Fra `quiz-jagten/tests/` køres `npm ci`, derefter `npx playwright install chromium` én gang.
+3. Kør `npx playwright test` fra samme mappe. Playwright starter selv HTTP-serveren på `127.0.0.1:8000`.
+4. Testen opretter et midlertidigt rum med seks isolerede spillere, genindlæser en telefon og værten, spiller alle fem tilgængelige runder og sammenligner slutstillingen på vært og telefoner.
+
+Svarstatistik-RPC'en afbrydes i testkonteksterne, så testbesvarelser ikke ændrer produktionsstatistikken. Selve live-kanalen bruger det konfigurerede Supabase-projekt; rum og deltagere ligger ikke i databasen.
 
 ## Afvigelser fra planen og tilpasninger
 

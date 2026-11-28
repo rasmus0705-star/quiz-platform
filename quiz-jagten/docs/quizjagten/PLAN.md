@@ -443,9 +443,9 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] `npx playwright test` kører grønt lokalt.
-- [ ] Testen tjekker, at point er ens på vært og telefoner.
-- [ ] Kort vejledning i `docs/quizjagten/NOTES.md`.
+- [x] `npx playwright test` kører grønt lokalt.
+- [x] Testen tjekker, at point er ens på vært og telefoner.
+- [x] Kort vejledning i `docs/quizjagten/NOTES.md`.
 
 #### F1.6 Grænser for antal spillere
 
@@ -967,7 +967,7 @@ Point rundes til nærmeste 10.
 - [x] F1.2 Værten kan genoptage spillet
 - [x] F1.3 Tilstedeværelse
 - [x] F1.4 Testspillere
-- [ ] F1.5 Automatisk live-test
+- [x] F1.5 Automatisk live-test
 - [ ] F1.6 Grænser for antal spillere
 - [ ] F2.1 Pointtavle-motor
 - [ ] F2.2 Storskærmens forløb

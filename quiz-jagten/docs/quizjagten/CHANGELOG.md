@@ -11,3 +11,4 @@
 - 2026-11-28 · F1.2 · Værtens spiltilstand gemmes lokalt i op til 12 timer og kan genoptages med samme rum, spørgsmål, point og resterende tid.
 - 2026-11-28 · F1.3 · Tilføjet 5-sekunders spiller-heartbeat, offline-markering efter 15 sekunder, fjernelse af deltagere fra lobbyen og optælling kun af tilsluttede spillere.
 - 2026-11-28 · F1.4 · Tilføjet skjulte testværktøjer med otte automatiske testspillere, tilfældige svar og ca. 60 % rigtige uden database eller statistik-påvirkning.
+- 2026-11-28 · F1.5 · Tilføjet Playwright-live-test med vært og seks spillere, genindlæsning af vært/spiller og kontrol af ens slutstilling.
