@@ -971,7 +971,7 @@ Point rundes til nærmeste 10.
 - [x] F1.6 Grænser for antal spillere
 - [x] F2.1 Pointtavle-motor
 - [x] F2.2 Storskærmens forløb
-- [ ] F2.3 Visninger under spørgsmålet
+- [x] F2.3 Visninger under spørgsmålet
 - [ ] F2.4 Værtskontroller
 - [ ] F2.5 "Åbn på tv" og tv-tilstand
 - [ ] F2.6 Telefonens feedback

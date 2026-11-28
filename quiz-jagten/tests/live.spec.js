@@ -42,6 +42,7 @@ async function readStandings(page) {
 test('live game reconnects host and player and keeps one shared scoreboard', async ({ browser }) => {
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
   const host = await hostContext.newPage();
+  await host.setViewportSize({ width: 1920, height: 1080 });
   const rpcBlock = route => route.request().url().includes('/rest/v1/rpc/log_answers')
     ? route.abort()
     : route.continue();
@@ -62,6 +63,14 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   await expect(host.locator('.intro-count')).toContainText('Spørgsmål 1 af 5');
   await expect(host.locator('.intro-topic')).toBeVisible();
   await expect(host.locator('.top')).toContainText('Spørgsmål 1 af 5');
+  const scoreboard = host.locator('#scoreboard-frame');
+  await scoreboard.evaluate(frame => { window.__scoreboardFrame = frame; });
+  for (const view of ['graphic', 'question', 'split']) {
+    await host.keyboard.press('g');
+    await expect(host.locator('.live-question-layout')).toHaveAttribute('data-view', view);
+    expect(await scoreboard.evaluate(frame => frame === window.__scoreboardFrame)).toBe(true);
+  }
+  expect(await host.locator('.live-side-question').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(32);
 
   for (let round = 1; round <= 5; round++) {
     await expect(host.locator('.top')).toContainText(`Spørgsmål ${round} af 5`);

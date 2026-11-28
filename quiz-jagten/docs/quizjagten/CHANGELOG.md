@@ -15,3 +15,4 @@
 - 2026-11-28 · F1.6 · Begrænset live-rum til 50 deltagere med besked ved fuldt rum og dokumenteret Supabase Realtime-kapacitet.
 - 2026-11-28 · F2.1 · Tilpasset scoreboardet til 1–12 spillere, vandret raketløb på brede skærme, energikerner på én række, pause ved skjult lærred og reduceret bevægelse.
 - 2026-11-28 · F2.2 · Tilføjet 3-sekunders spørgsmålsintro med genoptagelse og podieceremoni med 3., 2. og 1. plads før den fulde stilling.
+- 2026-11-28 · F2.3 · Ændret visningen Delt til svarbånd over grafikken og testet G-skift mellem alle tre visninger uden at genindlæse scoreboardet.
