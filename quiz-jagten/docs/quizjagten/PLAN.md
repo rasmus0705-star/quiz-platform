@@ -650,7 +650,7 @@ Visuel reference: `reference/tidslinjen-prototype.html`. Regler: afsnit 9.
 
 **Acceptkriterier**
 
-- [ ] Alle 37 udkast kan importeres, og startkortene er markeret med `is_anchor`.
+- [x] Alle 37 udkast kan importeres, og startkortene er markeret med `is_anchor`.
 - [ ] Spillet bruger kun kort med status `live` og mindst 3 startkort.
 
 #### F4.2 Spillogik (rene funktioner med enhedstests)
@@ -982,7 +982,7 @@ Point rundes til nærmeste 10.
 - [x] F3.4 Kvalitetskø
 - [x] F3.5 Automatisk sværhedsgrad
 - [x] F3.6 Blanding af svarmuligheder
-- [ ] F4.1 Tidslinjen: data
+- [x] F4.1 Tidslinjen: data (live-spærre færdiggøres sammen med F4.3)
 - [ ] F4.2 Tidslinjen: spillogik
 - [ ] F4.3 Tidslinjen: live-forløb
 - [ ] F4.4 Tidslinjen: storskærm

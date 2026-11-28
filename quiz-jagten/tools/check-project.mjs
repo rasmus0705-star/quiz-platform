@@ -42,6 +42,8 @@ if (timelineText) {
   const timeline = JSON.parse(timelineText);
   assert.ok(Array.isArray(timeline), 'timeline.json must contain an array');
   const timelineIds = new Set();
+  const timelineEvents = new Set();
+  let anchorCount = 0;
   for (const [index, card] of timeline.entries()) {
     const label = `timeline.json[${index}]`;
     assert.match(card.id ?? '', /^tl-[a-z0-9-]+$/, `${label}: invalid id`);
@@ -49,16 +51,28 @@ if (timelineText) {
     timelineIds.add(card.id);
     assert.ok(typeof card.event === 'string' && card.event.trim(), `${label}: event is required`);
     assert.ok(Number.isInteger(card.year) && card.year >= 1000 && card.year <= new Date().getFullYear(), `${label}: year is outside the supported range`);
+    assert.ok(!new RegExp(`(^|\\D)${card.year}(?!\\d)`).test(card.event), `${label}: do not include the year in the event text`);
+    const normalizedEvent = card.event.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('da').replace(/\s+/g, ' ').trim();
+    assert.ok(!timelineEvents.has(normalizedEvent), `${label}: duplicate event text`);
+    timelineEvents.add(normalizedEvent);
     assert.ok(card.month == null || (Number.isInteger(card.month) && card.month >= 1 && card.month <= 12), `${label}: month must be 1–12 or null`);
     assert.ok(card.day == null || (Number.isInteger(card.day) && card.day >= 1 && card.day <= 31), `${label}: day must be 1–31 or null`);
+    if (card.day != null && card.month != null) assert.ok(card.day <= new Date(card.year, card.month, 0).getDate(), `${label}: date does not exist`);
     assert.ok(typeof card.category === 'string' && card.category.trim(), `${label}: category is required`);
     assert.ok(['dk', 'world'].includes(card.region), `${label}: region must be dk or world`);
     assert.ok(Number.isInteger(card.difficulty) && card.difficulty >= 1 && card.difficulty <= 4, `${label}: difficulty must be 1–4`);
     assert.equal(typeof card.is_anchor, 'boolean', `${label}: is_anchor must be boolean`);
+    if (card.is_anchor) anchorCount++;
     assert.ok(typeof card.explanation === 'string', `${label}: explanation must be text`);
     assert.ok(['draft', 'review', 'live', 'retired'].includes(card.status), `${label}: invalid status`);
-    if (card.status === 'live') assert.ok(typeof card.source_url === 'string' && card.source_url.trim(), `${label}: live cards require a source_url`);
+    if (card.status === 'live') {
+      assert.ok(typeof card.source_url === 'string' && card.source_url.trim(), `${label}: live cards require a source_url`);
+      let sourceProtocol = '';
+      try { sourceProtocol = new URL(card.source_url).protocol; } catch {}
+      assert.ok(['http:', 'https:'].includes(sourceProtocol), 'live timeline source must use HTTP or HTTPS');
+    }
   }
+  if (timeline.length) assert.ok(anchorCount >= 3, 'timeline.json must contain at least three anchor cards');
 }
 
 const app = await read('app.js');

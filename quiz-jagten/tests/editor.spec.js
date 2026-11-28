@@ -183,3 +183,19 @@ test('quality queue imports question_quality CSV, filters missing explanations a
   await page.locator('#quality-filter').selectOption('reviewed');
   await expect(page.locator('#quality-list .quality-card[data-id="his-0001"]')).toBeVisible();
 });
+
+test('numeric year questions can seed draft timeline cards for manual rewriting', async ({ page }) => {
+  await page.goto('/editor.html');
+  const bank = JSON.parse(require('node:fs').readFileSync('../questions.json', 'utf8'));
+  expect(bank.filter(question => /^\d{4}$/.test(question.korrekt) && Number(question.korrekt) <= new Date().getFullYear())).toHaveLength(38);
+  await page.locator('#search').fill('Hvilket år fik Danmark sin første grundlov?');
+  await page.locator('#item-list [data-id="his-0001"]').click();
+  await page.locator('#convert-timeline').click();
+  await expect(page.locator('#year')).toHaveValue('1849');
+  await expect(page.locator('#event')).toHaveValue('');
+  await expect(page.locator('#status')).toHaveValue('draft');
+  await page.locator('#event').fill('Danmarks første grundlov bliver underskrevet');
+  await page.locator('#save-item').click();
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem('qj-editor-draft-v1')));
+  expect(draft.timeline.at(-1)).toMatchObject({ year: 1849, event: 'Danmarks første grundlov bliver underskrevet', status: 'draft', source_url: '', is_anchor: false });
+});

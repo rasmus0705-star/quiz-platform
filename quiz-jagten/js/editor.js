@@ -165,7 +165,8 @@
     const suggestion = answered >= 30 && Number.isInteger(suggested) && suggested >= 1 && suggested <= 4
       ? `<aside class="difficulty-suggestion"><div><strong>Forslag til sværhedsgrad</strong><p>Nuværende: niveau ${esc(question.niveau)} · foreslået: niveau ${suggested} · ${answered} besvarelser</p></div>${Number(question.niveau) !== suggested ? '<button type="button" class="button primary" id="apply-suggested-level">Anvend forslag</button>' : '<span class="suggestion-applied">Niveauet er allerede anvendt</span>'}</aside>`
       : '';
-    return `<div class="form-title"><div><h2>${esc(question.spoergsmaal || 'Nyt spørgsmål')}</h2><p>ID: ${esc(question.id)} · ${english.id ? 'Dansk og engelsk version' : 'Engelsk version mangler'}</p></div><div class="form-actions"><button class="button primary" type="button" id="save-item">Gem lokalt</button><button class="button delete-button" type="button" id="delete-item">Slet</button></div></div>
+    const canConvertToTimeline = /^\d{4}$/.test(question.korrekt) && Number(question.korrekt) >= 1000 && Number(question.korrekt) <= new Date().getFullYear();
+    return `<div class="form-title"><div><h2>${esc(question.spoergsmaal || 'Nyt spørgsmål')}</h2><p>ID: ${esc(question.id)} · ${english.id ? 'Dansk og engelsk version' : 'Engelsk version mangler'}</p></div><div class="form-actions"><button class="button primary" type="button" id="save-item">Gem lokalt</button>${canConvertToTimeline ? '<button class="button" type="button" id="convert-timeline">Opret tidslinjekort</button>' : ''}<button class="button delete-button" type="button" id="delete-item">Slet</button></div></div>
       <div class="validation-errors" id="validation-errors" role="alert"></div>
       ${suggestion}
       <form id="item-form" class="form-grid">
@@ -211,6 +212,7 @@
     $('#form-panel').innerHTML = state.kind === 'questions' ? renderQuestionForm(item) : renderTimelineForm(item);
     $('#save-item').addEventListener('click', saveItem);
     $('#delete-item').addEventListener('click', deleteItem);
+    $('#convert-timeline')?.addEventListener('click', createTimelineFromQuestion);
     $('#apply-suggested-level')?.addEventListener('click', applySuggestedLevel);
     $('#question-type')?.addEventListener('change', event => {
       const multiple = event.target.value === 'mc';
@@ -227,6 +229,16 @@
     if (translated) translated.niveau = suggested;
     saveDraft(); renderList(); renderForm();
     toast(`Niveau ${suggested} er anvendt i den lokale kladde.`);
+  }
+  function createTimelineFromQuestion() {
+    const question = currentItem();
+    if (!question || !/^\d{4}$/.test(question.korrekt)) return;
+    const id = `tl-${String(Math.max(0, ...state.timeline.map(card => Number(card.id.match(/^tl-(\d+)$/)?.[1]) || 0)) + 1).padStart(4, '0')}`;
+    const card = { id, event: '', event_en: '', year: Number(question.korrekt), month: null, day: null, category: CATEGORIES[question.kategori] || 'Historie', region: 'dk', difficulty: Number(question.niveau) || 1, explanation: question.forklaring || '', explanation_en: '', source_url: '', is_anchor: false, status: 'draft' };
+    state.timeline.push(card); state.kind = 'timeline'; state.selectedId = id; saveDraft();
+    document.querySelectorAll('.dataset-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.kind === 'timeline'));
+    renderList(); renderForm(); $('#form-panel').scrollIntoView({ block: 'start' });
+    toast('Udkast oprettet: omskriv begivenheden til en entydig hændelse og tilføj en kilde før live.');
   }
   function questionErrors(question, english) {
     const errors = [];
