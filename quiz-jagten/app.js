@@ -76,6 +76,7 @@ let BANK_MC = [];  // spilbare med svarmuligheder (mc + sandt/falsk)
 let BANK_DA = [];
 let BANK_EN = null;
 let quizLanguage = 'da';
+const isPlayableStatus = status => status == null || status === 'godkendt' || status === 'live' || (CFG.VIS_KLADDER && ['kladde', 'draft', 'review'].includes(status));
 let cleanup = null;
 let installPrompt = null;
 let wakeLock = null;
@@ -617,7 +618,7 @@ function home() {
     document.documentElement.lang = quizLanguage;
     store.set('quizjagten-language', quizLanguage);
     ALL = quizLanguage === 'en' ? BANK_EN : BANK_DA;
-    BANK = ALL.filter(q => q.status === 'godkendt' || (CFG.VIS_KLADDER && q.status === 'kladde'));
+    BANK = ALL.filter(q => isPlayableStatus(q.status));
     BANK_MC = BANK.filter(q => q.type !== 'fri');
     home();
   });
@@ -1911,7 +1912,7 @@ async function init() {
   else if (store.get('quizjagten-language', 'da') === 'en') quizLanguage = 'en';
   document.documentElement.lang = quizLanguage;
   ALL = quizLanguage === 'en' ? BANK_EN : BANK_DA;
-  BANK = ALL.filter(q => q.status === 'godkendt' || (CFG.VIS_KLADDER && q.status === 'kladde'));
+  BANK = ALL.filter(q => isPlayableStatus(q.status));
   BANK_MC = BANK.filter(q => q.type !== 'fri');
   document.title = CFG.APP_NAVN;
   const p = new URLSearchParams(location.search);

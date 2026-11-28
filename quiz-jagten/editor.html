@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Quizjagten · Indholdseditor</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="js/editor.js"></script>
+</head>
+<body>
+  <header class="editor-header">
+    <div><a class="editor-brand" href="index.html">Quizjagten</a><span class="editor-subtitle">Indholdseditor</span></div>
+    <div class="header-actions">
+      <span id="draft-state" class="draft-state" role="status">Indlæser…</span>
+      <button class="button quiet" id="clear-draft" type="button">Nulstil lokale ændringer</button>
+      <details class="export-menu"><summary class="button primary">Eksportér JSON</summary><div class="export-options">
+        <button type="button" data-export="da">Spørgsmål · dansk</button>
+        <button type="button" data-export="en">Questions · English</button>
+        <button type="button" data-export="timeline">Tidslinjekort</button>
+        <button type="button" data-export="all">Hent alle tre filer</button>
+      </div></details>
+    </div>
+  </header>
+  <main class="editor-main">
+    <nav class="dataset-tabs" aria-label="Indholdstype">
+      <button type="button" class="dataset-tab active" data-kind="questions">Spørgsmål</button>
+      <button type="button" class="dataset-tab" data-kind="timeline">Tidslinjekort</button>
+    </nav>
+    <p class="editor-notice" id="editor-notice" role="status" hidden></p>
+    <div class="editor-workspace">
+      <aside class="item-sidebar">
+        <div class="sidebar-heading"><h1 id="list-heading">Spørgsmål</h1><button class="button primary" id="new-item" type="button">+ Nyt</button></div>
+        <label class="sr-only" for="search">Søg</label><input id="search" type="search" placeholder="Søg i spørgsmål…">
+        <div class="filters">
+          <select id="filter-category" aria-label="Filtrér på emne"></select>
+          <select id="filter-status" aria-label="Filtrér på status"></select>
+          <select id="filter-type" aria-label="Filtrér på type"></select>
+          <select id="filter-difficulty" aria-label="Filtrér på sværhedsgrad"></select>
+        </div>
+        <div class="item-count" id="item-count"></div>
+        <div class="item-list" id="item-list" role="listbox" aria-label="Indhold"></div>
+      </aside>
+      <section class="form-panel" id="form-panel" aria-live="polite">
+        <div class="empty-state"><span aria-hidden="true">✎</span><h2>Vælg et element</h2><p>Redigér spørgsmål eller tidslinjekort. Ændringer gemmes lokalt i denne browser.</p></div>
+      </section>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

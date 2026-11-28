@@ -976,7 +976,7 @@ Point rundes til nærmeste 10.
 - [x] F2.5 "Åbn på tv" og tv-tilstand
 - [x] F2.6 Telefonens feedback
 - [x] F2.7 Lobby
-- [ ] F3.1 Editor
+- [x] F3.1 Editor
 - [ ] F3.2 Import og eksport (CSV)
 - [ ] F3.3 Validering
 - [ ] F3.4 Kvalitetskø

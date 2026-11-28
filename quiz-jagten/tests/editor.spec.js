@@ -1,0 +1,70 @@
+const { test, expect } = require('@playwright/test');
+
+test('editor filters by difficulty and keeps edits locally after reload', async ({ page }) => {
+  await page.goto('/editor.html');
+  await expect(page.locator('#draft-state')).toHaveText('Ingen lokale ændringer');
+  await expect(page.locator('#item-count')).toContainText('1702 af 1702');
+  await page.locator('#filter-category').selectOption('historie');
+  await page.locator('#filter-difficulty').selectOption('1');
+  const visibleCount = await page.locator('#item-list [data-id]').count();
+  expect(visibleCount).toBeGreaterThan(0);
+  await expect(page.locator('#item-list [data-id]').first()).toContainText('Niveau 1');
+
+  await page.locator('#new-item').click();
+  await page.locator('#question-da').fill('Editor test: Hvilket år startede denne begivenhed?');
+  await page.locator('#question-en').fill('Editor test: In which year did this event begin?');
+  await page.locator('#correct-da').fill('2020');
+  await page.locator('#correct-en').fill('2020');
+  await page.locator('#wrong-da-0').fill('2018');
+  await page.locator('#wrong-da-1').fill('2019');
+  await page.locator('#wrong-da-2').fill('2021');
+  await page.locator('#wrong-en-0').fill('2018');
+  await page.locator('#wrong-en-1').fill('2019');
+  await page.locator('#wrong-en-2').fill('2021');
+  await page.locator('#explanation-da').fill('Dansk testforklaring.');
+  await page.locator('#explanation-en').fill('English test explanation.');
+  await page.locator('#source').fill('https://example.org/editor-test');
+  await page.locator('#status').selectOption('live');
+  await page.locator('#save-item').click();
+  await expect(page.locator('#toast')).toContainText('gemt lokalt');
+  const newId = await page.locator('#form-panel p').innerText();
+  expect(newId).toContain('Dansk og engelsk version');
+  await page.reload();
+  await expect(page.locator('#editor-notice')).toContainText('Du arbejder videre');
+  await expect(page.locator('#item-count')).toContainText('1703 af 1703');
+
+  const downloads = [];
+  page.on('download', download => downloads.push(download));
+  await page.locator('.export-menu summary').click();
+  await page.locator('[data-export="all"]').click();
+  await expect.poll(() => downloads.length).toBe(3);
+  expect(downloads.map(download => download.suggestedFilename()).sort()).toEqual(['questions.en.json', 'questions.json', 'timeline.json']);
+  const fs = require('node:fs');
+  const da = JSON.parse(fs.readFileSync(await downloads.find(download => download.suggestedFilename() === 'questions.json').path(), 'utf8'));
+  const en = JSON.parse(fs.readFileSync(await downloads.find(download => download.suggestedFilename() === 'questions.en.json').path(), 'utf8'));
+  expect(da.map(item => item.id)).toEqual(en.map(item => item.id));
+  const created = da.find(item => item.spoergsmaal.startsWith('Editor test:'));
+  const translated = en.find(item => item.id === created.id);
+  expect(created.status).toBe('live');
+  expect(created.forkerte).toHaveLength(3);
+  expect(translated.spoergsmaal).toContain('In which year');
+});
+
+test('editor creates and exports timeline drafts when the timeline has no cards yet', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.locator('[data-kind="timeline"]').click();
+  await expect(page.locator('#item-count')).toContainText('0 af 0');
+  await page.locator('#new-item').click();
+  await page.locator('#event').fill('Testbegivenheden finder sted');
+  await page.locator('#category').fill('Historie');
+  await page.locator('#explanation').fill('Udkast uden kilde.');
+  await page.locator('#save-item').click();
+  await expect(page.locator('#toast')).toContainText('gemt lokalt');
+  await page.locator('.export-menu summary').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('[data-export="timeline"]').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('timeline.json');
+  const timeline = JSON.parse(require('node:fs').readFileSync(await download.path(), 'utf8'));
+  expect(timeline.at(-1)).toMatchObject({ event: 'Testbegivenheden finder sted', status: 'draft', source_url: '' });
+});

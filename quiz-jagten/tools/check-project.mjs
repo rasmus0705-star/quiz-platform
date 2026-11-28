@@ -37,6 +37,30 @@ if (englishText) {
   console.warn('English bank is absent; the app will use Danish only.');
 }
 
+const timelineText = await read('timeline.json').catch(() => null);
+if (timelineText) {
+  const timeline = JSON.parse(timelineText);
+  assert.ok(Array.isArray(timeline), 'timeline.json must contain an array');
+  const timelineIds = new Set();
+  for (const [index, card] of timeline.entries()) {
+    const label = `timeline.json[${index}]`;
+    assert.match(card.id ?? '', /^tl-[a-z0-9-]+$/, `${label}: invalid id`);
+    assert.ok(!timelineIds.has(card.id), `${label}: duplicate id ${card.id}`);
+    timelineIds.add(card.id);
+    assert.ok(typeof card.event === 'string' && card.event.trim(), `${label}: event is required`);
+    assert.ok(Number.isInteger(card.year) && card.year >= 1000 && card.year <= new Date().getFullYear(), `${label}: year is outside the supported range`);
+    assert.ok(card.month == null || (Number.isInteger(card.month) && card.month >= 1 && card.month <= 12), `${label}: month must be 1–12 or null`);
+    assert.ok(card.day == null || (Number.isInteger(card.day) && card.day >= 1 && card.day <= 31), `${label}: day must be 1–31 or null`);
+    assert.ok(typeof card.category === 'string' && card.category.trim(), `${label}: category is required`);
+    assert.ok(['dk', 'world'].includes(card.region), `${label}: region must be dk or world`);
+    assert.ok(Number.isInteger(card.difficulty) && card.difficulty >= 1 && card.difficulty <= 4, `${label}: difficulty must be 1–4`);
+    assert.equal(typeof card.is_anchor, 'boolean', `${label}: is_anchor must be boolean`);
+    assert.ok(typeof card.explanation === 'string', `${label}: explanation must be text`);
+    assert.ok(['draft', 'review', 'live', 'retired'].includes(card.status), `${label}: invalid status`);
+    if (card.status === 'live') assert.ok(typeof card.source_url === 'string' && card.source_url.trim(), `${label}: live cards require a source_url`);
+  }
+}
+
 const app = await read('app.js');
 for (const invariant of ['live-view-select', 'live-concept-select', "event: 'answer-ack'", 'player?.online', 'answers: revealedAnswers']) {
   assert.ok(app.includes(invariant), `Live-play invariant missing: ${invariant}`);

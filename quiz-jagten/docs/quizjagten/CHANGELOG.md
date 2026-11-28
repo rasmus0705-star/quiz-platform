@@ -20,3 +20,4 @@
 - 2026-11-28 · F2.5 · Tilføjet tv-side med QR-parring, lobby-/spilvisning over den eksisterende kanal, display-rolle uden deltageroptælling, automatisk og manuel tv-tilstand samt guide til brug af separat skærm.
 - 2026-11-28 · F2.6 · Tilføjet farve- og figurkodede telefonsvar, valgfri skjulning af spørgsmålstekst, animeret svarlås, fuldskærms point-/placerings-/stimefeedback, iPhone-lydfallback og genanmodning af skærmlås efter appskift.
 - 2026-11-28 · F2.7 · Udvidet tv-lobbyen med synlig QR og rumkode oven på scoreboardets levende bobler, navnebadges med blød ind-animation, antal tilsluttede og valgfri ploplyd; testet at nye spillere vises inden for fem sekunder.
+- 2026-11-28 · F3.1 · Tilføjet lokal indholdseditor med søgning, emne-/type-/status-/sværhedsfiltre, dansk/engelsk spørgsmål, tidslinjekort, lokal kladde og JSON-eksport; `live`-spørgsmål kan nu afspilles, og tom `timeline.json` er klar til F4.1.
