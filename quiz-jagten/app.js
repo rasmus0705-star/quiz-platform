@@ -1092,10 +1092,11 @@ async function liveHost(s, recovery = null) {
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: 'host' } } });
   const players = recovery?.players && typeof recovery.players === 'object' ? recovery.players : {}; // id -> {name, score, online}
   Object.values(players).forEach(player => { player.online = false; });
+  const removedPlayers = new Set(Array.isArray(recovery?.removedPlayers) ? recovery.removedPlayers : []);
   let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
   let answers = recovery?.answers && typeof recovery.answers === 'object' ? recovery.answers : {};
   let qStart = Number.isFinite(recovery?.startsAt) ? recovery.startsAt : Number.isFinite(recovery?.qStart) ? recovery.qStart : 0;
-  let tick = null, autoTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
+  let tick = null, autoTimer = null, presenceTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
   let streaks = recovery?.streaks && typeof recovery.streaks === 'object' ? recovery.streaks : {};
   let boardView = recovery?.boardView || store.get('quizjagten-board-view', 'split'), controlsTimer = null;
   if (!['question', 'split', 'graphic'].includes(boardView)) boardView = 'split';
@@ -1149,14 +1150,14 @@ async function liveHost(s, recovery = null) {
     showControls();
   };
   document.addEventListener('keydown',onHostKey); document.addEventListener('mousemove',showControls); showControls();
-  cleanup = () => { clearInterval(tick); clearTimeout(autoTimer); clearTimeout(controlsTimer); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
+  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(controlsTimer); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
 
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
   const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
-  const online = () => Object.entries(players).filter(([, p]) => p.online);
+  const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   let storageWarningShown = false;
   const saveHostState = () => {
-    const saved = window.QJHostState?.save({ code, setup: s, players, state: st, answers, startsAt: qStart, qStart, streaks, boardView, boardMuted });
+    const saved = window.QJHostState?.save({ code, setup: s, players, removedPlayers: [...removedPlayers], state: st, answers, startsAt: qStart, qStart, streaks, boardView, boardMuted });
     if (!saved && !storageWarningShown) {
       storageWarningShown = true;
       toast(quizLanguage === 'en' ? 'This browser could not save a recovery copy of the game.' : 'Spillet kunne ikke gemmes til genoptagelse i denne browser.');
@@ -1166,25 +1167,32 @@ async function liveHost(s, recovery = null) {
 
   ch.on('presence', { event: 'sync' }, () => {
     const ps = ch.presenceState();
+    const now = Date.now();
     const previouslyOnline = new Set(online().map(([id]) => id));
     Object.values(players).forEach(p => p.online = false);
     for (const [id, metas] of Object.entries(ps)) {
-      if (id === 'host') continue;
+      if (id === 'host' || removedPlayers.has(id)) continue;
       const m = metas[0] || {};
-      players[id] = players[id] || { name: String(m.name || 'Gæst').slice(0, 16), score: 0 };
+      players[id] = players[id] || { name: String(m.name || 'Gæst').slice(0, 16), score: 0, lastSeen: now };
       players[id].language = m.language === 'en' ? 'en' : 'da';
-      players[id].online = true;
+      if (!Number.isFinite(players[id].lastSeen)) players[id].lastSeen = now;
+      players[id].online = !window.QJLivePresence.isOffline(players[id].lastSeen, now);
     }
     if (st.phase === 'q' || st.phase === 'reveal') {
       for (const id of previouslyOnline) if (!players[id]?.online) sendScoreboardMessage({ type: 'quizjagten-player-left', name: players[id]?.name || 'Gæst' });
     }
-    if (st.phase === 'lobby') lobby(); else if (st.phase === 'q') updateCount();
+    if (st.phase === 'lobby') lobby(); else if (st.phase === 'q') { updateCount(); revealIfEveryoneOnlineAnswered(); }
     saveHostState();
   });
   ch.on('broadcast', { event: 'hello' }, ({ payload: hello } = {}) => {
     const id = typeof hello?.playerId === 'string' ? hello.playerId.slice(0, 80) : '';
+    if (id && removedPlayers.has(id)) {
+      ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } });
+      return;
+    }
     if (id && players[id]) {
       players[id].online = true;
+      players[id].lastSeen = Date.now();
       if (typeof hello.name === 'string' && hello.name.trim()) players[id].name = hello.name.trim().slice(0, 16);
       if (st.phase === 'lobby') lobby(); else updateCount();
       saveHostState();
@@ -1193,12 +1201,27 @@ async function liveHost(s, recovery = null) {
     if (id && answers[id] && st.phase === 'q') snapshot.playerAnswered = id;
     ch.send({ type: 'broadcast', event: 'snapshot', payload: { ...snapshot, playerId: id || undefined } });
   });
+  ch.on('broadcast', { event: 'heartbeat' }, ({ payload } = {}) => {
+    const id = typeof payload?.id === 'string' ? payload.id.slice(0, 80) : '';
+    if (!id) return;
+    if (removedPlayers.has(id)) { ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } }); return; }
+    const player = players[id];
+    if (!player) return;
+    const wasOnline = player.online;
+    player.online = true;
+    player.lastSeen = Date.now();
+    if (!wasOnline) {
+      if (st.phase === 'lobby') lobby(); else if (st.phase === 'q') { updateCount(); revealIfEveryoneOnlineAnswered(); }
+      saveHostState();
+    }
+  });
   ch.on('broadcast', { event: 'answer' }, ({ payload: a }) => {
     if (!a || typeof a.id !== 'string' || !a.id || !Number.isInteger(a.qi) || !Number.isInteger(a.choice)) return;
     if (st.phase !== 'q' || a.qi !== st.qi) return;
     if (Date.now() >= st.deadline) { reveal('timeout'); return; }
     const player = players[a.id];
     if (!player?.online || a.choice < 0 || a.choice >= st.opts.length) return;
+    player.lastSeen = Date.now();
     const nonce = typeof a.nonce === 'string' && a.nonce.length <= 100 ? a.nonce : '';
     const acknowledge = accepted => ch.send({ type: 'broadcast', event: 'answer-ack', payload: { id: a.id, qi: st.qi, nonce, choice: accepted.choice } });
     if (answers[a.id]) { if (answers[a.id].nonce === nonce) acknowledge(answers[a.id]); return; }
@@ -1206,7 +1229,7 @@ async function liveHost(s, recovery = null) {
     saveHostState();
     updateCount();
     acknowledge(answers[a.id]);
-    if (online().length && online().every(([id]) => answers[id])) reveal('all');
+    revealIfEveryoneOnlineAnswered();
   });
 
   await new Promise((res, rej) => ch.subscribe(async status => {
@@ -1216,7 +1239,8 @@ async function liveHost(s, recovery = null) {
 
   const joinUrl = location.origin + location.pathname + '?rum=' + code;
   function lobby() {
-    const list = online();
+    const list = Object.entries(players);
+    const connected = online();
     if (!$('#roomcode')) {
       render(`<div class="screen wide">${topbar()}<div class="lobby">
         <div><p class="lead">Gå ind på</p><p class="joinurl">${esc(location.host + location.pathname)}</p>
@@ -1227,9 +1251,21 @@ async function liveHost(s, recovery = null) {
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => nextQ(0);
     }
-    $('#pc').textContent = list.length ? `${list.length} ${list.length === 1 ? 'deltager' : 'deltagere'}` : 'Venter på deltagere';
-    $('#names').innerHTML = list.map(([, p]) => `<span>${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small></span>`).join('');
-    $('#start').disabled = !list.length;
+    $('#pc').textContent = connected.length
+      ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} total` : `${connected.length} tilsluttet · ${list.length} deltagere`)
+      : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} disconnected` : `0 tilsluttet · ${list.length} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
+    $('#names').innerHTML = list.map(([id, p]) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><span class="player-name">${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Online' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mistet forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">${quizLanguage === 'en' ? 'Remove' : 'Fjern'}</button></span>`).join('');
+    $$('[data-remove-player]').forEach(button => { button.onclick = () => removePlayer(button.dataset.removePlayer); });
+    $('#start').disabled = !connected.length;
+  }
+
+  function removePlayer(id) {
+    if (st.phase !== 'lobby' || !players[id]) return;
+    removedPlayers.add(id);
+    delete players[id]; delete answers[id]; delete streaks[id];
+    ch.send({ type: 'broadcast', event: 'player-removed', payload: { id } });
+    lobby();
+    saveHostState();
   }
 
   function nextQ(i, restoring = false) {
@@ -1267,10 +1303,19 @@ async function liveHost(s, recovery = null) {
     upd(); tick = setInterval(upd, 250);
   }
   function updateCount() {
-    const statuses=Object.entries(players).map(([id,p])=>({id,name:p.name,answered:!!answers[id]}));
-    if ($('#cnt')) $('#cnt').textContent = `${Object.keys(answers).length} af ${online().length} har svaret`;
-    const avatars=$('#answer-avatars'); if(avatars)avatars.innerHTML=statuses.map(p=>`<span class="live-answer-avatar ${p.answered?'answered':''}" title="${esc(p.name)}">${p.answered?'✓':esc(p.name.slice(0,2).toUpperCase())}</span>`).join('');
+    const connected = online();
+    const statuses=Object.entries(players).map(([id,p])=>({id,name:p.name,answered:!!answers[id],online:p.online}));
+    const answeredCount = connected.filter(([id]) => !!answers[id]).length;
+    const disconnectedCount = statuses.filter(player => !player.online).length;
+    if ($('#cnt')) $('#cnt').textContent = quizLanguage === 'en'
+      ? `${answeredCount} of ${connected.length} answered${disconnectedCount ? ` · ${disconnectedCount} connection lost` : ''}`
+      : `${answeredCount} af ${connected.length} har svaret${disconnectedCount ? ` · ${disconnectedCount} mistet forbindelsen` : ''}`;
+    const avatars=$('#answer-avatars'); if(avatars)avatars.innerHTML=statuses.map(p=>`<span class="live-answer-avatar ${p.answered?'answered':''} ${p.online?'':'offline'}" title="${esc(p.name)}${p.online?'':quizLanguage === 'en'?' · Connection lost':' · Mistet forbindelse'}">${p.answered?'✓':esc(p.name.slice(0,2).toUpperCase())}</span>`).join('');
     sendScoreboardMessage({type:'quizjagten-answer-status',players:statuses});
+  }
+  function revealIfEveryoneOnlineAnswered() {
+    const connected = online();
+    if (st.phase === 'q' && connected.length && connected.every(([id]) => !!answers[id])) reveal('all');
   }
   function reveal(cause = 'manual', restoring = false) {
     if (st.phase !== (restoring ? 'reveal' : 'q')) return;
@@ -1392,6 +1437,21 @@ async function liveHost(s, recovery = null) {
     send(st);
     nextQ(0);
   }
+  presenceTimer = setInterval(() => {
+    const now = Date.now();
+    let changed = false;
+    for (const player of Object.values(players)) {
+      if (player.online && window.QJLivePresence.isOffline(player.lastSeen, now)) {
+        player.online = false;
+        changed = true;
+        if (st.phase === 'q' || st.phase === 'reveal') sendScoreboardMessage({ type: 'quizjagten-player-left', name: player.name || 'Gæst' });
+      }
+    }
+    if (!changed) return;
+    if (st.phase === 'lobby') lobby();
+    else if (st.phase === 'q') { updateCount(); revealIfEveryoneOnlineAnswered(); }
+    saveHostState();
+  }, 1000);
   if (recovery) {
     if (st.phase === 'lobby') lobby();
     else if (st.phase === 'q') nextQ(st.qi, true);
@@ -1514,9 +1574,9 @@ async function livePlayer(code, name, language = quizLanguage) {
     goHome();
   };
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
-  let myChoice = {}, tick = null, gotState = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0;
+  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0;
   keepAwake();
-  cleanup = () => { clearInterval(tick); clearTimeout(answerRetryTimer); clearTimeout(endTimer); sb.removeChannel(ch); };
+  cleanup = () => { clearInterval(tick); stopHeartbeat?.(); clearTimeout(answerRetryTimer); clearTimeout(endTimer); sb.removeChannel(ch); };
 
   let connectionBanner = false;
   const setConnectionBanner = visible => {
@@ -1558,6 +1618,12 @@ async function livePlayer(code, name, language = quizLanguage) {
     delete s.playerId; delete s.playerAnswered; delete s.answeredIds;
     show(s);
   });
+  ch.on('broadcast', { event: 'player-removed' }, ({ payload } = {}) => {
+    if (payload?.id !== id) return;
+    stopHeartbeat?.(); stopHeartbeat = null; clearTimeout(endTimer);
+    wait(language === 'en' ? 'Removed from the lobby' : 'Fjernet fra lobbyen', language === 'en' ? 'The host removed you from this room.' : 'Værten har fjernet dig fra dette rum.');
+    endTimer = setTimeout(leaveRoom, 4000);
+  });
   ch.on('presence', { event: 'sync' }, () => {
     if (!gotState || currentState?.phase === 'end') return;
     const hostOnline = Object.values(ch.presenceState()).some(metas => metas.some(meta => meta.role === 'host'));
@@ -1583,6 +1649,8 @@ async function livePlayer(code, name, language = quizLanguage) {
       if (status === 'SUBSCRIBED') {
         await ch.track({ role: 'player', name, language });
         ch.send({ type: 'broadcast', event: 'hello', payload: { playerId: id, name, roomCode: code } });
+        stopHeartbeat?.();
+        stopHeartbeat = window.QJLivePresence.startHeartbeat(ch, id);
         setConnectionBanner(false);
         clearTimeout(connectionTimeout);
         res();

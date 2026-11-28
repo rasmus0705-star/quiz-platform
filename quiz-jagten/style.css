@@ -198,7 +198,14 @@ p.lead { color: var(--daemp); margin: 0; }
 #qr { background: #fff; padding: 12px; border-radius: 14px; display: inline-block; margin-top: 16px; }
 #qr:empty { display: none; }
 .names { display: flex; flex-wrap: wrap; gap: 8px; }
-.names span { background: var(--tavle); padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+.names > .lobby-player { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--tavle); border: 1px solid var(--border); border-radius: 14px; }
+.lobby-player.offline { border-style: dashed; color: var(--daemp); }
+.lobby-player .player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.lobby-player .player-name small { font-size: .72rem; }
+.player-status { color: var(--ok); }
+.lobby-player.offline .player-status { color: var(--daemp); }
+.remove-player { min-width: 44px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--daemp); cursor: pointer; }
+.remove-player:hover { border-color: var(--bad); color: var(--bad); }
 .timer { font-size: 2.4rem; font-weight: 800; color: var(--guld); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
 .wait { text-align: center; padding: 18vh 0; }
 .wait h1 { font-size: 2.2rem; margin: 0 0 8px; }
@@ -213,6 +220,7 @@ p.lead { color: var(--daemp); margin: 0; }
 .live-answer-avatars { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .live-answer-avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px dashed #747b91; border-radius: 50%; color: #8b91a3; font-size: 11px; font-weight: 900; }
 .live-answer-avatar.answered { border-style: solid; border-color: #fff; background: var(--guld); color: #17120a; box-shadow: 0 0 12px rgba(255,210,63,.65); }
+.live-answer-avatar.offline { opacity: .42; border-style: dashed; box-shadow: none; }
 .fastest-answer { margin: 8px 0; color: var(--daemp); }
 .live-question-progress { display: grid; grid-template-columns: repeat(var(--question-count,15),minmax(0,1fr)); gap: 5px; margin: 4px 0 10px; }
 .live-question-progress i { height: 6px; border-radius: 8px; background: var(--border); }

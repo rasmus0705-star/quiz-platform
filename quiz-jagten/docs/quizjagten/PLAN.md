@@ -965,7 +965,7 @@ Point rundes til nærmeste 10.
 - [x] F0.2 Designtokens
 - [x] F1.1 Genforbindelse for spillere
 - [x] F1.2 Værten kan genoptage spillet
-- [ ] F1.3 Tilstedeværelse
+- [x] F1.3 Tilstedeværelse
 - [ ] F1.4 Testspillere
 - [ ] F1.5 Automatisk live-test
 - [ ] F1.6 Grænser for antal spillere
