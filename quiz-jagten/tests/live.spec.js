@@ -1,9 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
-async function createHost(page, boardFrequency = 1) {
+async function createHost(page, boardFrequency = 1, pairCode = null) {
   await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
-  await page.goto('/?debug=1');
-  await page.locator('.mode[data-m="host"]').click();
+  await page.goto(pairCode ? `/?styr=${pairCode}` : '/?debug=1');
+  if (!pairCode) await page.locator('.mode[data-m="host"]').click();
   await page.locator('#n [data-v="5"]').click();
   await page.locator('#sek [data-v="10"]').click();
   await page.locator('#auto-next').uncheck();
@@ -43,13 +43,23 @@ async function readStandings(page) {
 test('live game reconnects host and player and keeps one shared scoreboard', async ({ browser }) => {
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
   const host = await hostContext.newPage();
+  const tvContext = await browser.newContext({ serviceWorkers: 'block' });
+  const tv = await tvContext.newPage();
   await host.setViewportSize({ width: 1920, height: 1080 });
   const rpcBlock = route => route.request().url().includes('/rest/v1/rpc/log_answers')
     ? route.abort()
     : route.continue();
   await hostContext.route('**/*', rpcBlock);
 
-  const code = await createHost(host, 2);
+  await tv.goto('/tv.html?code=TVAB');
+  await expect(tv.locator('#tv-code')).toHaveText('TVAB');
+  await tv.locator('#tv-mode').click();
+  await expect(tv.locator('#tv-mode')).toHaveText('TV-tilstand: til');
+  await tv.locator('#tv-mode').click();
+  await expect(tv.locator('#tv-mode')).toHaveText('TV-tilstand: fra');
+  const code = await createHost(host, 2, 'TVAB');
+  await expect(tv.locator('#tv-lobby')).toBeVisible();
+  await expect(tv.locator('#tv-player-count')).toContainText('0 af 0');
   const contexts = [];
   const players = [];
   for (let index = 1; index <= 6; index++) {
@@ -60,10 +70,14 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   }
 
   await expect(host.locator('.lobby-player')).toHaveCount(6);
+  await expect(tv.locator('#tv-player-count')).toContainText('6 af 6');
   await host.locator('#start').click();
+  await expect(tv.locator('#tv-intro')).toBeVisible();
   await expect(host.locator('.intro-count')).toContainText('Spørgsmål 1 af 5');
   await expect(host.locator('.intro-topic')).toBeVisible();
   await expect(host.locator('.top')).toContainText('Spørgsmål 1 af 5');
+  await expect(tv.locator('#tv-state')).toContainText('Spørgsmål 1 af 5');
+  await expect(tv.frameLocator('#tv-scoreboard').locator('canvas')).toBeVisible();
   const scoreboard = host.locator('#scoreboard-frame');
   await scoreboard.evaluate(frame => { window.__scoreboardFrame = frame; });
   for (const view of ['graphic', 'question', 'split']) {
@@ -113,15 +127,18 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   }
 
   await expect(host.locator('.board li')).toHaveCount(6);
+  await expect(tv.locator('#tv-podium')).toBeVisible();
+  await expect(tv.locator('#tv-podium-place')).toContainText('3.');
   await expect(host.locator('.podium-place')).toContainText('3.');
   await expect(host.locator('.podium-place')).toContainText('2.', { timeout: 4_000 });
   await expect(host.locator('.podium-place')).toContainText('1.', { timeout: 4_000 });
   await expect(host.locator('#final-standings')).toBeVisible({ timeout: 4_000 });
+  await expect(tv.locator('#tv-state')).toContainText('Endelig stilling');
   const hostStandings = await readStandings(host);
   for (const page of players) {
     await expect(page.locator('.board li')).toHaveCount(6);
     expect(await readStandings(page)).toEqual(hostStandings);
   }
 
-  await Promise.all([hostContext.close(), ...contexts.map(context => context.close())]);
+  await Promise.all([hostContext.close(), tvContext.close(), ...contexts.map(context => context.close())]);
 });

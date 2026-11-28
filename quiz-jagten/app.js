@@ -83,6 +83,7 @@ let liveScoreboardFrame = null;
 let liveScoreboardHost = null;
 let liveScoreboardFullscreen = false;
 let scoreboardReady = false;
+let liveDisplayBroadcast = null;
 let pendingScoreboardMessages = [];
 let lastScoreboardMessage = null;
 let scoreboardSnapshot = [];
@@ -118,7 +119,7 @@ function ensureScoreboardFrame() {
       scoreboardReady = false;
       liveScoreboardFrame.contentWindow.postMessage({ type: 'quizjagten-sync' }, location.origin);
     });
-    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=20';
+    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=21';
     ensureScoreboardHost().append(liveScoreboardFrame);
   }
   return liveScoreboardFrame;
@@ -127,6 +128,7 @@ function sendScoreboardMessage(message) {
   ensureScoreboardFrame();
   const localizedMessage = { ...message, language: quizLanguage };
   lastScoreboardMessage = localizedMessage;
+  liveDisplayBroadcast?.(localizedMessage);
   if (message.type === 'quizjagten-question' || message.type === 'quizjagten-round' || message.type === 'quizjagten-standings') scoreboardSnapshot = [localizedMessage];
   else if (message.type === 'quizjagten-answer-status' && scoreboardSnapshot[0]?.type === 'quizjagten-question') scoreboardSnapshot = [scoreboardSnapshot[0], localizedMessage];
   if (scoreboardReady) liveScoreboardFrame.contentWindow.postMessage(localizedMessage, location.origin);
@@ -1064,11 +1066,12 @@ function liveHostResumePrompt(code) {
   $('#cancel-resume').onclick = () => { clearHostResumeUrl(); goHome(); };
 }
 
-function liveHostSetup() {
+function liveHostSetup(pairCode = null) {
   if (!CFG.SUPABASE_URL) return liveMissing();
   const recentHost = window.QJHostState?.recent()?.[0];
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
+    ${pairCode?`<p class="resume-host-card">Forbundet med TV-kode <strong>${esc(pairCode)}</strong>. Start spillet for at vise det på TV’et.</p>`:''}
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
@@ -1083,17 +1086,18 @@ function liveHostSetup() {
     s.qs = pickSet(s);
     if (!s.qs.length) return toast('Ingen spørgsmål passer – vælg flere emner');
     rememberQuestions(s.qs);
-    liveHost(s).catch(e => { toast(e.message); goHome(); });
+    liveHost(s, null, pairCode).catch(e => { toast(e.message); goHome(); });
   };
 }
 
-async function liveHost(s, recovery = null) {
+async function liveHost(s, recovery = null, requestedCode = null) {
   render(`<div class="screen"><p class="loading">Opretter rum …</p></div>`);
   const sb = await sbClient();
-  const code = recovery?.code || genCode();
-  const url = new URL(location.href); url.searchParams.delete('rum'); url.searchParams.set('vaert', code);
+  const code = recovery?.code || (requestedCode?String(requestedCode).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4):'') || genCode();
+  const url = new URL(location.href); url.searchParams.delete('rum'); url.searchParams.delete('styr'); url.searchParams.set('vaert', code);
   history.replaceState(null, '', url.pathname + url.search + url.hash);
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: 'host' } } });
+  liveDisplayBroadcast=message=>ch.send({type:'broadcast',event:'display',payload:message});
   const players = recovery?.players && typeof recovery.players === 'object' ? recovery.players : {}; // id -> {name, score, online}
   Object.values(players).forEach(player => { player.online = false; });
   const removedPlayers = new Set(Array.isArray(recovery?.removedPlayers) ? recovery.removedPlayers : []);
@@ -1167,12 +1171,14 @@ async function liveHost(s, recovery = null) {
     showControls();
   };
   document.addEventListener('keydown',onHostKey); document.addEventListener('mousemove',showControls); showControls();
-  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(introTimer); clearTimeout(podiumTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); sb.removeChannel(ch); };
+  cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(introTimer); clearTimeout(podiumTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); if(liveDisplayBroadcast)liveDisplayBroadcast=null; sb.removeChannel(ch); };
 
-  const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
+  const send = payload => {ch.send({ type: 'broadcast', event: 'state', payload });broadcastDisplayState(payload);};
   const publicState = () => st.phase === 'q' ? { ...st, remaining: st.paused?Math.max(0,st.remaining||0):Math.max(0, st.deadline - Date.now()) } : st;
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
+  const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),language:quizLanguage}});
+  ch.on('broadcast',{event:'display-hello'},()=>{broadcastDisplayState();for(const message of scoreboardSnapshot)ch.send({type:'broadcast',event:'display',payload:message});});
   const rejectFullPlayer = id => {
     if (!id || rejectedPlayers.has(id)) return;
     rejectedPlayers.add(id);
@@ -1195,11 +1201,12 @@ async function liveHost(s, recovery = null) {
     Object.values(players).forEach(p => { if (!p.testBot) p.online = false; });
     for (const [id, metas] of Object.entries(ps)) {
       if (id === 'host' || removedPlayers.has(id)) continue;
+      const m = metas[0] || {};
+      if (m.role === 'display') continue;
       if (!players[id] && (rejectedPlayers.has(id) || roomPlayerCount() >= MAX_LIVE_PLAYERS)) {
         rejectFullPlayer(id);
         continue;
       }
-      const m = metas[0] || {};
       players[id] = players[id] || { name: String(m.name || 'Gæst').slice(0, 16), score: 0, lastSeen: now };
       players[id].language = m.language === 'en' ? 'en' : 'da';
       if (!Number.isFinite(players[id].lastSeen)) players[id].lastSeen = now;
@@ -1354,6 +1361,7 @@ async function liveHost(s, recovery = null) {
     $('#names').innerHTML = list.map(([id, p]) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><span class="player-name">${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Online' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mistet forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">${quizLanguage === 'en' ? 'Remove' : 'Fjern'}</button></span>`).join('');
     $$('[data-remove-player]').forEach(button => { button.onclick = () => removePlayer(button.dataset.removePlayer); });
     $('#start').disabled = !connected.length;
+    broadcastDisplayState({phase:'lobby',total:s.qs.length});
   }
 
   function removePlayer(id) {
@@ -1530,9 +1538,9 @@ async function liveHost(s, recovery = null) {
     const frame=ensureScoreboardFrame();if(!liveScoreboardFullscreen)$('#scoreboard-frame-slot').append(frame);
     sendScoreboardMessage({type:'quizjagten-view-mode',mode:'graphic'});
     sendScoreboardMessage({type:'quizjagten-standings',round:s.qs.length,players:r.map(x=>({id:x.id,name:x.name,score:x.score,from:x.score,gain:0,streak:0}))});
-    const showStandings=()=>{clearTimeout(podiumTimer);$('#podium-award').innerHTML=`<h2>${quizLanguage==='en'?'Final standings':'Endelig stilling'}</h2>`;$('#final-standings').hidden=false;$('#podium-actions').hidden=false;$('#podium-skip').hidden=true;$('#again').onclick=rematch;$('#new-room').onclick=()=>{goHome();liveHostSetup();};};
+    const showStandings=()=>{clearTimeout(podiumTimer);broadcastDisplayState({phase:'end',podiumComplete:true});$('#podium-award').innerHTML=`<h2>${quizLanguage==='en'?'Final standings':'Endelig stilling'}</h2>`;$('#final-standings').hidden=false;$('#podium-actions').hidden=false;$('#podium-skip').hidden=true;$('#again').onclick=rematch;$('#new-room').onclick=()=>{goHome();liveHostSetup();};};
     let awardIndex=0;
-    const showAward=()=>{if(awardIndex>=awards.length)return showStandings();const {place,index}=awards[awardIndex++],player=r[index],suffix=place===1?'🥇':place===2?'🥈':'🥉';$('#podium-award').innerHTML=`<p class="podium-place">${place}${place===1?'.':'.'} ${quizLanguage==='en'?'place':'plads'}</p><div class="podium-medal">${suffix}</div><h2>${esc(player.name)}</h2><p>${player.score} ${quizLanguage==='en'?'points':'point'}</p>`;podiumTimer=setTimeout(showAward,1800);};
+    const showAward=()=>{if(awardIndex>=awards.length)return showStandings();const {place,index}=awards[awardIndex++],player=r[index],suffix=place===1?'🥇':place===2?'🥈':'🥉';broadcastDisplayState({phase:'podium',place,name:player.name,score:player.score});$('#podium-award').innerHTML=`<p class="podium-place">${place}. ${quizLanguage==='en'?'place':'plads'}</p><div class="podium-medal">${suffix}</div><h2>${esc(player.name)}</h2><p>${player.score} ${quizLanguage==='en'?'points':'point'}</p>`;podiumTimer=setTimeout(showAward,1800);};
     $('#podium-skip').onclick=showStandings;
     showAward();
   }
@@ -1896,6 +1904,7 @@ async function init() {
   document.title = CFG.APP_NAVN;
   const p = new URLSearchParams(location.search);
   if (p.has('duel')) return receiveChallenge(p);
+  if (p.has('styr')) return liveHostSetup(p.get('styr').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));
   if (p.has('vaert')) return liveHostResumePrompt(p.get('vaert').toUpperCase().slice(0, 4));
   if (p.has('rum')) return liveJoin(p.get('rum').toUpperCase().slice(0, 4));
   home();

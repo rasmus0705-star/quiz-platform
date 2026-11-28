@@ -535,8 +535,8 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Et tv eller en bærbar kan parres og vise et helt spil styret fra værtens telefon.
-- [ ] Tv-tilstand kan også slås til manuelt.
+- [x] Et tv eller en bærbar kan parres og vise et helt spil styret fra værtens telefon.
+- [x] Tv-tilstand kan også slås til manuelt.
 
 #### F2.6 Telefonens feedback
 
@@ -973,7 +973,7 @@ Point rundes til nærmeste 10.
 - [x] F2.2 Storskærmens forløb
 - [x] F2.3 Visninger under spørgsmålet
 - [x] F2.4 Værtskontroller
-- [ ] F2.5 "Åbn på tv" og tv-tilstand
+- [x] F2.5 "Åbn på tv" og tv-tilstand
 - [ ] F2.6 Telefonens feedback
 - [ ] F2.7 Lobby
 - [ ] F3.1 Editor

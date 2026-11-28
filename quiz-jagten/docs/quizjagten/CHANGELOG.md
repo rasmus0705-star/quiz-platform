@@ -17,3 +17,4 @@
 - 2026-11-28 · F2.2 · Tilføjet 3-sekunders spørgsmålsintro med genoptagelse og podieceremoni med 3., 2. og 1. plads før den fulde stilling.
 - 2026-11-28 · F2.3 · Ændret visningen Delt til svarbånd over grafikken og testet G-skift mellem alle tre visninger uden at genindlæse scoreboardet.
 - 2026-11-28 · F2.4 · Tilføjet F-fuldskærm, P-pause, visning af stillingen pr. 1/2/3 spørgsmål og værtsmenu, der skjules efter tre sekunders inaktivitet.
+- 2026-11-28 · F2.5 · Tilføjet tv-side med QR-parring, lobby-/spilvisning over den eksisterende kanal, display-rolle uden deltageroptælling, automatisk og manuel tv-tilstand samt guide til brug af separat skærm.
