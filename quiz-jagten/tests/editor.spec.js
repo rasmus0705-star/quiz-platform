@@ -118,3 +118,38 @@ test('CSV preview skips invalid rows and reports their line numbers', async ({ p
   await page.locator('#apply-csv').click();
   await expect(page.locator('#item-count')).toContainText('1703 af 1703');
 });
+
+test('question validation catches repeated answers and normalized duplicate questions', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.locator('#new-item').click();
+  const fillNewQuestion = async (title, repeated = false) => {
+    await page.locator('#question-da').fill(title);
+    await page.locator('#correct-da').fill('Answer A');
+    await page.locator('#wrong-da-0').fill(repeated ? 'Answer A' : 'Answer B');
+    await page.locator('#wrong-da-1').fill('Answer C');
+    await page.locator('#wrong-da-2').fill('Answer D');
+  };
+  await fillNewQuestion('Hvilken by starter Quizjagten?', true);
+  await page.locator('#save-item').click();
+  await expect(page.locator('#validation-errors')).toContainText('Alle fire danske svar skal være forskellige');
+  await fillNewQuestion('Hvilken by starter Quizjagten?');
+  await page.locator('#save-item').click();
+  await expect(page.locator('#toast')).toContainText('gemt lokalt');
+
+  await page.locator('#new-item').click();
+  await fillNewQuestion('Hvilken   by starter Quizjagten?');
+  await page.locator('#save-item').click();
+  await expect(page.locator('#validation-errors')).toContainText('Der findes allerede et spørgsmål');
+});
+
+test('timeline validation hides the year until reveal and requires a source for live cards', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.locator('[data-kind="timeline"]').click();
+  await page.locator('#new-item').click();
+  const year = await page.locator('#year').inputValue();
+  await page.locator('#event').fill(`Begivenheden sker i ${year}`);
+  await page.locator('#status').selectOption('live');
+  await page.locator('#save-item').click();
+  await expect(page.locator('#validation-errors')).toContainText('Skriv ikke årstallet i begivenhedsteksten');
+  await expect(page.locator('#validation-errors')).toContainText('Tilføj en gyldig HTTP- eller HTTPS-kilde');
+});

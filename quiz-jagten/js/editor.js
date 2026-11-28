@@ -160,24 +160,42 @@
     const errors = [];
     if (!question.spoergsmaal.trim()) errors.push('Spørgsmålsteksten på dansk mangler.');
     if (!question.korrekt.trim()) errors.push('Det rigtige svar på dansk mangler.');
+    if (!Object.hasOwn(CATEGORIES, question.kategori)) errors.push('Vælg et gyldigt emne.');
+    if (!Number.isInteger(Number(question.niveau)) || Number(question.niveau) < 1 || Number(question.niveau) > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
+    if (!['mc','sandt_falsk','fri'].includes(question.type)) errors.push('Vælg en gyldig spørgsmålstype.');
+    if (state.da.some(record => record.id !== question.id && normalizeText(record.spoergsmaal) === normalizeText(question.spoergsmaal))) errors.push('Der findes allerede et spørgsmål med denne tekst (efter normalisering af store bogstaver, mellemrum og accenter).');
     if (question.type === 'mc') {
       if (question.forkerte.length !== 3 || question.forkerte.some(answer => !answer.trim())) errors.push('Et spørgsmål med flere svar skal have præcis tre forkerte svar.');
-      if (new Set([question.korrekt, ...question.forkerte].map(answer => answer.trim().toLocaleLowerCase('da'))).size !== 4) errors.push('Alle fire danske svar skal være forskellige.');
+      if (new Set([question.korrekt, ...question.forkerte].map(normalizeText)).size !== 4) errors.push('Alle fire danske svar skal være forskellige.');
       if (english.spoergsmaal.trim() && (!english.korrekt.trim() || english.forkerte.length !== 3 || english.forkerte.some(answer => !answer.trim()))) errors.push('Den engelske version skal have ét rigtigt svar og tre forkerte svar.');
+      if (english.spoergsmaal.trim() && new Set([english.korrekt, ...english.forkerte].map(normalizeText)).size !== 4) errors.push('Alle fire engelske svar skal være forskellige.');
     }
     if (question.status === 'live' && (!english.spoergsmaal.trim() || !english.korrekt.trim() || !english.forklaring.trim())) errors.push('Udfyld også den engelske tekst, det rigtige svar og forklaringen, før spørgsmålet sættes til live.');
-    if (question.status === 'live' && question.type === 'mc' && new Set([english.korrekt, ...english.forkerte].map(answer => answer.trim().toLocaleLowerCase('en'))).size !== 4) errors.push('Alle fire engelske svar skal være udfyldt og forskellige.');
-    if (question.status === 'live' && !question.source.trim()) errors.push('Tilføj en kilde, før spørgsmålet sættes til live.');
+    if (question.status === 'live' && question.type === 'mc' && (english.forkerte.length !== 3 || new Set([english.korrekt, ...english.forkerte].map(normalizeText)).size !== 4)) errors.push('Alle fire engelske svar skal være udfyldt og forskellige.');
+    if (question.status === 'live' && !isValidSource(question.source)) errors.push('Tilføj en gyldig HTTP- eller HTTPS-kilde, før spørgsmålet sættes til live.');
     if (question.status === 'live' && !question.forklaring.trim()) errors.push('Tilføj en forklaring, før spørgsmålet sættes til live.');
     return errors;
+  }
+  function isValidSource(value) {
+    try { return ['http:', 'https:'].includes(new URL(String(value || '').trim()).protocol); }
+    catch { return false; }
   }
   function timelineErrors(card) {
     const errors = [];
     if (!card.event.trim()) errors.push('Begivenhedsteksten mangler.');
     if (!Number.isInteger(card.year) || card.year < 1000 || card.year > new Date().getFullYear()) errors.push(`Årstallet skal være mellem 1000 og ${new Date().getFullYear()}.`);
+    if (Number.isInteger(card.year) && new RegExp(`(^|\\D)${card.year}(?!\\d)`).test(card.event)) errors.push('Skriv ikke årstallet i begivenhedsteksten; det skal først afsløres efter gættet.');
+    if (state.timeline.some(record => record.id !== card.id && normalizeText(record.event) === normalizeText(card.event))) errors.push('Der findes allerede et tidslinjekort med denne begivenhedstekst.');
+    if (!card.category.trim()) errors.push('Kategori mangler.');
+    if (!['dk','world'].includes(card.region)) errors.push('Region skal være Danmark (dk) eller verden (world).');
+    if (!Number.isInteger(card.difficulty) || card.difficulty < 1 || card.difficulty > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
     if (card.month != null && (!Number.isInteger(card.month) || card.month < 1 || card.month > 12)) errors.push('Måneden skal være mellem 1 og 12.');
     if (card.day != null && (!Number.isInteger(card.day) || card.day < 1 || card.day > 31)) errors.push('Dagen skal være mellem 1 og 31.');
-    if (card.status === 'live' && !card.source_url.trim()) errors.push('Tilføj en kilde, før kortet sættes til live.');
+    if (card.day != null && card.month != null && !errors.some(error => error.startsWith('Måneden'))) {
+      const validDate = card.day <= new Date(card.year, card.month, 0).getDate();
+      if (!validDate) errors.push('Datoen findes ikke i den valgte måned.');
+    }
+    if (card.status === 'live' && !isValidSource(card.source_url)) errors.push('Tilføj en gyldig HTTP- eller HTTPS-kilde, før kortet sættes til live.');
     return errors;
   }
   function saveItem() {
@@ -281,11 +299,13 @@
       if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
       const status = value('status') || 'draft';
       if (!QUESTION_STATUSES.includes(status)) errors.push('Status skal være draft, review, live eller retired.');
-      if (status === 'live' && (!value('source') || !value('explanation') || !value('text_en') || !value('correct_en') || !value('explanation_en'))) errors.push('Et live-spørgsmål kræver kilde, forklaring og dansk/engelsk spørgsmål og svar.');
+      if (status === 'live' && !isValidSource(value('source'))) errors.push('Et live-spørgsmål kræver en gyldig HTTP- eller HTTPS-kilde.');
+      if (status === 'live' && (!value('explanation') || !value('text_en') || !value('correct_en') || !value('explanation_en'))) errors.push('Et live-spørgsmål kræver forklaring og dansk/engelsk spørgsmål og svar.');
       const duplicateKey = normalizeText(title);
       if (duplicateKey && seenText.has(duplicateKey)) errors.push('Spørgsmålsteksten findes allerede i denne CSV.');
       if (duplicateKey) seenText.add(duplicateKey);
       const existing = state.da.find(item => (value('id') && item.id === value('id')) || normalizeText(item.spoergsmaal) === duplicateKey);
+      if (state.da.filter(item => normalizeText(item.spoergsmaal) === duplicateKey).length > (existing ? 1 : 0)) errors.push('Spørgsmålsteksten findes flere gange i den eksisterende bank. Ret dubletterne først.');
       const id = existing?.id || value('id') || nextQuestionId(category || 'blandet', reservedIds);
       if (value('id') && !existing && state.da.some(item => item.id === value('id'))) errors.push(`ID'et ${value('id')} er allerede brugt.`);
       if (!/^[a-z]{3}-\d{4}$/.test(id)) errors.push('ID skal have formatet emn-0001.');
@@ -302,6 +322,7 @@
     const event = value('event'), year = Number(value('year')), category = value('category'), difficulty = Number(value('difficulty'));
     if (!event) errors.push('Begivenhedsteksten mangler.');
     if (!Number.isInteger(year) || year < 1000 || year > new Date().getFullYear()) errors.push(`Årstallet skal være mellem 1000 og ${new Date().getFullYear()}.`);
+    if (Number.isInteger(year) && new RegExp(`(^|\\D)${year}(?!\\d)`).test(event)) errors.push('Årstallet må ikke stå i begivenhedsteksten.');
     if (!category) errors.push('Kategori mangler.');
     if (!['dk','world'].includes(value('region'))) errors.push('Region skal være dk eller world.');
     if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) errors.push('Sværhedsgrad skal være et helt tal fra 1 til 4.');
@@ -310,15 +331,17 @@
     if (day != null && (!Number.isInteger(day) || day < 1 || day > 31)) errors.push('Dag skal være fra 1 til 31 eller tom.');
     const status = value('status') || 'draft';
     if (!TIMELINE_STATUSES.includes(status)) errors.push('Status skal være draft, review, live eller retired.');
-    if (status === 'live' && !value('source_url')) errors.push('Et live-kort kræver en kilde-URL.');
+    if (status === 'live' && !isValidSource(value('source_url'))) errors.push('Et live-kort kræver en gyldig HTTP- eller HTTPS-kilde-URL.');
     const duplicateKey = normalizeText(event);
     if (duplicateKey && seenText.has(duplicateKey)) errors.push('Begivenheden findes allerede i denne CSV.');
     if (duplicateKey) seenText.add(duplicateKey);
     const existing = state.timeline.find(item => (value('id') && item.id === value('id')) || normalizeText(item.event) === duplicateKey);
+    if (state.timeline.filter(item => normalizeText(item.event) === duplicateKey).length > (existing ? 1 : 0)) errors.push('Begivenheden findes flere gange blandt de eksisterende kort. Ret dubletterne først.');
     const id = existing?.id || value('id') || nextTimelineId(reservedIds);
     if (!/^tl-[a-z0-9-]+$/.test(id)) errors.push('ID skal starte med tl-.');
     const anchor = value('is_anchor').toLocaleLowerCase('da');
     if (anchor && !['true','false','1','0','ja','nej'].includes(anchor)) errors.push('Startkort skal være true/false, 1/0 eller ja/nej.');
+    if (month != null && day != null && Number.isInteger(year) && Number.isInteger(month) && month >= 1 && month <= 12 && day > new Date(year, month, 0).getDate()) errors.push('Datoen findes ikke i den valgte måned.');
     const record = { id, event, event_en: value('event_en'), year, month, day, category, region: value('region'), difficulty, is_anchor: ['true','1','ja'].includes(anchor), explanation: value('explanation'), explanation_en: value('explanation_en'), source_url: value('source_url'), status };
     return { row: row.line, kind, action: existing ? 'Opdateres' : 'Ny', record, error: [...new Set(errors)].join(' ') };
   }

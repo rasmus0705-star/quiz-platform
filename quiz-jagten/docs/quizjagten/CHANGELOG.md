@@ -22,3 +22,4 @@
 - 2026-11-28 · F2.7 · Udvidet tv-lobbyen med synlig QR og rumkode oven på scoreboardets levende bobler, navnebadges med blød ind-animation, antal tilsluttede og valgfri ploplyd; testet at nye spillere vises inden for fem sekunder.
 - 2026-11-28 · F3.1 · Tilføjet lokal indholdseditor med søgning, emne-/type-/status-/sværhedsfiltre, dansk/engelsk spørgsmål, tidslinjekort, lokal kladde og JSON-eksport; `live`-spørgsmål kan nu afspilles, og tom `timeline.json` er klar til F4.1.
 - 2026-11-28 · F3.2 · Tilføjet CSV-import med BOM/UTF-8, semikolon/komma, forhåndsvisning, validering pr. række samt dansk Excel-import af begge skabeloner; tilføjet dansk CSV-eksport med felter til begge sprog.
+- 2026-11-28 · F3.3 · Udvidet formular- og CSV-validering med normaliserede dubletter, unikke svar, gyldige sværhedsgrader og HTTP(S)-kilder før live samt forbud mod årstal i tidslinjens begivenhedstekst.
