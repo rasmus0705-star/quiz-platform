@@ -981,7 +981,7 @@ Point rundes til nærmeste 10.
 - [x] F3.3 Validering
 - [x] F3.4 Kvalitetskø
 - [x] F3.5 Automatisk sværhedsgrad
-- [ ] F3.6 Blanding af svarmuligheder
+- [x] F3.6 Blanding af svarmuligheder
 - [ ] F4.1 Tidslinjen: data
 - [ ] F4.2 Tidslinjen: spillogik
 - [ ] F4.3 Tidslinjen: live-forløb

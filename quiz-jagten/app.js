@@ -282,10 +282,8 @@ function pickMixed({ kat = null, levels = levelsFor(10), rnd = Math.random, excl
 }
 function pickSet({ kat, niv, n, rnd, exclude = new Set(), alle = false, avoidHistory = true }) { return niv ? pick({ kat, niv, n, rnd, exclude, alle, avoidHistory }) : pickMixed({ kat, levels: levelsFor(n), rnd, exclude, alle, avoidHistory }); }
 function optionsFor(q, rnd = Math.random) {
-  if (q.type === 'fri') return { opts: [], correct: -1 };
-  if (q.type === 'sandt_falsk') return { opts: quizLanguage === 'en' ? ['True', 'False'] : ['Sandt', 'Falsk'], correct: q.korrekt === (quizLanguage === 'en' ? 'True' : 'Sandt') ? 0 : 1 };
-  const opts = shuffle([q.korrekt, ...q.forkerte], rnd);
-  return { opts, correct: opts.indexOf(q.korrekt) };
+  const result = window.QJAnswerOptions.forQuestion(q, quizLanguage, rnd);
+  return { opts: result.options, correct: result.correct, order: result.order };
 }
 const categoryName = key => (quizLanguage === 'en' ? KAT_EN : KAT)[key] || key;
 const difficultyName = level => (quizLanguage === 'en' ? NIV_EN : NIV)[level];
@@ -1392,9 +1390,9 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       if (!cur || st.phase !== 'q') return;
     } else {
       cur = s.qs[i];
-      const { opts, correct } = optionsFor(cur);
+      const { opts, correct, order } = optionsFor(cur);
       answers = {}; qStart = Date.now();
-      const optOrder = cur.type === 'sandt_falsk' ? [0, 1] : opts.map(option => option === cur.korrekt ? 0 : cur.forkerte.indexOf(option) + 1);
+      const optOrder = order;
       st = { phase: 'q', qi: i, qid: cur.id, lang: quizLanguage, optOrder, total: s.qs.length, text: cur.spoergsmaal, phoneQuestionText:s.phoneQuestionText!==false, kat: categoryName(cur.kategori), niv: cur.niveau, opts, startsAt: qStart, deadline: qStart + s.sek * 1000, sek: s.sek };
       st._correct = correct; // sendes ikke til deltagerne
       saveHostState();

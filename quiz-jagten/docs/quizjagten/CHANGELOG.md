@@ -25,3 +25,4 @@
 - 2026-11-28 · F3.3 · Udvidet formular- og CSV-validering med normaliserede dubletter, unikke svar, gyldige sværhedsgrader og HTTP(S)-kilder før live samt forbud mod årstal i tidslinjens begivenhedstekst.
 - 2026-11-28 · F3.4 · Tilføjet kvalitetskø med import af question_quality-CSV, sortering på fejlmeldinger/svarprocent, filter for manglende forklaring, lokal gennemgået-markering, ret/arkivér og dokumenteret grænse for manglende distraktordata.
 - 2026-11-28 · F3.5 · Viser viewets foreslåede niveau ved siden af det nuværende for spørgsmål med mindst 30 svar; værten kan godkende forslaget med ét klik, som opdaterer begge sprog lokalt uden at ændre Supabase-viewets eksisterende grænser.
+- 2026-11-28 · F3.6 · Tilføjet fælles svarshuffle for multiple choice og sandt/falsk, bevaret korrekt svar efter blanding og oversættelse mellem værts-/telefonsprog; øget service worker-cache til v40.
