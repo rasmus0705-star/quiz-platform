@@ -183,6 +183,7 @@ function render(html) {
 }
 function goHome() {
   if (cleanup) { try { cleanup(); } catch { } cleanup = null; }
+  if (new URLSearchParams(location.search).has('vaert')) clearHostResumeUrl();
   destroyScoreboard();
   releaseWake();
   home();
@@ -1040,14 +1041,38 @@ async function sbClient() {
 const genCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
 const ranking = players => Object.entries(players).map(([id, p]) => ({ id, name: p.name, score: p.score })).sort((a, b) => b.score - a.score);
 
+function clearHostResumeUrl() {
+  const url = new URL(location.href);
+  url.searchParams.delete('vaert');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
+function liveHostResumePrompt(code) {
+  const saved = window.QJHostState?.read(code);
+  if (!saved) { clearHostResumeUrl(); return liveHostSetup(); }
+  const en = quizLanguage === 'en';
+  const phase = saved.state.phase === 'lobby' ? (en ? 'Lobby' : 'Lobby')
+    : saved.state.phase === 'q' ? (en ? `Question ${saved.state.qi + 1} of ${saved.state.total}` : `Spørgsmål ${saved.state.qi + 1} af ${saved.state.total}`)
+      : saved.state.phase === 'reveal' ? (en ? 'Standings' : 'Pointtavle') : (en ? 'Game finished' : 'Spillet er afsluttet');
+  render(`<div class="screen">${topbar()}<h1 class="title">${en ? 'Resume live game?' : 'Fortsæt live-spillet?'}</h1>
+    <p class="lead">${en ? `Room ${esc(code)} · ${esc(phase)}` : `Rum ${esc(code)} · ${esc(phase)}`}</p>
+    <button class="btn primary" id="resume-host">${en ? 'Continue game' : 'Fortsæt spillet'}</button>
+    <button class="btn" id="cancel-resume">${en ? 'Back to home' : 'Til forsiden'}</button></div>`);
+  $('#resume-host').onclick = () => liveHost(saved.setup, saved).catch(e => { toast(e.message); goHome(); });
+  $('#cancel-resume').onclick = () => { clearHostResumeUrl(); goHome(); };
+}
+
 function liveHostSetup() {
   if (!CFG.SUPABASE_URL) return liveMissing();
+  const recentHost = window.QJHostState?.recent()?.[0];
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${setupFields({ defaultN: 15 })}
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
     <label class="auto-next"><input id="auto-next" type="checkbox" checked><span><strong>Gå automatisk videre</strong><small class="hint">Vis først svar og stilling. Gå videre efter 7 sekunder, når alle har svaret eller tiden er gået.</small></span></label>
+    ${recentHost ? `<div class="resume-host-card"><p>${quizLanguage === 'en' ? `A saved game (${esc(recentHost.code)}) is available.` : `Et gemt spil (${esc(recentHost.code)}) kan fortsættes.`}</p><button class="btn" id="resume-recent-host">${quizLanguage === 'en' ? 'Continue saved game' : 'Fortsæt gemt spil'}</button></div>` : ''}
     <button class="btn primary" id="go">Opret rum</button></div>`);
+  if (recentHost) $('#resume-recent-host').onclick = () => liveHost(recentHost.setup, recentHost).catch(e => { toast(e.message); goHome(); });
   bindSetup();
   $('#go').onclick = () => {
     const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked;
@@ -1058,19 +1083,25 @@ function liveHostSetup() {
   };
 }
 
-async function liveHost(s) {
+async function liveHost(s, recovery = null) {
   render(`<div class="screen"><p class="loading">Opretter rum …</p></div>`);
   const sb = await sbClient();
-  const code = genCode();
+  const code = recovery?.code || genCode();
+  const url = new URL(location.href); url.searchParams.delete('rum'); url.searchParams.set('vaert', code);
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: 'host' } } });
-  const players = {};             // id -> {name, score, online}
-  let st = { phase: 'lobby' };    // offentlig tilstand
-  let answers = {}, qStart = 0, tick = null, autoTimer = null, cur = null, streaks = {};
-  let boardView = store.get('quizjagten-board-view', 'split'), controlsTimer = null;
+  const players = recovery?.players && typeof recovery.players === 'object' ? recovery.players : {}; // id -> {name, score, online}
+  Object.values(players).forEach(player => { player.online = false; });
+  let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
+  let answers = recovery?.answers && typeof recovery.answers === 'object' ? recovery.answers : {};
+  let qStart = Number.isFinite(recovery?.startsAt) ? recovery.startsAt : Number.isFinite(recovery?.qStart) ? recovery.qStart : 0;
+  let tick = null, autoTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
+  let streaks = recovery?.streaks && typeof recovery.streaks === 'object' ? recovery.streaks : {};
+  let boardView = recovery?.boardView || store.get('quizjagten-board-view', 'split'), controlsTimer = null;
   if (!['question', 'split', 'graphic'].includes(boardView)) boardView = 'split';
   const boardConcepts = ['bubbles', 'rockets', 'tug', 'cores', 'mountain'];
   const boardLabels = ['Bobler', 'Rumkapløb', 'Tovtrækning', 'Energikerner', 'Bjergetape'];
-  let boardMuted = localStorage.getItem('quizjagten-board-muted') !== 'false';
+  let boardMuted = recovery?.boardMuted ?? (localStorage.getItem('quizjagten-board-muted') !== 'false');
   keepAwake();
   const liveHostToolbar = () => `<div class="live-host-toolbar host-control" aria-label="Værtskontroller">
     <label>Visning <select id="live-view-select"><option value="question">Spørgsmål</option><option value="split">Delt</option><option value="graphic">Grafik</option></select></label>
@@ -1080,6 +1111,7 @@ async function liveHost(s) {
   const setBoardView = mode => {
     if (!['question','split','graphic'].includes(mode)) return;
     boardView=mode; store.set('quizjagten-board-view',mode);
+    saveHostState();
     const layout=$('.live-question-layout'); if(layout)layout.dataset.view=mode;
     const progress=$('.live-question-progress'); if(progress){progress.hidden=mode==='graphic';progress.dataset.view=mode;}
     const select=$('#live-view-select'); if(select)select.value=mode;
@@ -1092,6 +1124,7 @@ async function liveHost(s) {
   };
   const toggleBoardSound = () => {
     boardMuted=!boardMuted;
+    saveHostState();
     const button=$('#live-sound-toggle'); if(button)button.textContent=`Lyd: ${boardMuted?'fra':'til'}`;
     sendScoreboardMessage({type:'quizjagten-toggle-sound'});
   };
@@ -1121,6 +1154,15 @@ async function liveHost(s) {
   const send = payload => ch.send({ type: 'broadcast', event: 'state', payload });
   const publicState = () => st.phase === 'q' ? { ...st, remaining: Math.max(0, st.deadline - Date.now()) } : st;
   const online = () => Object.entries(players).filter(([, p]) => p.online);
+  let storageWarningShown = false;
+  const saveHostState = () => {
+    const saved = window.QJHostState?.save({ code, setup: s, players, state: st, answers, startsAt: qStart, qStart, streaks, boardView, boardMuted });
+    if (!saved && !storageWarningShown) {
+      storageWarningShown = true;
+      toast(quizLanguage === 'en' ? 'This browser could not save a recovery copy of the game.' : 'Spillet kunne ikke gemmes til genoptagelse i denne browser.');
+    }
+    return !!saved;
+  };
 
   ch.on('presence', { event: 'sync' }, () => {
     const ps = ch.presenceState();
@@ -1137,6 +1179,7 @@ async function liveHost(s) {
       for (const id of previouslyOnline) if (!players[id]?.online) sendScoreboardMessage({ type: 'quizjagten-player-left', name: players[id]?.name || 'Gæst' });
     }
     if (st.phase === 'lobby') lobby(); else if (st.phase === 'q') updateCount();
+    saveHostState();
   });
   ch.on('broadcast', { event: 'hello' }, ({ payload: hello } = {}) => {
     const id = typeof hello?.playerId === 'string' ? hello.playerId.slice(0, 80) : '';
@@ -1144,6 +1187,7 @@ async function liveHost(s) {
       players[id].online = true;
       if (typeof hello.name === 'string' && hello.name.trim()) players[id].name = hello.name.trim().slice(0, 16);
       if (st.phase === 'lobby') lobby(); else updateCount();
+      saveHostState();
     }
     const snapshot = stripPrivate(publicState());
     if (id && answers[id] && st.phase === 'q') snapshot.playerAnswered = id;
@@ -1159,6 +1203,7 @@ async function liveHost(s) {
     const acknowledge = accepted => ch.send({ type: 'broadcast', event: 'answer-ack', payload: { id: a.id, qi: st.qi, nonce, choice: accepted.choice } });
     if (answers[a.id]) { if (answers[a.id].nonce === nonce) acknowledge(answers[a.id]); return; }
     answers[a.id] = { choice: a.choice, ms: Date.now() - qStart, nonce };
+    saveHostState();
     updateCount();
     acknowledge(answers[a.id]);
     if (online().length && online().every(([id]) => answers[id])) reveal('all');
@@ -1187,14 +1232,21 @@ async function liveHost(s) {
     $('#start').disabled = !list.length;
   }
 
-  function nextQ(i) {
-    cur = s.qs[i];
-    const { opts, correct } = optionsFor(cur);
-    answers = {}; qStart = Date.now();
-    const optOrder = cur.type === 'sandt_falsk' ? [0, 1] : opts.map(option => option === cur.korrekt ? 0 : cur.forkerte.indexOf(option) + 1);
-    st = { phase: 'q', qi: i, qid: cur.id, lang: quizLanguage, optOrder, total: s.qs.length, text: cur.spoergsmaal, kat: categoryName(cur.kategori), niv: cur.niveau, opts, deadline: qStart + s.sek * 1000, sek: s.sek };
-    st._correct = correct; // sendes ikke (fjernes i publicState nedenfor)
-    send(stripPrivate(publicState()));
+  function nextQ(i, restoring = false) {
+    if (restoring) {
+      cur = s.qs[i];
+      if (!cur || st.phase !== 'q') return;
+    } else {
+      cur = s.qs[i];
+      const { opts, correct } = optionsFor(cur);
+      answers = {}; qStart = Date.now();
+      const optOrder = cur.type === 'sandt_falsk' ? [0, 1] : opts.map(option => option === cur.korrekt ? 0 : cur.forkerte.indexOf(option) + 1);
+      st = { phase: 'q', qi: i, qid: cur.id, lang: quizLanguage, optOrder, total: s.qs.length, text: cur.spoergsmaal, kat: categoryName(cur.kategori), niv: cur.niveau, opts, startsAt: qStart, deadline: qStart + s.sek * 1000, sek: s.sek };
+      st._correct = correct; // sendes ikke til deltagerne
+      saveHostState();
+      send(stripPrivate(publicState()));
+    }
+    const opts = st.opts;
     const progress=Array.from({length:s.qs.length},(_,n)=>`<i class="${n<i?'done':n===i?'current':''}"></i>`).join('');
     let hue=0;for(const ch of st.kat)hue=(hue*31+ch.charCodeAt(0))%360;
     render(`<div class="screen wide live-host-screen">${topbar(`Spørgsmål ${i+1} af ${s.qs.length}`, '<span class="timer" id="t"></span>')}
@@ -1220,30 +1272,44 @@ async function liveHost(s) {
     const avatars=$('#answer-avatars'); if(avatars)avatars.innerHTML=statuses.map(p=>`<span class="live-answer-avatar ${p.answered?'answered':''}" title="${esc(p.name)}">${p.answered?'✓':esc(p.name.slice(0,2).toUpperCase())}</span>`).join('');
     sendScoreboardMessage({type:'quizjagten-answer-status',players:statuses});
   }
-  function reveal(cause = 'manual') {
-    if (st.phase !== 'q') return;
+  function reveal(cause = 'manual', restoring = false) {
+    if (st.phase !== (restoring ? 'reveal' : 'q')) return;
     clearInterval(tick);
-    const correct = st._correct, gained = {}, counts = st.opts.map(() => 0);
-    for (const [id, a] of Object.entries(answers)) {
-      if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++;
-      logAnswer(cur.id, a.choice === correct);
-      if (a.choice === correct) {
-        streaks[id] = (streaks[id] || 0) + 1;
-        const bonus = streaks[id] >= 2 ? 100 * Math.min(streaks[id], 5) : 0;
-        const pts = Math.round(500 + 500 * Math.max(0, 1 - a.ms / (s.sek * 1000))) + bonus;
-        gained[id] = pts; players[id].score += pts;
-      } else streaks[id] = 0;
+    let correct, gained, counts;
+    if (restoring) {
+      cur = s.qs[st.qi];
+      if (!cur) return;
+      correct = st.correct; gained = st.gained || {};
+      counts = st.opts.map((_, index) => Object.values(answers).filter(answer => answer.choice === index).length);
+      cause = st.cause || cause;
+      if (s.autoNext && !Number.isFinite(st.nextAt)) { st.nextAt = Date.now() + 7000; saveHostState(); }
+    } else {
+      correct = st._correct; gained = {}; counts = st.opts.map(() => 0);
+      for (const [id, a] of Object.entries(answers)) {
+        if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++;
+        logAnswer(cur.id, a.choice === correct);
+        if (a.choice === correct) {
+          streaks[id] = (streaks[id] || 0) + 1;
+          const bonus = streaks[id] >= 2 ? 100 * Math.min(streaks[id], 5) : 0;
+          const pts = Math.round(500 + 500 * Math.max(0, 1 - a.ms / (s.sek * 1000))) + bonus;
+          gained[id] = pts; players[id].score += pts;
+        } else streaks[id] = 0;
+      }
+      for (const id of Object.keys(players)) if (!answers[id]) streaks[id] = 0;
+      const rank = ranking(players);
+      const last = st.qi === st.total - 1;
+      const revealedAnswers = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, answer.choice]));
+      const revealAt = Date.now();
+      st = { phase: 'reveal', qi: st.qi, qid: cur.id, lang: quizLanguage, optOrder: st.optOrder, total: st.total, opts: st.opts, correct, gained, ranking: rank, answers: revealedAnswers, last, cause, revealAt, nextAt: s.autoNext ? revealAt + 7000 : null };
+      saveHostState();
+      send(st);
     }
-    for (const id of Object.keys(players)) if (!answers[id]) streaks[id] = 0;
-    const rank = ranking(players);
-    const last = st.qi === st.total - 1;
-    const revealedAnswers = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, answer.choice]));
-    st = { phase: 'reveal', qi: st.qi, qid: cur.id, lang: quizLanguage, optOrder: st.optOrder, total: st.total, opts: st.opts, correct, gained, ranking: rank, answers: revealedAnswers, last };
-    send(st);
+    const last = st.last;
     const fastestEntry=Object.entries(answers).sort((a,b)=>a[1].ms-b[1].ms)[0];
     const fastest=fastestEntry?{id:fastestEntry[0],name:players[fastestEntry[0]]?.name||'Gæst',ms:fastestEntry[1].ms}:null;
     const boardPlayers=Object.entries(players).map(([id,p])=>({id,name:p.name,score:p.score,gain:gained[id]||0,from:p.score-(gained[id]||0),streak:streaks[id]||0,answered:!!answers[id],choice:answers[id]?.choice??-1,correct:answers[id]?.choice===correct}));
-    const autoCountdown = s.autoNext ? `<p class="auto-countdown" id="auto-countdown" aria-live="polite">${cause === 'all' ? 'Alle har svaret' : cause === 'timeout' ? 'Tiden er gået' : 'Svarene er vist'} · næste spørgsmål om <b>7</b> sek.</p>` : '';
+    const initialCountdown = s.autoNext ? Math.max(0, Math.ceil((st.nextAt - Date.now()) / 1000)) : 0;
+    const autoCountdown = s.autoNext ? `<p class="auto-countdown" id="auto-countdown" aria-live="polite">${cause === 'all' ? 'Alle har svaret' : cause === 'timeout' ? 'Tiden er gået' : 'Svarene er vist'} · næste spørgsmål om <b>${initialCountdown}</b> sek.</p>` : '';
     const progress=Array.from({length:st.total},(_,n)=>`<i class="${n<=st.qi?'done':''}"></i>`).join('');
     const fastestHtml=fastest?`<p class="fastest-answer">Hurtigst: <strong>${esc(fastest.name)}</strong> · ${(fastest.ms/1000).toFixed(2)} sek.</p>`:'<p class="fastest-answer">Ingen nåede at svare</p>';
     render(`<div class="screen wide live-reveal live-host-screen">${topbar(`Spørgsmål ${st.qi+1} af ${st.total}`, '')}
@@ -1262,7 +1328,7 @@ async function liveHost(s) {
     const board = ensureScoreboardFrame();
     if (!liveScoreboardFullscreen) $('#scoreboard-frame-slot').append(board);
     setBoardView(boardView);
-    sendScoreboardMessage({type:'quizjagten-round',round:st.qi+1,total:st.total,last,question:cur.spoergsmaal,category:categoryName(cur.kategori),options:st.opts,correct,counts,fastest,nextIn:s.autoNext?7:0,players:boardPlayers});
+    sendScoreboardMessage({type:'quizjagten-round',round:st.qi+1,total:st.total,last,question:cur.spoergsmaal,category:categoryName(cur.kategori),options:st.opts,correct,counts,fastest,nextIn:initialCountdown,players:boardPlayers});
     $('#graphic-fullscreen').onclick = async () => {
       setBoardView('graphic');
       try {
@@ -1280,20 +1346,25 @@ async function liveHost(s) {
     const advance = () => { clearTimeout(autoTimer); autoTimer = null; last ? finish() : nextQ(st.qi + 1); };
     $('#next').classList.add('host-control'); $('#next').onclick = advance;
     if (s.autoNext) {
-      let left = 7;
-      sendScoreboardMessage({type:'quizjagten-countdown',seconds:left});
-      autoTimer = setInterval(() => {
-        left--;
-        sendScoreboardMessage({type:'quizjagten-countdown',seconds:Math.max(0,left)});
-        const counter = $('#auto-countdown');
-        if (counter) counter.innerHTML = `Næste spørgsmål om <b>${left}</b> sek.`;
+      let shown = -1;
+      const updateCountdown = () => {
+        const left = Math.max(0, Math.ceil((st.nextAt - Date.now()) / 1000));
+        if (left !== shown) {
+          shown = left;
+          sendScoreboardMessage({type:'quizjagten-countdown',seconds:left});
+          const counter = $('#auto-countdown');
+          if (counter) counter.innerHTML = `Næste spørgsmål om <b>${left}</b> sek.`;
+        }
         if (left <= 0) advance();
-      }, 1000);
+      };
+      updateCountdown();
+      if (st.phase === 'reveal') autoTimer = setInterval(updateCountdown, 250);
     }
   }
-  function finish() {
-    st = { phase: 'end', ranking: ranking(players) };
-    send(st);
+  function finish(restoring = false) {
+    if (!restoring) st = { phase: 'end', ranking: ranking(players) };
+    saveHostState();
+    if (!restoring) send(st);
     releaseWake();
     const r = st.ranking;
     render(`<div class="screen wide">${topbar()}<h1 class="title">${r.length ? esc(r[0].name) + ' vinder' : 'Spillet er slut'}</h1>
@@ -1321,7 +1392,19 @@ async function liveHost(s) {
     send(st);
     nextQ(0);
   }
-  lobby();
+  if (recovery) {
+    if (st.phase === 'lobby') lobby();
+    else if (st.phase === 'q') nextQ(st.qi, true);
+    else if (st.phase === 'reveal') reveal(st.cause || 'manual', true);
+    else if (st.phase === 'end') finish(true);
+    const snapshot = stripPrivate(publicState());
+    if (st.phase === 'q') snapshot.answeredIds = Object.keys(answers);
+    ch.send({ type: 'broadcast', event: 'snapshot', payload: snapshot });
+    saveHostState();
+  } else {
+    lobby();
+    saveHostState();
+  }
 }
 function stripPrivate(o) { const { _correct, deadline, ...rest } = o; return rest; }
 
@@ -1471,18 +1554,27 @@ async function livePlayer(code, name, language = quizLanguage) {
   ch.on('broadcast', { event: 'snapshot' }, ({ payload: s }) => {
     if (!s || (s.playerId && s.playerId !== id)) return;
     gotState = true; setConnectionBanner(false);
-    if (s.playerAnswered === id && s.phase === 'q') myChoice[s.qi] = -1;
-    delete s.playerId; delete s.playerAnswered;
+    if ((s.playerAnswered === id || s.answeredIds?.includes(id)) && s.phase === 'q') myChoice[s.qi] = -1;
+    delete s.playerId; delete s.playerAnswered; delete s.answeredIds;
     show(s);
   });
   ch.on('presence', { event: 'sync' }, () => {
     if (!gotState || currentState?.phase === 'end') return;
     const hostOnline = Object.values(ch.presenceState()).some(metas => metas.some(meta => meta.role === 'host'));
     if (!hostOnline) {
-      clearInterval(tick); clearTimeout(answerRetryTimer);
-      const message = quizLanguage === 'en' ? 'The host has left the quiz.' : 'Værten har forladt quizzen.';
-      wait(quizLanguage === 'en' ? 'Quiz ended' : 'Quizzen er afsluttet', message);
-      endTimer = setTimeout(leaveRoom, 10000);
+      clearTimeout(endTimer);
+      setConnectionBanner(true);
+      endTimer = setTimeout(() => {
+        const hostReturned = Object.values(ch.presenceState()).some(metas => metas.some(meta => meta.role === 'host'));
+        if (hostReturned) return;
+        setConnectionBanner(false);
+        const message = quizLanguage === 'en' ? 'The host has left the quiz.' : 'Værten har forladt quizzen.';
+        wait(quizLanguage === 'en' ? 'Quiz ended' : 'Quizzen er afsluttet', message);
+        endTimer = setTimeout(leaveRoom, 10000);
+      }, 10000);
+    } else if (endTimer) {
+      clearTimeout(endTimer); endTimer = null;
+      setConnectionBanner(false);
     }
   });
   await new Promise((res, rej) => {
@@ -1576,6 +1668,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function init() {
+  window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try {
     const res = await fetch('questions.json', { cache: 'no-cache' });
@@ -1597,6 +1690,7 @@ async function init() {
   document.title = CFG.APP_NAVN;
   const p = new URLSearchParams(location.search);
   if (p.has('duel')) return receiveChallenge(p);
+  if (p.has('vaert')) return liveHostResumePrompt(p.get('vaert').toUpperCase().slice(0, 4));
   if (p.has('rum')) return liveJoin(p.get('rum').toUpperCase().slice(0, 4));
   home();
 }

@@ -8,3 +8,4 @@
 - 2026-11-28 · F0.2 · Tilføjet semantiske svar-/spillerfarver, fælles bevægelsestokens og reduced-motion-hjælper til app og scoreboard; eksisterende standardvisning bevaret.
 - 2026-11-28 · Oprydning · Samlet plan og ændringslog i docs/quizjagten, flyttet motion-helper til js/ og tilføjet mangler-forklaring-filter til F3.4.
 - 2026-11-28 · F1.1 · Tilføjet spilleridentitet pr. rum, automatisk genforbindelse via hello/snapshot, låst-svar-visning og diskret forbindelsesbanner uden database.
+- 2026-11-28 · F1.2 · Værtens spiltilstand gemmes lokalt i op til 12 timer og kan genoptages med samme rum, spørgsmål, point og resterende tid.

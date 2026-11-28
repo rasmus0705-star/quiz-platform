@@ -385,9 +385,9 @@ Faserne er i den anbefalede rækkefølge: fundamentet først, derefter de spil, 
 
 **Acceptkriterier**
 
-- [ ] Genindlæsning af telefonen midt i et spørgsmål: spilleren er tilbage inden for 3 sekunder med uændret navn, farve og point.
-- [ ] Flytilstand i 10 sekunder og tilbage: spilleren kommer automatisk ind igen.
-- [ ] Ingen dubletter af spilleren på storskærmen.
+- [x] Genindlæsning af telefonen midt i et spørgsmål: spilleren er tilbage inden for 3 sekunder med uændret navn, farve og point.
+- [x] Flytilstand i 10 sekunder og tilbage: spilleren kommer automatisk ind igen.
+- [x] Ingen dubletter af spilleren på storskærmen.
 
 **Test:** Udvid Playwright-testen fra F1.5 med en genindlæsning.
 
@@ -964,7 +964,7 @@ Point rundes til nærmeste 10.
 - [x] F0.1 Kortlæg repoet
 - [x] F0.2 Designtokens
 - [x] F1.1 Genforbindelse for spillere
-- [ ] F1.2 Værten kan genoptage spillet
+- [x] F1.2 Værten kan genoptage spillet
 - [ ] F1.3 Tilstedeværelse
 - [ ] F1.4 Testspillere
 - [ ] F1.5 Automatisk live-test

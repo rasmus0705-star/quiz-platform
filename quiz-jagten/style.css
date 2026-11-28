@@ -138,6 +138,8 @@ button, input, select { font: inherit; color: inherit; }
 .auto-next input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--guld); flex: 0 0 auto; }
 .auto-next strong { display: block; }
 .auto-next .hint { margin-bottom: 0; }
+.resume-host-card { margin: 18px 0; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--tavle); }
+.resume-host-card p { margin: 0 0 10px; color: var(--daemp); }
 input[type=text], select {
   width: 100%; padding: 13px 14px; border-radius: 12px; border: 2px solid var(--tavle2);
   background: var(--tavle);
