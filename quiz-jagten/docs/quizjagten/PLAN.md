@@ -702,8 +702,8 @@ Afsløringen sker i tre trin:
 
 **Acceptkriterier**
 
-- [ ] Kan betjenes med én hånd på en 6"-telefon.
-- [ ] Hullerne er mindst 44 px høje.
+- [x] Kan betjenes med én hånd på en 6"-telefon.
+- [x] Hullerne er mindst 44 px høje.
 
 #### F4.6 Regler og uafgjort
 
@@ -986,7 +986,7 @@ Point rundes til nærmeste 10.
 - [x] F4.2 Tidslinjen: spillogik
 - [x] F4.3 Tidslinjen: live-forløb
 - [x] F4.4 Tidslinjen: storskærm
-- [ ] F4.5 Tidslinjen: telefon
+- [x] F4.5 Tidslinjen: telefon
 - [ ] F4.6 Tidslinjen: regler og uafgjort
 - [ ] F5.1 Næste spil i samme rum
 - [ ] F5.2 Aftensoversigt

@@ -199,6 +199,7 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await expect(tv.locator('#tv-lobby')).toBeVisible();
   const phoneContext = await browser.newContext({ serviceWorkers: 'block' });
   const phone = await createPlayer(phoneContext, await host.locator('#roomcode').innerText(), 'Phone EN', 'en');
+  await phone.setViewportSize({ width: 390, height: 844 });
   await expect(host.locator('.lobby-player')).toHaveCount(1);
   await host.locator('.debug-test-players summary').click();
   await host.locator('#add-test-players').click();
@@ -219,6 +220,13 @@ test('timeline live game completes ten rounds with six test players', async ({ b
     await expect(phone.locator('.timeline-phone')).toBeVisible();
     await expect(phone.locator('.timeline-phone')).toContainText('When did this happen?');
     await expect(phone.locator('.timeline-gap')).toHaveCount(round + 3);
+    expect(await phone.locator('.timeline-gap').first().evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+    expect(await phone.locator('#timeline-submit').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+    const lastVisibleYear = Number(await phone.locator('.timeline-phone-card b').last().innerText());
+    await phone.locator('.timeline-gap').last().click();
+    await expect(phone.locator('.timeline-gap').last()).toHaveText('Your card here');
+    await expect(phone.locator('.timeline-gap').last()).toHaveAttribute('aria-pressed', 'true');
+    await expect(phone.locator('#timeline-year')).toHaveAttribute('min', String(lastVisibleYear));
     await phone.locator('.timeline-gap').first().click();
     await phone.locator('#timeline-submit').click();
     await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
