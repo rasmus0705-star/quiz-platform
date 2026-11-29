@@ -200,6 +200,18 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   await expect(tv.locator('#tv-next-game')).toContainText('Aftensoversigt');
   await expect(players[0].locator('.evening-phone-summary')).toBeVisible();
   await expect(players[0].locator('.evening-phone-summary .board li')).toHaveCount(6);
+  await players[0].evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files }) => { window.__sharedImage = { name: files[0].name, type: files[0].type, size: files[0].size }; } });
+  });
+  await players[0].locator('#share-evening-phone').click();
+  const sharedImage = await players[0].evaluate(() => window.__sharedImage);
+  expect(sharedImage.type).toBe('image/png');
+  expect(sharedImage.size).toBeGreaterThan(10_000);
+  await host.evaluate(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false }));
+  const downloadPromise = host.waitForEvent('download');
+  await host.locator('#share-evening').click();
+  expect((await downloadPromise).suggestedFilename()).toMatch(/^quizjagten-\d{4}-\d{2}-\d{2}\.png$/);
   await host.locator('#summary-next-game').click();
   await expect(host.locator('#next-game-timeline')).toBeEnabled();
   await expect(tv.locator('#tv-next-game')).toBeVisible();

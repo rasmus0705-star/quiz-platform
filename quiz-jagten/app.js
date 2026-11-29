@@ -1068,6 +1068,66 @@ function liveHostResumePrompt(code) {
   $('#cancel-resume').onclick = () => { clearHostResumeUrl(); goHome(); };
 }
 
+async function shareEveningResult(evening, language = 'da') {
+  const en = language === 'en', canvas = document.createElement('canvas');
+  canvas.width = 1080; canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, '#0b0d14'); bg.addColorStop(.55, '#191735'); bg.addColorStop(1, '#11131b');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#f2c94c'; ctx.font = '900 34px Syne, sans-serif'; ctx.fillText('QUIZJAGTEN', 72, 88);
+  ctx.fillStyle = '#a5aec3'; ctx.font = '700 18px Inter, sans-serif';
+  ctx.fillText(new Intl.DateTimeFormat(en ? 'en-GB' : 'da-DK', { dateStyle: 'long' }).format(new Date()), 72, 130);
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '900 58px Syne, sans-serif'; ctx.fillText(en ? 'Game night' : 'Spilleaften', 72, 220);
+  ctx.fillStyle = '#a5aec3'; ctx.font = '600 23px Inter, sans-serif'; ctx.fillText(`${evening.gamesPlayed || 0} ${en ? 'games played' : 'spil gennemført'}`, 74, 264);
+
+  const totals = Object.values(evening.totals || {}).sort((a, b) => b.points - a.points).slice(0, 3);
+  const podiumColors = ['#f2c94c', '#aab3ca', '#d58d67'];
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '800 25px Inter, sans-serif'; ctx.fillText(en ? 'FINAL PODIUM' : 'SLUTSTILLING', 72, 330);
+  totals.forEach((player, index) => {
+    const x = 72 + index * 322, y = 365, width = 296, height = 190;
+    ctx.fillStyle = '#1a1d29'; ctx.strokeStyle = '#343849'; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, width, height, 20); else ctx.rect(x, y, width, height); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = podiumColors[index]; ctx.font = '900 42px Syne, sans-serif'; ctx.fillText(`${index + 1}.`, x + 22, y + 58);
+    ctx.fillStyle = '#f5f6fa'; ctx.font = '800 25px Inter, sans-serif';
+    const name = String(player.name || (en ? 'Player' : 'Spiller'));
+    ctx.fillText(name.length > 17 ? `${name.slice(0, 16)}…` : name, x + 22, y + 112);
+    ctx.fillStyle = podiumColors[index]; ctx.font = '900 34px Syne, sans-serif'; ctx.fillText(String(Number(player.points) || 0), x + 22, y + 160);
+    ctx.fillStyle = '#a5aec3'; ctx.font = '600 16px Inter, sans-serif'; ctx.fillText(en ? 'POINTS' : 'POINT', x + 92, y + 158);
+  });
+
+  const exact = Object.values(evening.exactYears || {}).sort((a, b) => b.count - a.count)[0];
+  const fastest = evening.fastest, streak = evening.longestStreak, miss = evening.closestMiss;
+  const highlights = [
+    [en ? 'FASTEST ANSWER' : 'HURTIGSTE SVAR', fastest ? `${fastest.name} · ${(fastest.ms / 1000).toFixed(2)} s` : '–'],
+    [en ? 'LONGEST STREAK' : 'LÆNGSTE STIME', streak ? `${streak.name} · ${streak.count}` : '–'],
+    [en ? 'EXACT YEARS' : 'PRÆCISE ÅRSTAL', exact ? `${exact.name} · ${exact.count}` : '–'],
+    [en ? 'CLOSEST MISS' : 'TÆTTEST PÅ', miss ? `${miss.name} · ${miss.error} ${en ? 'years' : 'år'}` : '–'],
+  ];
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '800 25px Inter, sans-serif'; ctx.fillText(en ? 'TONIGHT’S HIGHLIGHTS' : 'AFTENENS HØJDEPUNKTER', 72, 630);
+  highlights.forEach(([label, value], index) => {
+    const x = 72 + (index % 2) * 480, y = 670 + Math.floor(index / 2) * 150;
+    ctx.fillStyle = '#1a1d29'; ctx.strokeStyle = '#343849'; ctx.lineWidth = 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, 448, 126, 18); else ctx.rect(x, y, 448, 126); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2c94c'; ctx.font = '800 17px Inter, sans-serif'; ctx.fillText(label, x + 22, y + 38);
+    ctx.fillStyle = '#f5f6fa'; ctx.font = '700 23px Inter, sans-serif';
+    const safeValue = String(value).length > 28 ? `${String(value).slice(0, 27)}…` : String(value);
+    ctx.fillText(safeValue, x + 22, y + 82);
+  });
+  ctx.fillStyle = '#727b91'; ctx.font = '600 18px Inter, sans-serif'; ctx.fillText(en ? 'Thanks for playing!' : 'Tak for spillet!', 72, 1250);
+  ctx.fillStyle = '#f2c94c'; ctx.fillText('quizjagten.dk', 72, 1290);
+  const data = atob(canvas.toDataURL('image/png').split(',')[1]);
+  const bytes = Uint8Array.from(data, character => character.charCodeAt(0));
+  const blob = new Blob([bytes], { type: 'image/png' });
+  const file = new File([blob], `quizjagten-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+    try { await navigator.share({ files: [file], title: en ? 'Quizjagten game night' : 'Quizjagten spilleaften' }); return 'shared'; }
+    catch (error) { if (error?.name === 'AbortError') return 'cancelled'; }
+  }
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return 'downloaded';
+}
 function createLiveGameId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   if (!CFG.SUPABASE_URL) return liveMissing();
@@ -1263,13 +1323,23 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     const streak = evening.longestStreak;
     const exact = Object.values(evening.exactYears).sort((a, b) => b.count - a.count)[0];
     const miss = evening.closestMiss;
-    return `<section class="evening-summary"><p class="home-kicker">${en ? 'GAME NIGHT' : 'SPILLEAFTEN'}</p><h1>${en ? 'Evening overview' : 'Aftensoversigt'}</h1><p class="lead" id="evening-games">${evening.gamesPlayed} ${en ? 'games completed' : 'spil gennemført'}</p><h2>${en ? 'Total standings' : 'Samlet stilling'}</h2><ol class="board" id="evening-totals">${totals.map(player => `<li>${esc(player.name)}<span class="p">${player.points}</span></li>`).join('') || `<li>${en ? 'No completed games yet' : 'Ingen afsluttede spil endnu'}</li>`}</ol><div class="evening-highlights"><article><b>${en ? 'Fastest answer' : 'Hurtigste svar'}</b><span id="evening-fastest">${fastest ? `${esc(fastest.name)} · ${(fastest.ms / 1000).toFixed(2)} s` : (en ? 'No answers yet' : 'Ingen svar endnu')}</span></article><article><b>${en ? 'Longest streak' : 'Længste stime'}</b><span id="evening-streak">${streak ? `${esc(streak.name)} · ${streak.count}` : (en ? 'No streak yet' : 'Ingen stime endnu')}</span></article><article><b>${en ? 'Exact years' : 'Præcise årstal'}</b><span id="evening-exact">${exact ? `${esc(exact.name)} · ${exact.count}` : (en ? 'No exact years yet' : 'Ingen præcise årstal endnu')}</span></article><article><b>${en ? 'Closest without a hit' : 'Tættest på uden at ramme'}</b><span id="evening-close">${miss ? `${esc(miss.name)} · ${miss.error} ${en ? 'years off' : 'år fra'} (${miss.guess} → ${miss.year})` : (en ? 'No year guesses yet' : 'Ingen årstalsgæt endnu')}</span></article></div></section>`;
+    return `<section class="evening-summary"><p class="home-kicker">${en ? 'GAME NIGHT' : 'SPILLEAFTEN'}</p><h1>${en ? 'Evening overview' : 'Aftensoversigt'}</h1><p class="lead" id="evening-games">${evening.gamesPlayed} ${en ? 'games completed' : 'spil gennemført'}</p><h2>${en ? 'Total standings' : 'Samlet stilling'}</h2><ol class="board" id="evening-totals">${totals.map(player => `<li>${esc(player.name)}<span class="p">${player.points}</span></li>`).join('') || `<li>${en ? 'No completed games yet' : 'Ingen afsluttede spil endnu'}</li>`}</ol><div class="evening-highlights"><article><b>${en ? 'Fastest answer' : 'Hurtigste svar'}</b><span id="evening-fastest">${fastest ? `${esc(fastest.name)} · ${(fastest.ms / 1000).toFixed(2)} s` : (en ? 'No answers yet' : 'Ingen svar endnu')}</span></article><article><b>${en ? 'Longest streak' : 'Længste stime'}</b><span id="evening-streak">${streak ? `${esc(streak.name)} · ${streak.count}` : (en ? 'No streak yet' : 'Ingen stime endnu')}</span></article><article><b>${en ? 'Exact years' : 'Præcise årstal'}</b><span id="evening-exact">${exact ? `${esc(exact.name)} · ${exact.count}` : (en ? 'No exact years yet' : 'Ingen præcise årstal endnu')}</span></article><article><b>${en ? 'Closest without a hit' : 'Tættest på uden at ramme'}</b><span id="evening-close">${miss ? `${esc(miss.name)} · ${miss.error} ${en ? 'years off' : 'år fra'} (${miss.guess} → ${miss.year})` : (en ? 'No year guesses yet' : 'Ingen årstalsgæt endnu')}</span></article></div><button class="btn primary" id="share-evening">${en ? 'Share result image' : 'Del resultatbillede'}</button></section>`;
   }
   function showEveningSummary() {
     st = { phase: 'evening-summary', gameType: s.gameType, evening: eveningData() };
     saveHostState(); send(st);
     render(`<div class="screen wide live-host-screen final-screen">${eveningSummaryMarkup()}<div class="next-game-options"><button class="btn primary" id="summary-next-game">${quizLanguage === 'en' ? 'Choose next game in this room' : 'Vælg næste spil i samme rum'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div></div>`);
+    bindEveningShareButton('#share-evening');
     $('#summary-next-game').onclick = showNextGameMenu;
+  }
+  function bindEveningShareButton(selector) {
+    const button = $(selector); if (!button) return;
+    button.onclick = async () => {
+      button.disabled = true;
+      try { const result = await shareEveningResult(eveningData(), quizLanguage); if (result === 'downloaded') toast(quizLanguage === 'en' ? 'Image downloaded.' : 'Billedet er hentet.'); }
+      catch (error) { toast(error.message); }
+      finally { button.disabled = false; }
+    };
   }
   const timelinePublic = () => ({ ...st, remaining: Math.max(0, (st.deadline || Date.now()) - Date.now()), answeredIds: Object.keys(answers) });
   function timelineRound(index) {
@@ -1399,6 +1469,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     st = { phase: 'next-game', gameType: s.gameType, ranking: st.ranking || ranking(players) };
     saveHostState(); send(st);
     render(`<div class="screen wide live-host-screen final-screen"><h1 class="title">${en ? 'Choose your next game' : 'Vælg næste spil'}</h1><p class="lead">${en ? 'Everyone stays in this room with the same name and player identity. No new QR scan.' : 'Alle bliver i rummet med samme navn og spiller-id. Ingen ny QR-scanning.'}</p>${eveningSummaryMarkup(en)}<div class="next-game-options"><button class="btn primary" id="next-game-quiz">${en ? 'Start a new quiz' : 'Start en ny quiz'}</button><button class="btn" id="next-game-timeline" ${anchorsReady && deckReady ? '' : 'disabled'}>${en ? 'Play the timeline' : 'Spil Tidslinjen'}</button></div>${!anchorsReady || !deckReady ? `<p class="hint">${en ? `Timeline unavailable: ${TIMELINE.filter(card => card.status === 'live').length} live cards; 3 start cards and 10 game cards are required.` : `Tidslinjen er ikke klar: ${TIMELINE.filter(card => card.status === 'live').length} live-kort; der kræves 3 startkort og 10 spillekort.`}</p>` : ''}<button class="btn" id="next-game-summary">${en ? 'Open evening overview' : 'Åbn aftensoversigten'}</button></div>`);
+    bindEveningShareButton('#share-evening');
     $('#next-game-quiz').onclick = startQuizInSameRoom;
     $('#next-game-timeline').onclick = () => { if (anchorsReady && deckReady) startTimelineInSameRoom(); };
     $('#next-game-summary').onclick = showEveningSummary;
@@ -2080,7 +2151,8 @@ async function livePlayer(code, name, language = quizLanguage) {
     if (s.phase === 'evening-summary') {
       const evening = s.evening || {}, totals = Object.values(evening.totals || {}).sort((a, b) => b.points - a.points), fastest = evening.fastest, streak = evening.longestStreak;
       const exact = Object.values(evening.exactYears || {}).sort((a, b) => b.count - a.count)[0], miss = evening.closestMiss;
-      return render(`<div class="screen evening-phone-summary">${topbar(esc(name), code)}<p class="home-kicker">${language === 'en' ? 'GAME NIGHT' : 'SPILLEAFTEN'}</p><h1>${language === 'en' ? 'Evening overview' : 'Aftensoversigt'}</h1><p>${evening.gamesPlayed || 0} ${language === 'en' ? 'games completed' : 'spil gennemført'}</p><ol class="board">${totals.map(player => `<li>${esc(player.name)}<span class="p">${player.points}</span></li>`).join('')}</ol><ul class="evening-phone-highlights"><li><b>${language === 'en' ? 'Fastest answer' : 'Hurtigste svar'}</b><span>${fastest ? `${esc(fastest.name)} · ${(fastest.ms / 1000).toFixed(2)} s` : '–'}</span></li><li><b>${language === 'en' ? 'Longest streak' : 'Længste stime'}</b><span>${streak ? `${esc(streak.name)} · ${streak.count}` : '–'}</span></li><li><b>${language === 'en' ? 'Exact years' : 'Præcise årstal'}</b><span>${exact ? `${esc(exact.name)} · ${exact.count}` : '–'}</span></li><li><b>${language === 'en' ? 'Closest miss' : 'Tættest på uden at ramme'}</b><span>${miss ? `${esc(miss.name)} · ${miss.error} ${language === 'en' ? 'years' : 'år'}` : '–'}</span></li></ul></div>`);
+      render(`<div class="screen evening-phone-summary">${topbar(esc(name), code)}<p class="home-kicker">${language === 'en' ? 'GAME NIGHT' : 'SPILLEAFTEN'}</p><h1>${language === 'en' ? 'Evening overview' : 'Aftensoversigt'}</h1><p>${evening.gamesPlayed || 0} ${language === 'en' ? 'games completed' : 'spil gennemført'}</p><ol class="board">${totals.map(player => `<li>${esc(player.name)}<span class="p">${player.points}</span></li>`).join('')}</ol><ul class="evening-phone-highlights"><li><b>${language === 'en' ? 'Fastest answer' : 'Hurtigste svar'}</b><span>${fastest ? `${esc(fastest.name)} · ${(fastest.ms / 1000).toFixed(2)} s` : '–'}</span></li><li><b>${language === 'en' ? 'Longest streak' : 'Længste stime'}</b><span>${streak ? `${esc(streak.name)} · ${streak.count}` : '–'}</span></li><li><b>${language === 'en' ? 'Exact years' : 'Præcise årstal'}</b><span>${exact ? `${esc(exact.name)} · ${exact.count}` : '–'}</span></li><li><b>${language === 'en' ? 'Closest miss' : 'Tættest på uden at ramme'}</b><span>${miss ? `${esc(miss.name)} · ${miss.error} ${language === 'en' ? 'years' : 'år'}` : '–'}</span></li></ul><button class="btn primary" id="share-evening-phone">${language === 'en' ? 'Share result image' : 'Del resultatbillede'}</button></div>`);
+      $('#share-evening-phone').onclick = async event => { const button = event.currentTarget; button.disabled = true; try { const result = await shareEveningResult(evening, language); if (result === 'downloaded') wait(language === 'en' ? 'Image downloaded' : 'Billedet er hentet', language === 'en' ? 'Your result image is ready to share.' : 'Dit resultatbillede er klar til at dele.'); } catch (error) { wait(language === 'en' ? 'Could not create image' : 'Billedet kunne ikke oprettes', error.message); } finally { button.disabled = false; } };
     }
     if (s.phase === 'intro') {
       currentState = s;

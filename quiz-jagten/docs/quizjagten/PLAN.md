@@ -739,7 +739,8 @@ Afsløringen sker i tre trin:
 
 **Acceptkriterier**
 
-- [ ] Billedet kan deles fra Android og iPhone.
+- [x] Billedet kan deles fra Android og iPhone; uden understøttet fildeling hentes PNG-filen.
+
 
 #### F5.4 Planlægger (senere)
 
@@ -994,7 +995,7 @@ Point rundes til nærmeste 10.
 - [x] F4.6 Tidslinjen: regler og uafgjort
 - [x] F5.1 Næste spil i samme rum
 - [x] F5.2 Aftensoversigt
-- [ ] F5.3 Delbart resultatbillede
+- [x] F5.3 Delbart resultatbillede
 - [ ] F5.4 Planlægger (senere)
 - [ ] F6.1 Duel på én telefon
 - [ ] F6.2 Udfordr en ven
