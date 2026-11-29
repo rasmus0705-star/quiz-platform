@@ -1258,7 +1258,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     answers[answer.id] = { gap: answer.gap, year: answer.year, ms: Date.now() - qStart, ...scored };
     saveHostState();
     if ($('#timeline-count')) $('#timeline-count').textContent = `${Object.keys(answers).length} / ${online().length} ${quizLanguage === 'en' ? 'answered' : 'har svaret'}`;
-    const update = timelinePublic(); ch.send({ type: 'broadcast', event: 'state', payload: stripPrivate(update) });
+    const update = timelinePublic(); send(stripPrivate(update));
   }
   function revealTimeline(restoring = false) {
     if (st.phase !== 'timeline-question') return;
@@ -1273,7 +1273,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     const nextTimeline = [...st.timeline, card].sort((a, b) => a.year - b.year);
     const answersByPlayer = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, { gap: answer.gap, year: answer.year, points: answer.points || 0, correctGap: !!answer.correctGap, yearError: answer.yearError }]));
     const third = (st.round % 3 === 0) && st.round < st.total;
-    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, explanation: card.explanation, explanation_en: card.explanation_en }, timeline: nextTimeline, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: ranking(players), scoreboard: third };
+    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, explanation: card.explanation, explanation_en: card.explanation_en }, priorTimeline: st.timeline, timeline: nextTimeline, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: ranking(players), scoreboard: third };
     saveHostState();
     ch.send({ type: 'broadcast', event: 'timeline_reveal', payload: stripPrivate(st) });
     send(stripPrivate(st));

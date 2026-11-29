@@ -985,7 +985,7 @@ Point rundes til nærmeste 10.
 - [x] F4.1 Tidslinjen: data og live-spærre
 - [x] F4.2 Tidslinjen: spillogik
 - [x] F4.3 Tidslinjen: live-forløb
-- [ ] F4.4 Tidslinjen: storskærm
+- [x] F4.4 Tidslinjen: storskærm
 - [ ] F4.5 Tidslinjen: telefon
 - [ ] F4.6 Tidslinjen: regler og uafgjort
 - [ ] F5.1 Næste spil i samme rum
