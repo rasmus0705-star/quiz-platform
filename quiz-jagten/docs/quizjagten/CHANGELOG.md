@@ -38,3 +38,4 @@
 - 2026-11-29 · F5.2 · Tilføjet aftensoversigt med samlet stilling på tværs af afsluttede spil, hurtigste svar, længste quizstime, præcise årstal og tætteste årstalsmiss; vises på vært, tv og telefoner. Cache v48.
 - 2026-11-29 · F5.3 · Tilføjet resultatgrafik i PNG på 1080 × 1350 med Quizjagten-logo, dato, podie og fire højdepunkter; deles via Web Share API på telefoner og hentes som fil, når fildeling ikke er tilgængelig. Cache v49.
 - 2026-11-29 · F6.1 · Duel på én telefon viser nu farvekodet afleveringsskærm pr. spiller, kompakt tovtræk under spørgsmålene og animeret genafspilning af stillingsskiftene på slutskærmen; rematch beholder spillerne. Tilføjet live UI-test og cache v50.
+- 2026-11-29 · F6.2 · Venneudfordringer gemmer svartider og svar i linket; modtageren får vennefeedback efter hvert svar, slutstillingen genafspiller spørgsmålene med tovtræk, og resultatet kan deles som 1080 × 1080 PNG eller hentes. Cache v51.

@@ -928,29 +928,61 @@ function udfordrSetup() {
     const qs = pickSet({ kat: null, niv: niv === 'mix' ? null : +niv, n: 10 });
     rememberQuestions(qs);
     const ids = qs.map(q => q.id);
-    const bits = await playChallenge(qs, ids, `${esc(name)} udfordrer`);
-    const link = challengeLink({ duel: ids.join(','), fra: name, r: bits });
+    const result = await playChallenge(qs, ids, `${esc(name)} udfordrer`);
+    const link = challengeLink({ duel: ids.join(','), fra: name, r: result.bits, t: result.times.join(',') });
     render(`<div class="screen">${topbar()}<h1 class="title">Send udfordringen</h1>
-      <div class="big-score">${count(bits)}/${ids.length}</div><p class="lead">Kan din ven slå det?</p>
+      <div class="big-score">${count(result.bits)}/${ids.length}</div><p class="lead">Kan din ven slå det?</p>
       <button class="btn primary" id="share">Send link</button><button class="btn" data-home>Til forsiden</button></div>`);
-    $('#share').onclick = () => shareText(`${name} har fået ${count(bits)}/${ids.length} i ${CFG.APP_NAVN}. Kan du slå det?\n${link}`, 'Linket er kopieret');
+    $('#share').onclick = () => shareText(`${name} har fået ${count(result.bits)}/${ids.length} i ${CFG.APP_NAVN}. Kan du slå det?\n${link}`, 'Linket er kopieret');
   };
 }
 const count = bits => [...bits].filter(b => b === '1').length;
 function challengeLink(params) { return location.origin + location.pathname + '?' + new URLSearchParams(params).toString(); }
-async function playChallenge(qs, ids, label) {
+function challengeTimes(value) { if (!value) return []; return String(value).split(',').slice(0, 30).map(item => { const time = item.trim() ? Number(item) : NaN; return Number.isFinite(time) && time >= 0 && time <= 300000 ? Math.round(time) : null; }); }
+function challengeGhost(friendName, ownBit, friendBit, ownMs, friendMs, index, total) {
+  const fastest = friendMs == null ? 'Ingen svartid fra vennen' : ownMs < friendMs ? 'Du var hurtigst' : ownMs > friendMs ? `${friendName} var hurtigst` : 'Samme svartid';
+  return new Promise(resolve => {
+    render(`<div class="screen"><div class="challenge-ghost"><p class="home-kicker">SPØRGSMÅL ${index + 1}</p><h1>${ownBit === '1' ? 'Dit svar var rigtigt' : 'Dit svar var forkert'}</h1><div class="challenge-ghost-cards"><article><b>Dig</b><span class="${ownBit === '1' ? 'ok' : 'no'}">${ownBit === '1' ? '✓ Rigtigt' : '✕ Forkert'}</span><small>${(ownMs / 1000).toFixed(2)} s</small></article><article><b>${esc(friendName)}</b><span class="${friendBit === '1' ? 'ok' : 'no'}">${friendBit === '1' ? '✓ Rigtigt' : friendBit === '0' ? '✕ Forkert' : '– Intet svar'}</span><small>${friendMs == null ? '–' : `${(friendMs / 1000).toFixed(2)} s`}</small></article></div><p class="challenge-fastest">${esc(fastest)}</p><button class="btn primary" id="ghost-next">${index + 1 === total ? 'Se resultat' : 'Næste spørgsmål'}</button></div></div>`);
+    $('#ghost-next').onclick = resolve;
+  });
+}
+async function shareChallengeResult(ids, a, aBits, b, bBits) {
+  const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1080;
+  const ctx = canvas.getContext('2d'), bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+  bg.addColorStop(0, '#0b0d14'); bg.addColorStop(1, '#211d43'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillStyle = '#f2c94c'; ctx.font = '900 32px Syne, sans-serif'; ctx.fillText('QUIZJAGTEN', 64, 78);
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '900 52px Syne, sans-serif'; ctx.fillText('Udfordring', 64, 158);
+  ctx.fillStyle = '#a5aec3'; ctx.font = '700 18px Inter, sans-serif'; ctx.fillText(new Intl.DateTimeFormat('da-DK', { dateStyle: 'long' }).format(new Date()), 66, 198);
+  const sa = count(aBits), sb = count(bBits), names = [a, b], scores = [sa, sb], bits = [aBits, bBits];
+  names.forEach((name, index) => { const x = 64 + index * 500; ctx.fillStyle = '#1a1d29'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 240, 450, 150, 18) : ctx.rect(x, 240, 450, 150); ctx.fill(); ctx.fillStyle = '#f2c94c'; ctx.font = '800 26px Inter, sans-serif'; ctx.fillText(String(name).slice(0, 20), x + 24, 292); ctx.fillStyle = '#f5f6fa'; ctx.font = '900 60px Syne, sans-serif'; ctx.fillText(`${scores[index]}/${ids.length}`, x + 24, 360); });
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '800 24px Inter, sans-serif'; ctx.fillText('Rigtige svar pr. spørgsmål', 64, 460);
+  const cell = Math.min(76, 900 / Math.max(1, ids.length));
+  ids.forEach((_, index) => {
+    const x = 144 + index * cell; ctx.fillStyle = '#a5aec3'; ctx.font = '600 14px Inter, sans-serif'; ctx.fillText(String(index + 1), x + 13, 505);
+    for (let player = 0; player < 2; player++) { const bit = bits[player][index]; ctx.fillStyle = bit === '1' ? '#24c783' : bit === '0' ? '#f15376' : '#51586a'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 520 + player * 54, 38, 38, 9) : ctx.rect(x, 520 + player * 54, 38, 38); ctx.fill(); }
+  });
+  ctx.fillStyle = '#f5f6fa'; ctx.font = '700 18px Inter, sans-serif'; ctx.fillText(String(a).slice(0, 16), 64, 544); ctx.fillText(String(b).slice(0, 16), 64, 598);
+  ctx.fillStyle = '#a5aec3'; ctx.font = '600 18px Inter, sans-serif'; ctx.fillText('quizjagten.dk · Tak for spillet!', 64, 1015);
+  const data = atob(canvas.toDataURL('image/png').split(',')[1]), blob = new Blob([Uint8Array.from(data, character => character.charCodeAt(0))], { type: 'image/png' });
+  const file = new File([blob], `quizjagten-udfordring-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) { try { await navigator.share({ files: [file], title: 'Quizjagten udfordring' }); return 'shared'; } catch (error) { if (error?.name === 'AbortError') return 'cancelled'; } }
+  const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); return 'downloaded';
+}
+async function playChallenge(qs, ids, label, ghost = null) {
   const rnd = rngFrom(ids.join(','));
   const map = Object.fromEntries(qs.map(q => [q.id, q]));
-  let bits = '', played = 0;
+  let bits = '', played = 0; const times = [];
   for (const id of ids) {
     const q = map[id];
-    if (!q) { bits += '-'; continue; }
+    if (!q) { bits += '-'; times.push(null); continue; }
     const r = await ask(q, { rnd, head: topbar(`${label} · ${played + 1} af ${qs.length}`, `${count(bits)} ✓`, played / qs.length * 100), next: played === qs.length - 1 ? 'Se resultat' : 'Næste' });
-    bits += r.ok ? '1' : '0'; played++;
+    const ownBit = r.ok ? '1' : '0'; bits += ownBit; times.push(Math.round(r.ms));
+    if (ghost) await challengeGhost(ghost.name, ownBit, ghost.bits[played] || '-', r.ms, ghost.times[played], played, ids.length);
+    played++;
   }
-  return bits;
+  return { bits, times };
 }
-function compareView(ids, a, aBits, b, bBits, replyLink) {
+function compareView(ids, a, aBits, aTimes, b, bBits, bTimes, replyLink) {
   const qs = ids.map(id => ALL.find(q => q.id === id));
   const sa = count(aBits), sb = count(bBits);
   const title = sa === sb ? 'Uafgjort' : `${esc(sa > sb ? a : b)} vinder`;
@@ -958,17 +990,40 @@ function compareView(ids, a, aBits, b, bBits, replyLink) {
   render(`<div class="screen">${topbar()}<h1 class="title">${title}</h1>
     <div class="versus"><div><div class="s">${sa}</div><div class="n">${esc(a)}</div></div><div class="vs">mod</div>
     <div><div class="s">${sb}</div><div class="n">${esc(b)}</div></div></div>
+    <section class="challenge-replay" aria-label="Genafspilning af tovtrækket"><div class="challenge-replay-label" id="challenge-replay-label">Genafspiller spørgsmålene…</div><div class="challenge-replay-track"><i id="challenge-replay-rope"></i></div><button class="btn" id="challenge-replay-again">Genafspil tovtrækket</button></section>
     ${replyLink ? '<button class="btn primary" id="reply">Send resultatet tilbage</button>' : ''}
     <table class="cmp"><tr><th>Spørgsmål</th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
-    ${qs.map((q, i) => `<tr><td>${q ? esc(q.spoergsmaal) : '(findes ikke længere)'}</td><td>${mk(aBits[i])}</td><td>${mk(bBits[i])}</td></tr>`).join('')}</table>
+    ${qs.map((q, i) => `<tr data-replay-row="${i}"><td>${q ? esc(q.spoergsmaal) : '(findes ikke længere)'}</td><td>${mk(aBits[i])}<small>${aTimes[i] == null ? '' : `${(aTimes[i] / 1000).toFixed(1)} s`}</small></td><td>${mk(bBits[i])}<small>${bTimes[i] == null ? '' : `${(bTimes[i] / 1000).toFixed(1)} s`}</small></td></tr>`).join('')}</table>
+    <button class="btn primary" id="share-challenge-result">Del resultatbillede</button>
     <button class="btn" id="new">Lav din egen udfordring</button><button class="btn" data-home>Til forsiden</button></div>`);
+  let replayToken = 0;
+  const replay = async () => {
+    const token = ++replayToken, rope = $('#challenge-replay-rope'), label = $('#challenge-replay-label'), rows = $$('[data-replay-row]');
+    let pointsA = 0, pointsB = 0;
+    for (let index = 0; index < ids.length; index++) {
+      if (token !== replayToken) return;
+      if (aBits[index] === '1') pointsA++;
+      if (bBits[index] === '1') pointsB++;
+      rows.forEach((row, rowIndex) => row.classList.toggle('is-replaying', rowIndex === index));
+      rope.style.left = `${Math.max(10, Math.min(90, 50 + (pointsA - pointsB) * 4))}%`;
+      label.textContent = `Spørgsmål ${index + 1} af ${ids.length} · ${pointsA}–${pointsB}`;
+      await new Promise(resolve => setTimeout(resolve, 600));
+    }
+    if (token === replayToken) { rows.forEach(row => row.classList.remove('is-replaying')); label.textContent = `Slutstilling · ${sa}–${sb}`; }
+  };
+  $('#challenge-replay-again').onclick = replay; replay();
+  $('#share-challenge-result').onclick = async event => { const button = event.currentTarget; button.disabled = true; try { const result = await shareChallengeResult(ids, a, aBits, b, bBits); if (result === 'downloaded') toast('Billedet er hentet'); } catch (error) { toast(error.message); } finally { button.disabled = false; } };
   if (replyLink) $('#reply').onclick = () => shareText(`Jeg fik ${sb}/${ids.length} mod dine ${sa} i ${CFG.APP_NAVN}:\n${replyLink}`, 'Linket er kopieret');
   $('#new').onclick = udfordrSetup;
 }
 function receiveChallenge(p) {
   const ids = (p.get('duel') || '').split(',').filter(Boolean).slice(0, 30);
   const fra = (p.get('fra') || 'En ven').slice(0, 16), r = (p.get('r') || '').replace(/[^01-]/g, '');
-  if (p.has('mr')) return compareView(ids, fra, r, (p.get('mod') || 'Modstander').slice(0, 16), p.get('mr').replace(/[^01-]/g, ''), null);
+  const friendTimes = challengeTimes(p.get('t'));
+  if (p.has('mr')) {
+    const me = (p.get('mod') || 'Modstander').slice(0, 16), mine = p.get('mr').replace(/[^01-]/g, '');
+    return compareView(ids, fra, r, friendTimes, me, mine, challengeTimes(p.get('mt')), null);
+  }
   const qs = ids.map(id => ALL.find(q => q.id === id)).filter(Boolean);
   if (!qs.length) { toast('Spørgsmålene i linket findes ikke'); return home(); }
   render(`<div class="screen">${topbar()}<div class="handoff"><p>Du er blevet udfordret af</p><h1>${esc(fra)}</h1>
@@ -977,8 +1032,9 @@ function receiveChallenge(p) {
     <button class="btn primary" id="go">Tag udfordringen</button></div></div>`);
   $('#go').onclick = async () => {
     const me = $('#nm').value.trim() || 'Modstander'; store.set('navn', me);
-    const mine = await playChallenge(qs, ids, `Mod ${esc(fra)}`);
-    compareView(ids, fra, r, me, mine, challengeLink({ duel: ids.join(','), fra, r, mod: me, mr: mine }));
+    const mine = await playChallenge(qs, ids, `Mod ${esc(fra)}`, { name: fra, bits: r, times: friendTimes });
+    const reply = challengeLink({ duel: ids.join(','), fra, r, t: p.get('t') || '', mod: me, mr: mine.bits, mt: mine.times.join(',') });
+    compareView(ids, fra, r, friendTimes, me, mine.bits, mine.times, reply);
   };
 }
 

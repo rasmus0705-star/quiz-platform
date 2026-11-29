@@ -763,6 +763,11 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 **Omfang:** Afsenderens spørgsmål, svar og svartider gemmes, og der laves et link. Modtageren ser efter hvert eget svar et "spøgelse" (om vennen svarede rigtigt, og hvem der var hurtigst). Slutskærmen genafspiller tovtrækket med ca. 0,6 sekunder pr. spørgsmål. Resultatbillede på 1080 × 1080 px med navne, score og en række grønne og røde felter.
 
+**Acceptkriterier**
+
+- [x] Linket indeholder svar og svartider; modtageren ser sammenligning efter hvert spørgsmål.
+- [x] Slutskærmen genafspiller pointforløbet og deler et 1080 × 1080-resultatbillede med fallback-download.
+
 #### F6.3 Spørg løs
 
 **Omfang:** Valgfri tæller pr. spiller (+1 ved tryk), når "med point og tur" er valgt.
@@ -1003,7 +1008,7 @@ Point rundes til nærmeste 10.
 - [x] F5.3 Delbart resultatbillede
 - [ ] F5.4 Planlægger (senere)
 - [x] F6.1 Duel på én telefon
-- [ ] F6.2 Udfordr en ven
+- [x] F6.2 Udfordr en ven
 - [ ] F6.3 Spørg løs
 - [ ] F7.1 Dagens quiz
 - [ ] F7.2 Træning

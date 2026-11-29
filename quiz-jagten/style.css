@@ -195,6 +195,20 @@ p.lead { color: var(--daemp); margin: 0; }
 .duel-tug-mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #fff9; }
 .duel-tug-rope { position: absolute; left: 50%; top: 50%; width: 18px; height: 22px; border: 3px solid #f7f4ed; border-radius: 6px; background: var(--guld); transform: translate(-50%, -50%); transition: left .45s cubic-bezier(.2,.8,.2,1); }
 .duel-final .duel-tug { margin: 1rem auto; }
+.challenge-ghost { width: min(100%, 620px); margin: auto; padding: clamp(18px, 5vw, 36px); border: 1px solid var(--border); border-radius: 22px; background: var(--tavle); text-align: center; }
+.challenge-ghost h1 { margin: .5rem 0 1.5rem; font-size: clamp(1.6rem, 6vw, 2.5rem); }
+.challenge-ghost-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.challenge-ghost-cards article { display: grid; gap: 8px; padding: 16px 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); }
+.challenge-ghost-cards article > span { font-weight: 900; }
+.challenge-ghost-cards article small { color: var(--daemp); }
+.challenge-fastest { margin: 18px 0; color: var(--guld); font-weight: 900; }
+.challenge-replay { margin: 14px 0 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--tavle); }
+.challenge-replay-label { color: var(--daemp); font-weight: 800; }
+.challenge-replay-track { position: relative; height: 12px; margin: 12px 0; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg, #e94b59 0 49.5%, #353848 49.5% 50.5%, #398ee5 50.5%); }
+.challenge-replay-track i { position: absolute; left: 50%; top: 50%; width: 18px; height: 22px; border: 3px solid #f7f4ed; border-radius: 6px; background: var(--guld); transform: translate(-50%, -50%); transition: left .6s ease; }
+.cmp tr.is-replaying { outline: 2px solid var(--guld); outline-offset: -2px; background: #f2c94c1a; }
+.cmp td small { display: block; margin-top: 4px; color: var(--daemp); font-size: .72em; }
+@media (max-width: 480px) { .challenge-ghost-cards { gap: 7px; } .challenge-ghost-cards article { padding: 13px 6px; font-size: .9rem; } }
 .duel-replay { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 .duel-replay h2 { margin: 0 0 10px; font-size: 1rem; text-align: left; }
 .duel-replay-turn { display: grid; grid-template-columns: minmax(64px, .7fr) minmax(100px, 2fr) 52px; align-items: center; gap: 8px; margin: 6px 0; color: var(--daemp); font-size: .78rem; }
