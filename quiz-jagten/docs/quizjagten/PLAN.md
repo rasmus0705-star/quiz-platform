@@ -982,9 +982,9 @@ Point rundes til nærmeste 10.
 - [x] F3.4 Kvalitetskø
 - [x] F3.5 Automatisk sværhedsgrad
 - [x] F3.6 Blanding af svarmuligheder
-- [x] F4.1 Tidslinjen: data (live-spærre færdiggøres sammen med F4.3)
+- [x] F4.1 Tidslinjen: data og live-spærre
 - [x] F4.2 Tidslinjen: spillogik
-- [ ] F4.3 Tidslinjen: live-forløb
+- [x] F4.3 Tidslinjen: live-forløb
 - [ ] F4.4 Tidslinjen: storskærm
 - [ ] F4.5 Tidslinjen: telefon
 - [ ] F4.6 Tidslinjen: regler og uafgjort

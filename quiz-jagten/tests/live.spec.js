@@ -13,7 +13,7 @@ async function createHost(page, boardFrequency = 1, pairCode = null) {
   return page.locator('#roomcode').innerText();
 }
 
-async function createPlayer(context, code, name) {
+async function createPlayer(context, code, name, language = 'da') {
   const page = await context.newPage();
   await page.addInitScript(() => {
     localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000));
@@ -24,8 +24,9 @@ async function createPlayer(context, code, name) {
   await page.locator('.mode[data-m="join"]').click();
   await page.locator('#code').fill(code);
   await page.locator('#nm').fill(name);
+  if (language === 'en') await page.locator('#player-language').selectOption('en');
   await page.locator('#go').click();
-  await expect(page.getByText('Du er med')).toBeVisible();
+  await expect(page.getByText(language === 'en' ? 'You’re in' : 'Du er med')).toBeVisible();
   return page;
 }
 
@@ -157,4 +158,51 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   }
 
   await Promise.all([hostContext.close(), tvContext.close(), ...contexts.map(context => context.close())]);
+});
+
+test('timeline live game completes ten rounds with six test players', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const hostContext = await browser.newContext({ serviceWorkers: 'block' });
+  const host = await hostContext.newPage();
+  await hostContext.route('**/timeline.json', route => {
+    const anchors = [1740, 1780, 1820].map((year, index) => ({ id: `anchor-${index}`, event: `Start event ${index}`, event_en: `Starting event ${index}`, year, category: 'history', difficulty: 1, is_anchor: true, status: 'live', source_url: 'https://example.org/source' }));
+    const cards = Array.from({ length: 10 }, (_, index) => ({ id: `round-${index}`, event: `Timeline event ${index}`, event_en: `Timeline event ${index}`, year: 1850 + index * 10, category: `category-${index % 3}`, difficulty: 2, is_anchor: false, status: 'live', source_url: 'https://example.org/source' }));
+    return route.fulfill({ json: [...anchors, ...cards] });
+  });
+  await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
+  await host.goto('/?debug=1');
+  await host.locator('.mode[data-m="host"]').click();
+  await host.locator('#live-game-type').selectOption('timeline');
+  await expect(host.locator('#go')).toBeEnabled();
+  await host.locator('#go').click();
+  await expect(host.locator('#roomcode')).toBeVisible({ timeout: 20_000 });
+  const phoneContext = await browser.newContext({ serviceWorkers: 'block' });
+  const phone = await createPlayer(phoneContext, await host.locator('#roomcode').innerText(), 'Phone EN', 'en');
+  await expect(host.locator('.lobby-player')).toHaveCount(1);
+  await host.locator('.debug-test-players summary').click();
+  await host.locator('#add-test-players').click();
+  await host.locator('[data-remove-player]').nth(1).click();
+  await host.locator('[data-remove-player]').nth(1).click();
+  await host.locator('[data-remove-player]').nth(1).click();
+  await expect(host.locator('.lobby-player')).toHaveCount(6);
+  await host.locator('#start').click();
+  const played = new Set();
+  for (let round = 1; round <= 10; round++) {
+    await expect(host.locator('.timeline-live-host h1')).toContainText('Timeline event');
+    const event = await host.locator('.timeline-live-host h1').innerText();
+    expect(played.has(event)).toBe(false);
+    played.add(event);
+    await expect(phone.locator('.timeline-phone')).toBeVisible();
+    await expect(phone.locator('.timeline-phone')).toContainText('When did this happen?');
+    await expect(phone.locator('.timeline-gap')).toHaveCount(round + 3);
+    await phone.locator('.timeline-gap').first().click();
+    await phone.locator('#timeline-submit').click();
+    await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
+    if (round < 10) await host.locator('#timeline-next').click();
+  }
+  await host.locator('#timeline-next').click();
+  expect(played.size).toBe(10);
+  await expect(host.locator('.title')).toContainText('Tidslinjen er færdig');
+  await expect(host.locator('.board li')).toHaveCount(6);
+  await Promise.all([hostContext.close(), phoneContext.close()]);
 });
