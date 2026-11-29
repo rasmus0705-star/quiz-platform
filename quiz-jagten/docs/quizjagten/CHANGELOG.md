@@ -45,4 +45,6 @@
 - 2026-11-29 · F7.3 · Survival har nu raketbane med rekordlinje, diskret Web Audio-hjerteslag og pulserende baggrund tæt på rekorden, nyrekord-banner med konfetti samt game-over-animation og Igen-knap. Tilføjet to spilflowtests og cache v55.
 - 2026-11-29 · F8.1 · Tilføjet quizbygger med 5–30 multiple-choice-/årsspørgsmål, forhåndsvisning, kode/delelink, privat redigering og 90-dages forlængelse; svarnøgler skjules i offentligt opslag.
 
-- 2026-11-29 | F8.2 | Added standalone and live playback for user quizzes, server-checked answers, report buttons, and cache v58. Four targeted Playwright tests pass.
+- 2026-11-29 | F8.2 | Added standalone and live playback for user quizzes, server-checked answers, report buttons, and cache v58. Five targeted Playwright tests pass.
+- 2026-11-29 | F8.3 | Added blocked-word checks, a 10-quiz daily per-device limit, unique device reports, and automatic hiding at three reports; bumped cache to v59. Targeted browser and rollback-safe database checks pass.
+- 2026-11-29 | F8.2 security hardening | Live hosts now need the private owner key to load answer keys; the public code alone only serves answer-safe content.

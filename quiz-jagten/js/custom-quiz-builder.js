@@ -82,6 +82,13 @@
     client ||= window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
     return client;
   }
+  function deviceId(){
+    const key='qj-custom-quiz-device-id';
+    try { const saved=localStorage.getItem(key); if(saved&&/^[a-z0-9-]{16,64}$/i.test(saved))return saved; } catch {}
+    const value=crypto.randomUUID?crypto.randomUUID():`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    try { localStorage.setItem(key,value); } catch {}
+    return value;
+  }
   async function save(event){
     event.preventDefault();let payload;
     try{payload=collect();}catch(error){draw(error.message,true);return;}
@@ -90,7 +97,7 @@
       const sb=await getClient();
       const result=editCode
         ? await sb.rpc('qj_update_custom_quiz',{p_code:editCode,p_edit_secret:editSecret,p_title:payload.title,p_questions:payload.questions})
-        : await sb.rpc('qj_create_custom_quiz',{p_title:payload.title,p_questions:payload.questions});
+        : await sb.rpc('qj_create_custom_quiz_limited',{p_title:payload.title,p_questions:payload.questions,p_device_id:deviceId()});
       if(result.error)throw new Error(result.error.message||t('Quizzen kunne ikke gemmes.','The quiz could not be saved.'));
       const data=Array.isArray(result.data)?result.data[0]:result.data;
       if(!data)throw new Error(t('Supabase returnerede ikke quizkoden.','Supabase did not return a quiz code.'));

@@ -1250,9 +1250,9 @@ async function shareEveningResult(evening, language = 'da') {
   link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
 }
-async function loadCustomQuizForHost(code) {
+async function loadCustomQuizForHost(code, secret) {
   const sb = await sbClient();
-  const { data, error } = await sb.rpc('qj_get_custom_quiz_for_host', { p_code: code });
+  const { data, error } = await sb.rpc('qj_get_custom_quiz_for_host', { p_code: code, p_edit_secret: secret });
   if (error) throw error;
   const quiz = Array.isArray(data) ? data[0] : data;
   if (!quiz?.questions?.length) throw new Error(quizLanguage === 'en' ? 'Quiz code not found or expired.' : 'Quizkoden findes ikke eller er udl\u00f8bet.');
@@ -1275,10 +1275,10 @@ function customQuizQuestions(quiz) {
   });
 }
 async function submitCustomQuizReport(code, reason, language = quizLanguage) {
-  const comment = prompt(language === 'en' ? 'Optional: briefly describe the problem (max 500 characters).' : 'Beskriv kort problemet (valgfrit, h?jst 500 tegn).', '') || '';
+  const comment = prompt(language === 'en' ? 'Optional: briefly describe the problem (max 500 characters).' : 'Beskriv kort problemet (valgfrit, h\u00f8jst 500 tegn).', '') || '';
   if (comment.length > 500) throw new Error(language === 'en' ? 'The comment is too long.' : 'Kommentaren er for lang.');
   const sb = await sbClient();
-  const { error } = await sb.rpc('qj_report_custom_quiz', { p_code: code, p_reason: reason, p_comment: comment });
+  const { error } = await sb.rpc('qj_report_custom_quiz', { p_code: code, p_reason: reason, p_comment: comment, p_device_id: window.QJCustomQuizPlay.deviceId() });
   if (error) throw error;
 }
 function createLiveGameId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
@@ -1288,7 +1288,8 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${pairCode?`<p class="resume-host-card">Forbundet med TV-kode <strong>${esc(pairCode)}</strong>. Start spillet for at vise det på TV’et.</p>`:''}
-    <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="AB12CD34" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Enter a quiz code to use that quiz in this room.':'Indtast en quizkode for at bruge den i dette rum.'}</small></div>
+    <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="AB12CD34" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Use the private owner key from the quiz edit link as well.':'Brug også den private ejernøgle fra quizzerens redigeringslink.'}</small></div>
+    <div class="field"><label class="lbl" for="custom-quiz-secret">${quizLanguage==='en'?'Private owner key':'Privat ejernøgle'}</label><input id="custom-quiz-secret" class="code" type="password" maxlength="64" autocomplete="off"><small class="hint">${quizLanguage==='en'?'The key is the value after “secret=” in your private edit link.':'Nøglen står efter “secret=” i dit private redigeringslink.'}</small></div>
     <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz" ${selectedGameType === 'quiz' ? 'selected' : ''}>Quiz</option><option value="timeline" ${selectedGameType === 'timeline' ? 'selected' : ''}>Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
@@ -1314,14 +1315,19 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   };
   $('#live-game-type').onchange = updateGameType;
   updateGameType();
+  const customSecretField = $('#custom-quiz-secret').closest('.field');
+  customSecretField.hidden = !$('#custom-quiz-code').value.trim();
+  $('#custom-quiz-code').addEventListener('input', () => { customSecretField.hidden = !$('#custom-quiz-code').value.trim(); });
   $('#board-frequency').value=String(store.get('quizjagten-board-frequency',1));
   $('#go').onclick = async () => {
     const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.phoneQuestionText=$('#phone-question-text').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
     const customCode = $('#custom-quiz-code').value.trim().toUpperCase();
     if (customCode) {
       if (!/^[A-F0-9]{8}$/.test(customCode)) return toast(quizLanguage === 'en' ? 'Enter the eight-character quiz code.' : 'Skriv den otte tegn lange quizkode.');
+      const editSecret = $('#custom-quiz-secret').value.trim();
+      if (!editSecret) return toast(quizLanguage === 'en' ? 'Enter the private owner key from the quiz edit link.' : 'Indtast den private ejernøgle fra quizzerens redigeringslink.');
       try {
-        const customQuiz = await loadCustomQuizForHost(customCode);
+        const customQuiz = await loadCustomQuizForHost(customCode, editSecret);
         s.qs = customQuizQuestions(customQuiz);
         s.customQuizCode = customQuiz.code;
         s.customQuizTitle = customQuiz.title;

@@ -83,3 +83,7 @@ Quizjagtens loft på 50 spillere betyder højst 51 forbindelser for ét fuldt ru
 ## Anbefalet rækkefølge
 
 Følg planens faser, men begynd F1 med en konkret besked-/room-state-protokol og entydige migrationsversioner. Byg derefter editorens kildekrav og validering, før tidslinjekort publiceres. Genbrug eksisterende farvetokens, fonte, spilopsætning, QR-/rumflow og scoreboard, og port referenceprototypernes logik frem for demo-UI.
+
+### User quiz moderation (F8.3)
+
+When a quiz reaches three unique device reports, its status changes to hidden and public playback is disabled. Review the reports in the Supabase Table Editor (qj_custom_quiz_reports) and the corresponding quiz in qj_custom_quizzes; after review, set status to live to restore it or removed to keep it unavailable. Direct client table access remains disabled by RLS.

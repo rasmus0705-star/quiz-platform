@@ -12,8 +12,15 @@
     client ||= window.supabase.createClient(baseConfig.SUPABASE_URL,baseConfig.SUPABASE_ANON_KEY);
     return client;
   }
+  function deviceId(){
+    const key='qj-custom-quiz-device-id';
+    try { const saved=localStorage.getItem(key); if(saved&&/^[a-z0-9-]{16,64}$/i.test(saved))return saved; } catch {}
+    const value=crypto.randomUUID?crypto.randomUUID():`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    try { localStorage.setItem(key,value); } catch {}
+    return value;
+  }
   function reportControls(language,code){return `<section class="custom-report"><p>${t(language,'Noget galt med quizzen?','Something wrong with this quiz?')}</p><div class="row"><button class="btn" data-report="error">${t(language,'Meld fejl','Report an error')}</button><button class="btn" data-report="inappropriate">${t(language,'Upassende indhold','Inappropriate content')}</button></div><small class="custom-report-status" role="status"></small></section>`;}
-  function bindReports(language,code){root.querySelectorAll('[data-report]').forEach(button=>button.onclick=async()=>{const comment=prompt(t(language,'Beskriv kort, hvad der er galt (valgfrit):','Briefly describe the issue (optional):'),'')||'';if(comment.length>500){const status=root.querySelector('.custom-report-status');if(status)status.textContent=t(language,'Beskeden må højst være 500 tegn.','The comment can be at most 500 characters.');return;}button.disabled=true;try{const sb=await supabase();const {error}=await sb.rpc('qj_report_custom_quiz',{p_code:code,p_reason:button.dataset.report,p_comment:comment});if(error)throw error;const status=root.querySelector('.custom-report-status');if(status)status.textContent=t(language,'Tak, vi har modtaget din melding.','Thanks, your report was received.');}catch(error){const status=root.querySelector('.custom-report-status');if(status)status.textContent=error.message||t(language,'Meldingen kunne ikke sendes.','Could not send the report.');button.disabled=false;}});}
+  function bindReports(language,code){root.querySelectorAll('[data-report]').forEach(button=>button.onclick=async()=>{const comment=prompt(t(language,'Beskriv kort, hvad der er galt (valgfrit):','Briefly describe the issue (optional):'),'')||'';if(comment.length>500){const status=root.querySelector('.custom-report-status');if(status)status.textContent=t(language,'Beskeden må højst være 500 tegn.','The comment can be at most 500 characters.');return;}button.disabled=true;try{const sb=await supabase();const {error}=await sb.rpc('qj_report_custom_quiz',{p_code:code,p_reason:button.dataset.report,p_comment:comment,p_device_id:deviceId()});if(error)throw error;const status=root.querySelector('.custom-report-status');if(status)status.textContent=t(language,'Tak, vi har modtaget din melding.','Thanks, your report was received.');}catch(error){const status=root.querySelector('.custom-report-status');if(status)status.textContent=error.message||t(language,'Meldingen kunne ikke sendes.','Could not send the report.');button.disabled=false;}});}
   function entry({language='da',onHome}={}){
     const l=language==='en'?'en':'da';
     shell(l,`<h1 class="title">${t(l,'Spil en brugerquiz','Play a community quiz')}</h1><p class="lead">${t(l,'Indtast quizkoden, eller åbn delelinket.','Enter the quiz code or open its share link.')}</p><form id="custom-code-form" class="field"><label class="lbl" for="custom-code">${t(l,'Quizkode','Quiz code')}</label><input id="custom-code" class="text-input" maxlength="8" minlength="8" pattern="[A-Fa-f0-9]{8}" autocomplete="off" required placeholder="AB12CD34"><p id="custom-code-error" class="custom-error" role="alert"></p><button class="btn primary" type="submit">${t(l,'Start quizzen','Start quiz')}</button><button class="btn" type="button" id="custom-home">${t(l,'Til forsiden','Home')}</button></form>`);
@@ -51,5 +58,5 @@
     const finish=()=>{shell(l,`<span class="custom-user-label">${t(l,'Lavet af en bruger','User-created')}</span><h1 class="title">${t(l,'Quizzen er færdig','Quiz complete')}</h1><p class="custom-final-score">${state.score} ${t(l,'point','points')}</p><h2>${esc(quiz.title)}</h2><button class="btn primary" id="custom-again">${t(l,'Spil igen','Play again')}</button><button class="btn" id="custom-home">${t(l,'Til forsiden','Home')}</button>${reportControls(l,code)}`);root.querySelector('#custom-again').onclick=intro;root.querySelector('#custom-home').onclick=()=>onHome?onHome():location.assign('./index.html');bindReports(l,code);};
     intro();
   }
-  window.QJCustomQuizPlay={entry,play};
+  window.QJCustomQuizPlay={entry,play,deviceId};
 })();

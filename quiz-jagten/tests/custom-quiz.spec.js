@@ -21,8 +21,9 @@ test('custom quiz builder previews five questions and returns share and private 
   await expect(page.locator('#result a').nth(0)).toHaveAttribute('href', /egen=DEADBEEF/);
   await expect(page.locator('#result a').nth(1)).toHaveAttribute('href', /edit=DEADBEEF.*secret=private-token/);
   const payload = await page.evaluate(() => window.__customQuizRpc);
-  expect(payload.name).toBe('qj_create_custom_quiz');
+  expect(payload.name).toBe('qj_create_custom_quiz_limited');
   expect(payload.args.p_questions).toHaveLength(5);
+  expect(payload.args.p_device_id).toMatch(/^[a-z0-9-]{16,64}$/i);
 });
 
 test('private edit link loads the quiz, saves edits, and extends expiry', async ({ page }) => {
@@ -48,6 +49,17 @@ test('home exposes Quiz Builder as its own menu item', async ({ page }) => {
   await expect(page).toHaveURL(/builder\.html$/);
 });
 
+test('live host asks for the private owner key when a custom quiz is selected', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.mode[data-m="host"]').click();
+  await expect(page.locator('#custom-quiz-code')).toBeVisible();
+  await expect(page.locator('#custom-quiz-secret')).toBeHidden();
+  await page.locator('#custom-quiz-code').fill('DEADBEEF');
+  await expect(page.locator('#custom-quiz-secret')).toBeVisible();
+  await expect(page.locator('#custom-quiz-secret')).toHaveAttribute('type', 'password');
+  await expect(page.locator('label[for="custom-quiz-secret"]')).toContainText('Privat ejernøgle');
+});
+
 test('shared quiz hides the answer until a player submits, then checks it and accepts reports', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', route => route.fulfill({
     contentType: 'application/javascript',
@@ -66,4 +78,5 @@ test('shared quiz hides the answer until a player submits, then checks it and ac
   calls = await page.evaluate(() => window.__playCalls);
   expect(calls.map(call => call.name)).toEqual(['qj_get_custom_quiz', 'qj_check_custom_quiz_answer', 'qj_report_custom_quiz']);
   expect(calls[1].args).toMatchObject({ p_code: 'DEADBEEF', p_question_index: 0, p_answer: '1' });
+  expect(calls[2].args.p_device_id).toMatch(/^[a-z0-9-]{16,64}$/i);
 });
