@@ -1,7 +1,7 @@
 ﻿// Indstillinger. Udskift kun denne fil, så mister du ikke dine nøgler, når app.js opdateres.
 window.QUIZ_CONFIG = {
   APP_NAVN: "Quizjagten",
-  APP_VERSION: "v0.9.0",
+  APP_VERSION: "v0.10.0",
 
   // true = vis også spørgsmål med status "kladde" (praktisk mens du tester)
   VIS_KLADDER: false,

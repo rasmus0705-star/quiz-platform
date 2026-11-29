@@ -111,3 +111,7 @@ Målt 2026-11-29 med Lighthouse 13.6.0, desktop preset: den publicerede forside 
 ### T6 – versionering
 
 Foderen viser `v0.9.0` fra `config.js`; klientfejlloggen bruger samme værdi. Service-worker-shellen er v66. Ved næste udgivelse skal `APP_VERSION`, changelog og shell-cache opdateres sammen.
+
+### F5.4 – spilleaftenplanlægger
+
+Værten kan slå planen til i opsætningen af et live-rum, vælge 20/45/90 minutter og vælge Quiz og/eller Tidslinjen (Tidslinjen kan kun vælges, når kortene er klar). Tiden starter, når værten starter første spil. Efter afslutning af hvert spil foreslås næste spil i den valgte blanding, og spillerne bliver i rummet. Planen ligger i værtens eksisterende genoptagelsesdata; ved udløb kan aftenen afsluttes eller frivilligt fortsættes. Brugerquizker understøttes ikke af planen. F8.4 er lukket som bevidst beslutning om fortsat gratis drift, uden betalingsintegration.

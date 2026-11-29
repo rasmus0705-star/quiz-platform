@@ -746,6 +746,12 @@ Afsløringen sker i tre trin:
 
 Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten fører gruppen videre mellem spillene.
 
+**Acceptkriterier**
+
+- [x] Værten kan vælge 20, 45 eller 90 minutter og vælge Quiz og/eller Tidslinjen.
+- [x] Efter hvert spil foreslår samme rum næste valgte spil uden ny QR-scanning; tiden tælles fra første spilstart.
+- [x] Når den planlagte tid er gået, kan værten afslutte aftenen eller fortsætte frivilligt; planens tid og fremdrift overlever genoptagelse.
+
 ---
 
 ### F6 – To spillere
@@ -825,7 +831,7 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 #### F8.4 Betaling (senere)
 
-Ikke nu – alt er gratis, indtil det viser sig at blive en succes.
+Ikke nu – alt er gratis, indtil det viser sig at blive en succes. Opgaven er afsluttet som en bevidst produktbeslutning: ingen betaling, checkout eller betalingsafhængighed indføres i denne version.
 
 ---
 
@@ -1025,7 +1031,7 @@ Point rundes til nærmeste 10.
 - [x] F5.1 Næste spil i samme rum
 - [x] F5.2 Aftensoversigt
 - [x] F5.3 Delbart resultatbillede
-- [ ] F5.4 Planlægger (senere)
+- [x] F5.4 Planlægger
 - [x] F6.1 Duel på én telefon
 - [x] F6.2 Udfordr en ven
 - [x] F6.3 Spørg løs
@@ -1035,7 +1041,7 @@ Point rundes til nærmeste 10.
 - [x] F8.1 Quizbygger (uden login)
 - [x] F8.2 Afspilning af brugerquizzer
 - [x] F8.3 Grundlæggende moderation
-- [ ] F8.4 Betaling (senere)
+- [x] F8.4 Betaling (bevidst udskudt; Quizjagten forbliver gratis)
 - [x] F9.1 Quizmaster med visual
 - [x] T1 Statistik uden cookies
 - [x] T2 Fejllog

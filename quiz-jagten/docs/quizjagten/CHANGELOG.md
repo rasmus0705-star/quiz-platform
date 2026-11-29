@@ -56,3 +56,5 @@
 - 2026-11-29 | T5 | Lighthouse 13.6.0 accessibility reached 100 on home and scoreboard; added 192/512 PNG manifest icons, documented the retired PWA category, and bumped cache to v65.
 - 2026-11-29 | T6 | Added app version v0.9.0 in the footer and sent the same version with client error reports; bumped cache to v66.
 - 2026-11-29 | T5 documentation | Clarified that the final published scoreboard was not remeasured with Lighthouse after the accessibility fix.
+- 2026-11-29 | F5.4 | Added 20/45/90-minute game-night plans with Quiz/Timeline rotation, same-room continuation, persisted progress and end/extend choice; bumped app to v0.10.0 and shell cache to v67.
+- 2026-11-29 | F8.4 | Closed the payment item as explicitly deferred; the product remains free and no payment integration was added.

@@ -1301,6 +1301,15 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
     <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="AB12CD34" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Use the private owner key from the quiz edit link as well.':'Brug også den private ejernøgle fra quizzerens redigeringslink.'}</small></div>
     <div class="field"><label class="lbl" for="custom-quiz-secret">${quizLanguage==='en'?'Private owner key':'Privat ejernøgle'}</label><input id="custom-quiz-secret" class="code" type="password" maxlength="64" autocomplete="off"><small class="hint">${quizLanguage==='en'?'The key is the value after “secret=” in your private edit link.':'Nøglen står efter “secret=” i dit private redigeringslink.'}</small></div>
     <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz" ${selectedGameType === 'quiz' ? 'selected' : ''}>Quiz</option><option value="timeline" ${selectedGameType === 'timeline' ? 'selected' : ''}>Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
+    <section class="field game-night-setup" aria-labelledby="game-night-title">
+      <label class="auto-next"><input id="game-night-enabled" type="checkbox"><span><strong id="game-night-title">${quizLanguage === 'en' ? 'Plan a game night' : 'Planlæg en spilleaften'}</strong><small class="hint">${quizLanguage === 'en' ? 'Choose a duration and let Quizjagten suggest the next game in the same room.' : 'Vælg en varighed, og lad Quizjagten foreslå næste spil i samme rum.'}</small></span></label>
+      <div id="game-night-options" class="game-night-options" hidden>
+        <label class="lbl" for="game-night-duration">${quizLanguage === 'en' ? 'Duration' : 'Varighed'}</label><select id="game-night-duration"><option value="20">${quizLanguage === 'en' ? '20 minutes' : '20 minutter'}</option><option value="45">${quizLanguage === 'en' ? '45 minutes' : '45 minutter'}</option><option value="90">${quizLanguage === 'en' ? '90 minutes' : '90 minutter'}</option></select>
+        <span class="lbl">${quizLanguage === 'en' ? 'Mix these games' : 'Bland disse spil'}</span>
+        <label class="auto-next"><input id="game-night-quiz" type="checkbox" checked><span><strong>Quiz</strong></span></label>
+        <label class="auto-next"><input id="game-night-timeline" type="checkbox" checked><span><strong>${quizLanguage === 'en' ? 'Timeline' : 'Tidslinjen'}</strong><small class="hint" id="game-night-timeline-hint"></small></span></label>
+      </div>
+    </section>
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
@@ -1319,10 +1328,19 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
         ? (quizLanguage === 'en' ? 'Ready: 3 live start cards and 10 live cards. Create a room and start when players join.' : 'Klar: 3 live-startkort og 10 live-kort. Opret rummet, og start når deltagerne er med.')
         : (quizLanguage === 'en' ? `You can create a room and test the TV/QR connection, but the game cannot start yet. ${TIMELINE.filter(card => card.status === 'live').length} live cards are available; 3 live start cards and 10 live cards are required.` : `Du kan oprette et rum og teste tv/QR-forbindelsen, men spillet kan ikke starte endnu. Der er ${TIMELINE.filter(card => card.status === 'live').length} live-kort; der kræves 3 live-startkort og 10 live-kort.`)
       : '';
+    const timelineChoice = $('#game-night-timeline');
+    const timelineHint = $('#game-night-timeline-hint');
+    timelineChoice.disabled = !anchorsReady || !deckReady;
+    if (timelineChoice.disabled) timelineChoice.checked = false;
+    else if ($('#game-night-enabled').checked && !$('#game-night-quiz').checked) timelineChoice.checked = true;
+    timelineHint.textContent = timelineChoice.disabled
+      ? (quizLanguage === 'en' ? 'Unavailable until 3 live start cards and 10 live cards are published.' : 'Ikke tilgængelig, før 3 startkort og 10 tidslinjekort er udgivet.')
+      : (quizLanguage === 'en' ? 'Alternates with Quiz.' : 'Skifter på tur med Quiz.');
     $('#go').disabled = false;
     $('#n').closest('.field')?.toggleAttribute('hidden', timelineMode);
     $('#board-frequency').closest('.field')?.toggleAttribute('hidden', timelineMode);
   };
+  $('#game-night-enabled').onchange = () => { $('#game-night-options').hidden = !$('#game-night-enabled').checked; };
   $('#live-game-type').onchange = updateGameType;
   updateGameType();
   const customSecretField = $('#custom-quiz-secret').closest('.field');
@@ -1332,6 +1350,7 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   $('#go').onclick = async () => {
     const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.phoneQuestionText=$('#phone-question-text').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
     const customCode = $('#custom-quiz-code').value.trim().toUpperCase();
+    if (customCode && $('#game-night-enabled').checked) return toast(quizLanguage === 'en' ? 'The game-night planner works with the standard quiz and timeline.' : 'Spilleaftenplanlæggeren bruger standardquizzen og Tidslinjen.');
     if (customCode) {
       if (!/^[A-F0-9]{8}$/.test(customCode)) return toast(quizLanguage === 'en' ? 'Enter the eight-character quiz code.' : 'Skriv den otte tegn lange quizkode.');
       const editSecret = $('#custom-quiz-secret').value.trim();
@@ -1348,6 +1367,15 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
       return;
     }
     s.gameType = $('#live-game-type').value;
+    if ($('#game-night-enabled').checked) {
+      const selectedGames = [];
+      if ($('#game-night-quiz').checked) selectedGames.push('quiz');
+      if ($('#game-night-timeline').checked && !$('#game-night-timeline').disabled) selectedGames.push('timeline');
+      if (!selectedGames.length) return toast(quizLanguage === 'en' ? 'Choose at least one game for the plan.' : 'Vælg mindst ét spil til planen.');
+      if (!selectedGames.includes(s.gameType)) s.gameType = selectedGames[0];
+      try { s.gameNight = window.QJGameNightPlan.create($('#game-night-duration').value, selectedGames); }
+      catch (error) { return toast(error.message); }
+    } else delete s.gameNight;
     if (s.gameType === 'timeline') {
       const anchors = window.QJTimelineCore.pickAnchors(TIMELINE);
       const recentGames = store.get('quizjagten-timeline-recent', []);
@@ -1494,6 +1522,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     if (evening.completedGameIds.includes(gameId)) return;
     evening.gamesPlayed++;
     evening.completedGameIds.push(gameId);
+    if (s.gameNight) s.gameNight = window.QJGameNightPlan.complete(s.gameNight);
     for (const [id, player] of Object.entries(players)) {
       const prior = evening.totals[id] || { id, name: player.name || 'Gæst', points: 0 };
       evening.totals[id] = { id, name: player.name || prior.name, points: prior.points + (Number(player.score) || 0) };
@@ -1646,12 +1675,35 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     s.gameType = 'quiz'; s.qs = nextQuestions; s.gameId = createLiveGameId(); delete s.customQuizCode; delete s.customQuizTitle; delete s.timelineDeck; delete s.timelineAnchors; delete s.timelineNotReady;
     rememberQuestions(nextQuestions); resetSameRoomScores(); st = { phase: 'lobby' }; send(st); startIntro(0);
   }
+  function startPlannedGame(gameType) {
+    if (gameType === 'timeline') startTimelineInSameRoom();
+    else startQuizInSameRoom();
+  }
   function showNextGameMenu() {
     const en = quizLanguage === 'en';
     const anchorsReady = window.QJTimelineCore.pickAnchors(TIMELINE).length >= 3;
     const deckReady = window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10, { recentGames: store.get('quizjagten-timeline-recent', []) }).length >= 10;
     st = { phase: 'next-game', gameType: s.gameType, ranking: st.ranking || ranking(players) };
     saveHostState(); send(st);
+    if (s.gameNight?.startedAt && !s.gameNight.continueAfterPlan) {
+      const plan = s.gameNight, status = window.QJGameNightPlan.progress(plan);
+      const minutesLeft = Math.ceil(status.remainingMs / 60_000);
+      if (!status.isOver) {
+        const nextType = window.QJGameNightPlan.nextGame(plan, s.gameType);
+        const nextLabel = nextType === 'timeline' ? (en ? 'Timeline' : 'Tidslinjen') : 'Quiz';
+        const elapsedLabel = en ? `${Math.floor(status.elapsedMs / 60_000)} of ${plan.durationMinutes} minutes · ${plan.completedGames} games completed` : `${Math.floor(status.elapsedMs / 60_000)} af ${plan.durationMinutes} minutter · ${plan.completedGames} spil gennemført`;
+        render(`<div class="screen wide live-host-screen final-screen"><section class="game-night-progress"><p class="home-kicker">${en ? 'GAME NIGHT PLAN' : 'SPILLEAFTEN'}</p><h1 class="title">${en ? 'Up next: ' : 'Næste spil: '}${nextLabel}</h1><p class="lead">${elapsedLabel}</p><progress max="100" value="${status.percent}" aria-label="${en ? 'Game night progress' : 'Fremdrift i spilleaften'}"></progress><p class="hint">${en ? `About ${minutesLeft} minutes left in the plan. Everyone stays in the room.` : `Cirka ${minutesLeft} minutter tilbage af planen. Alle bliver i rummet.`}</p></section>${eveningSummaryMarkup(en)}<div class="next-game-options"><button class="btn primary" id="planned-next-game">${en ? `Start ${nextLabel}` : `Start ${nextLabel}`}</button><button class="btn" id="planned-end-night">${en ? 'Finish game night' : 'Afslut spilleaften'}</button></div></div>`);
+        bindEveningShareButton('#share-evening');
+        $('#planned-next-game').onclick = () => startPlannedGame(nextType);
+        $('#planned-end-night').onclick = showEveningSummary;
+        return;
+      }
+      render(`<div class="screen wide live-host-screen final-screen"><section class="game-night-progress"><p class="home-kicker">${en ? 'GAME NIGHT PLAN' : 'SPILLEAFTEN'}</p><h1 class="title">${en ? 'Planned time reached' : 'Den planlagte spilletid er nået'}</h1><p class="lead">${en ? `${plan.completedGames} games completed in this room.` : `${plan.completedGames} spil gennemført i dette rum.`}</p><progress max="100" value="100" aria-label="${en ? 'Game night plan complete' : 'Spilleaftenplan gennemført'}"></progress></section>${eveningSummaryMarkup(en)}<div class="next-game-options"><button class="btn primary" id="planned-end-night">${en ? 'Finish and show evening overview' : 'Afslut og vis aftensoversigt'}</button><button class="btn" id="planned-extend-night">${en ? 'Continue with more games' : 'Fortsæt med flere spil'}</button></div></div>`);
+      bindEveningShareButton('#share-evening');
+      $('#planned-end-night').onclick = showEveningSummary;
+      $('#planned-extend-night').onclick = () => { s.gameNight = { ...s.gameNight, continueAfterPlan: true }; saveHostState(); showNextGameMenu(); };
+      return;
+    }
     render(`<div class="screen wide live-host-screen final-screen"><h1 class="title">${en ? 'Choose your next game' : 'Vælg næste spil'}</h1><p class="lead">${en ? 'Everyone stays in this room with the same name and player identity. No new QR scan.' : 'Alle bliver i rummet med samme navn og spiller-id. Ingen ny QR-scanning.'}</p>${eveningSummaryMarkup(en)}<div class="next-game-options"><button class="btn primary" id="next-game-quiz">${en ? 'Start a new quiz' : 'Start en ny quiz'}</button><button class="btn" id="next-game-timeline" ${anchorsReady && deckReady ? '' : 'disabled'}>${en ? 'Play the timeline' : 'Spil Tidslinjen'}</button></div>${!anchorsReady || !deckReady ? `<p class="hint">${en ? `Timeline unavailable: ${TIMELINE.filter(card => card.status === 'live').length} live cards; 3 start cards and 10 game cards are required.` : `Tidslinjen er ikke klar: ${TIMELINE.filter(card => card.status === 'live').length} live-kort; der kræves 3 startkort og 10 spillekort.`}</p>` : ''}<button class="btn" id="next-game-summary">${en ? 'Open evening overview' : 'Åbn aftensoversigten'}</button></div>`);
     bindEveningShareButton('#share-evening');
     $('#next-game-quiz').onclick = startQuizInSameRoom;
@@ -1845,7 +1897,13 @@ async function liveHost(s, recovery = null, requestedCode = null) {
           ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs 3 live start cards and 10 live cards before the game can start.' : 'Rummet er åbent til test, men Tidslinjen kræver 3 live-startkort og 10 live-kort, før spillet kan starte.'}</p>` : ''}
           <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · 20 seconds per answer" : "10 runder · 20 sekunder pr. svar") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
-      $('#start').onclick = () => s.gameType === 'timeline' ? (s.timelineNotReady ? toast(quizLanguage === 'en' ? 'Publish at least 3 start cards and 10 timeline cards first.' : 'Udgiv mindst 3 startkort og 10 tidslinjekort først.') : showTimelineRules()) : startIntro(0);
+      $('#start').onclick = () => {
+        if (s.gameNight && !s.gameNight.startedAt) { s.gameNight = window.QJGameNightPlan.start(s.gameNight); saveHostState(); }
+        if (s.gameType === 'timeline') {
+          if (s.timelineNotReady) toast(quizLanguage === 'en' ? 'Publish at least 3 start cards and 10 timeline cards first.' : 'Udgiv mindst 3 startkort og 10 tidslinjekort først.');
+          else showTimelineRules();
+        } else startIntro(0);
+      };
       const addBots = $('#add-test-players');
       if (addBots) addBots.onclick = addTestPlayers;
     }
