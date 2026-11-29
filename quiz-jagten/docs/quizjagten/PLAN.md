@@ -860,7 +860,7 @@ Ikke nu – alt er gratis, indtil det viser sig at blive en succes.
 | T2 | **Fejllog:** `window.onerror` og `unhandledrejection` sendes til `qj_client_errors` via RPC (dubletter frasorteres, højst 20 pr. session) | Fejl kan slås op i Supabase |
 | T3 | **GDPR:** ingen brugerkonti for spillere; spillernavne gemmes kun i hukommelsen og i `localStorage` på enhederne (slettes efter 12 timer); kort privatlivstekst i footeren; ingen tredjeparts-trackere | Privatlivstekst findes |
 | T4 | **Offline:** service workeren cacher allerede app-skallen og `questions.json` (netværk først for spørgsmål). Afprøv og dokumentér, at Alene-tilstandene virker uden net, og tilføj en besked ved ny version: "Ny version – genindlæs" | Dagens quiz og Træning virker i flytilstand efter første besøg |
-| T5 | **Kvalitet:** Lighthouse PWA og tilgængelighed på mindst 90 på forsiden og storskærmen | Rapport i `NOTES.md` |
+| T5 | **Kvalitet:** Lighthouse-tilgængelighed på mindst 90 på forsiden og storskærmen; kontrollér PWA-manifest, ikoner og offline-start | Rapport i `NOTES.md`; PWA-kontrollen udføres separat, da Lighthouse fjernede PWA-kategorien i v12 |
 | T6 | **Versionering:** versionsnummer i footeren og `CHANGELOG.md` | Opdateres ved hver opgave |
 
 ---
@@ -1041,7 +1041,7 @@ Point rundes til nærmeste 10.
 - [x] T2 Fejllog
 - [x] T3 GDPR
 - [x] T4 Offline
-- [ ] T5 Kvalitet (Lighthouse)
+- [x] T5 Kvalitet (Lighthouse)
 - [ ] T6 Versionering
 
 ---
