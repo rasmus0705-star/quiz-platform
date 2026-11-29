@@ -679,20 +679,12 @@ function dailyQuestions(offset = 0) {
   const date = today(offset).split('-').map(Number);
   const dayIndex = Math.max(0, Math.floor((Date.UTC(date[0], date[1] - 1, date[2]) - Date.UTC(2025, 0, 1)) / 86400000));
   const levels = levelsFor(10), byLevel = new Map();
-  const history = new Map(questionHistory().map((id, index) => [id, index]));
-  const used = new Set();
   for (const level of new Set(levels)) {
     const pool = shuffle(BANK_MC.filter(q => q.niveau === level), rngFrom(`daily-cycle-v1-${level}`));
     const perDay = levels.filter(n => n === level).length;
     const cycleLength = Math.floor(pool.length / perDay);
     const start = (dayIndex % cycleLength) * perDay;
-    const ordered = [...pool.slice(start), ...pool.slice(0, start)];
-    const fresh = ordered.filter(q => !history.has(q.id) && !history.has(questionTextKey(q)) && !used.has(q.id) && !used.has(questionTextKey(q)));
-    const older = shuffle(ordered.filter(q => (history.has(q.id) || history.has(questionTextKey(q))) && !used.has(q.id) && !used.has(questionTextKey(q))), Math.random)
-      .sort((a, b) => (history.get(a.id) ?? history.get(questionTextKey(a)) ?? -1) - (history.get(b.id) ?? history.get(questionTextKey(b)) ?? -1));
-    const chosen = [...fresh.slice(0, perDay)];
-    if (chosen.length < perDay) chosen.push(...older.slice(0, perDay - chosen.length));
-    chosen.forEach(q => { used.add(q.id); used.add(questionTextKey(q)); });
+    const chosen = pool.slice(start, start + perDay);
     byLevel.set(level, chosen);
   }
   return levels.map(level => byLevel.get(level).shift()).filter(Boolean);
@@ -703,9 +695,8 @@ function dagStreak() {
 }
 function dagResultat(r) {
   const grid = [...r.bits].map(b => b === '1' ? '🟩' : '🟥').join('');
-  const dato = new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long' });
-  const text = `${CFG.APP_NAVN} ${dato}\n${grid}\n${r.ok}/${r.n} rigtige\n${location.origin + location.pathname}`;
   const streak = dagStreak();
+  const text = `${CFG.APP_NAVN} #${streak} · ${r.ok}/${r.n}\n${grid}\n${location.origin + location.pathname}`;
   const qs = (r.ids || []).map(id => ALL.find(q => q.id === id)).filter(Boolean);
   render(`<div class="screen">${topbar()}<h1 class="title">Dagens quiz</h1>
     <div class="big-score">${r.ok}/${r.n}</div>

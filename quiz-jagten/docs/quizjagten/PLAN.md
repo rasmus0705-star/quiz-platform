@@ -784,6 +784,11 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 **Omfang:** Dagsstime i `localStorage`. Delbar tekst: "Quizjagten #N · 8/10" med 10 felter (🟩/🟥). Valgfrit: anonym dagsscore i `qj_events` via RPC, så "Du slog X % af dagens spillere" kan vises.
 
+**Acceptkriterier**
+
+- [x] Dagens ti spørgsmål er identiske for alle og roterer deterministisk fra dag til dag.
+- [x] Resultatet gemmes lokalt med dagsstime og kan deles som `Quizjagten #N · X/10` med ti farvede felter.
+
 #### F7.2 Træning
 
 **Omfang:** Fremskridt for hvert af de 9 emner som radardiagram eller ringe (SVG, intet bibliotek). Niveauer – Begynder, Kender, Ekspert – ud fra svarprocenten i de seneste 30 svar pr. emne. Efter en træning vises, hvilke emner der steg.
@@ -1014,7 +1019,7 @@ Point rundes til nærmeste 10.
 - [x] F6.1 Duel på én telefon
 - [x] F6.2 Udfordr en ven
 - [x] F6.3 Spørg løs
-- [ ] F7.1 Dagens quiz
+- [x] F7.1 Dagens quiz
 - [ ] F7.2 Træning
 - [ ] F7.3 Survival
 - [ ] F8.1 Quizbygger
