@@ -60,6 +60,40 @@ test('live host asks for the private owner key when a custom quiz is selected', 
   await expect(page.locator('label[for="custom-quiz-secret"]')).toContainText('Privat ejernøgle');
 });
 
+test('live setup reads private edit QR and public share QR images without losing the form', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__qrPayload = `${location.origin}/builder.html?edit=DEADBEEF&secret=0123456789abcdef0123456789abcdef`;
+    class MockBarcodeDetector {
+      async detect() {
+        if (this.sent) return [];
+        this.sent = true;
+        return [{ rawValue: window.__qrPayload }];
+      }
+    }
+    Object.defineProperty(window, 'BarcodeDetector', { configurable: true, value: MockBarcodeDetector });
+    window.createImageBitmap = async () => ({ close() {} });
+  });
+  await page.goto('/?debug=1');
+  await page.locator('.mode[data-m="host"]').click();
+
+  await page.locator('#scan-custom-quiz').click();
+  await expect(page.locator('#custom-quiz-qr-dialog')).toBeVisible();
+  await page.locator('#choose-custom-quiz-qr').click();
+  await page.locator('#custom-quiz-qr-image').setInputFiles({ name: 'private-quiz.png', mimeType: 'image/png', buffer: Buffer.from('test image') });
+  await expect(page.locator('#custom-quiz-code')).toHaveValue('DEADBEEF');
+  await expect(page.locator('#custom-quiz-secret')).toHaveValue('0123456789abcdef0123456789abcdef');
+  await expect(page.locator('#custom-quiz-qr-dialog')).toBeHidden();
+
+  await page.evaluate(() => { window.__qrPayload = `${location.origin}/?egen=FACEB00C`; });
+  await page.locator('#scan-custom-quiz').click();
+  await page.locator('#choose-custom-quiz-qr').click();
+  await page.locator('#custom-quiz-qr-image').setInputFiles({ name: 'share-quiz.png', mimeType: 'image/png', buffer: Buffer.from('test image') });
+  await expect(page.locator('#custom-quiz-code')).toHaveValue('FACEB00C');
+  await expect(page.locator('#custom-quiz-secret')).toHaveValue('');
+  await expect(page.locator('#custom-quiz-secret').locator('..')).toBeVisible();
+  await expect(page.locator('#live-game-type')).toBeVisible();
+});
+
 test('shared quiz hides the answer until a player submits, then checks it and accepts reports', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', route => route.fulfill({
     contentType: 'application/javascript',

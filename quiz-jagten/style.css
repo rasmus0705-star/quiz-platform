@@ -685,15 +685,23 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .evening-summary > h1 { margin: .3rem 0; }
 .evening-summary > h2 { margin: 1rem 0 .4rem; }
 .evening-summary .board { margin: .5rem 0 1rem; }
-.game-night-setup { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.game-night-setup { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--tavle); }
 .game-night-setup > .auto-next { margin: 0; }
 .game-night-options { margin: 10px 0 0 32px; }
 .game-night-options[hidden] { display: none; }
 .game-night-options > .auto-next { margin: 10px 0; padding: 10px 12px; }
 .game-night-options > .lbl { display: block; margin: 14px 0 6px; }
 .game-night-options select { width: 100%; }
-.game-night-progress { width: min(900px, 100%); margin: 1rem auto; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); text-align: center; }
+.game-night-progress { width: min(900px, 100%); margin: 1rem auto; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--tavle); text-align: center; }
 .game-night-progress progress { display: block; width: min(640px, 100%); height: 14px; margin: 18px auto; accent-color: var(--guld); }
+.scan-quiz-qr-button { margin-top: 10px; }
+.qr-scan-dialog { width: min(620px, calc(100% - 28px)); max-height: min(90dvh, 820px); padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--tavle); color: var(--papir); }
+.qr-scan-dialog::backdrop { background: #05060bd9; backdrop-filter: blur(5px); }
+.qr-scan-dialog-content { position: relative; padding: 24px; }
+.qr-scan-dialog-content h2 { margin: 0 42px 8px 0; }
+.qr-dialog-close { position: absolute; top: 12px; right: 12px; min-width: 44px; min-height: 44px; padding: 4px; font-size: 1.4rem; }
+.qr-scan-dialog .qr-video { width: 100%; max-height: 55dvh; margin-top: 12px; object-fit: cover; border-radius: 12px; background: #070910; }
+.qr-scan-dialog .qr-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .evening-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .evening-highlights article { display: grid; gap: 5px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .evening-highlights article span { color: var(--muted); }

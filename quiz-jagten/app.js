@@ -1298,8 +1298,9 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${pairCode?`<p class="resume-host-card">Forbundet med TV-kode <strong>${esc(pairCode)}</strong>. Start spillet for at vise det på TV’et.</p>`:''}
-    <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="AB12CD34" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Use the private owner key from the quiz edit link as well.':'Brug også den private ejernøgle fra quizzerens redigeringslink.'}</small></div>
+    <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="A1B2C3D4" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Enter the code and private owner key, or scan the private QR from the quiz builder.':'Skriv quizkoden og den private nøgle, eller scan den private QR-kode fra quizbyggeren.'}</small><button class="btn scan-quiz-qr-button" id="scan-custom-quiz" type="button">${quizLanguage==='en'?'Scan quiz QR code':'Scan quiz-QR-kode'}</button></div>
     <div class="field"><label class="lbl" for="custom-quiz-secret">${quizLanguage==='en'?'Private owner key':'Privat ejernøgle'}</label><input id="custom-quiz-secret" class="code" type="password" maxlength="64" autocomplete="off"><small class="hint">${quizLanguage==='en'?'The key is the value after “secret=” in your private edit link.':'Nøglen står efter “secret=” i dit private redigeringslink.'}</small></div>
+    <dialog class="qr-scan-dialog" id="custom-quiz-qr-dialog" aria-labelledby="custom-quiz-qr-title"><div class="qr-scan-dialog-content"><button class="btn qr-dialog-close" type="button" id="close-custom-quiz-scan" aria-label="${quizLanguage==='en'?'Close scanner':'Luk scanner'}">×</button><h2 id="custom-quiz-qr-title">${quizLanguage==='en'?'Scan private quiz QR':'Scan privat quiz-QR-kode'}</h2><p class="hint">${quizLanguage==='en'?'Scan the private edit QR from your quiz builder. It contains the owner key; keep it private.':'Scan den private QR fra quizbyggeren. Den indeholder ejernøglen, så del den ikke.'}</p><video id="custom-quiz-qr-video" class="qr-video" playsinline muted hidden></video><p id="custom-quiz-qr-status" class="hint" role="status">${quizLanguage==='en'?'Open the camera or choose a saved QR image.':'Åbn kameraet, eller vælg et gemt QR-billede.'}</p><div class="qr-actions"><button class="btn primary" type="button" id="start-custom-quiz-camera">${quizLanguage==='en'?'Open camera':'Åbn kamera'}</button><button class="btn" type="button" id="choose-custom-quiz-qr">${quizLanguage==='en'?'Choose QR image':'Vælg QR-billede'}</button><input id="custom-quiz-qr-image" type="file" accept="image/*" hidden></div></div></dialog>
     <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz" ${selectedGameType === 'quiz' ? 'selected' : ''}>Quiz</option><option value="timeline" ${selectedGameType === 'timeline' ? 'selected' : ''}>Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
     <section class="field game-night-setup" aria-labelledby="game-night-title">
       <label class="auto-next"><input id="game-night-enabled" type="checkbox"><span><strong id="game-night-title">${quizLanguage === 'en' ? 'Plan a game night' : 'Planlæg en spilleaften'}</strong><small class="hint">${quizLanguage === 'en' ? 'Choose a duration and let Quizjagten suggest the next game in the same room.' : 'Vælg en varighed, og lad Quizjagten foreslå næste spil i samme rum.'}</small></span></label>
@@ -1346,13 +1347,14 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   const customSecretField = $('#custom-quiz-secret').closest('.field');
   customSecretField.hidden = !$('#custom-quiz-code').value.trim();
   $('#custom-quiz-code').addEventListener('input', () => { customSecretField.hidden = !$('#custom-quiz-code').value.trim(); });
+  bindCustomQuizQrScanner();
   $('#board-frequency').value=String(store.get('quizjagten-board-frequency',1));
   $('#go').onclick = async () => {
     const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.phoneQuestionText=$('#phone-question-text').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
     const customCode = $('#custom-quiz-code').value.trim().toUpperCase();
     if (customCode && $('#game-night-enabled').checked) return toast(quizLanguage === 'en' ? 'The game-night planner works with the standard quiz and timeline.' : 'Spilleaftenplanlæggeren bruger standardquizzen og Tidslinjen.');
     if (customCode) {
-      if (!/^[A-F0-9]{8}$/.test(customCode)) return toast(quizLanguage === 'en' ? 'Enter the eight-character quiz code.' : 'Skriv den otte tegn lange quizkode.');
+      if (!/^[A-F0-9]{8}$/.test(customCode)) return toast(quizLanguage === 'en' ? 'Enter the 8-character code shown by the quiz builder, or scan its private QR.' : 'Skriv de 8 tegn, som quizbyggeren viser, eller scan dens private QR-kode.');
       const editSecret = $('#custom-quiz-secret').value.trim();
       if (!editSecret) return toast(quizLanguage === 'en' ? 'Enter the private owner key from the quiz edit link.' : 'Indtast den private ejernøgle fra quizzerens redigeringslink.');
       try {
@@ -2240,6 +2242,108 @@ function scanLiveQr() {
     } catch (error) { fail(error.message || (en ? 'Could not read that image.' : 'Billedet kunne ikke aflæses.')); }
   };
   $('#enter-code').onclick = () => { cleanup?.(); cleanup = null; liveJoin(); };
+}
+
+function bindCustomQuizQrScanner() {
+  const dialog = $('#custom-quiz-qr-dialog');
+  if (!dialog) return;
+  const video = $('#custom-quiz-qr-video');
+  const status = $('#custom-quiz-qr-status');
+  const codeInput = $('#custom-quiz-code');
+  const secretInput = $('#custom-quiz-secret');
+  const secretField = secretInput.closest('.field');
+  const en = quizLanguage === 'en';
+  let stream = null, active = false, frame = 0, detector = null;
+
+  const stop = () => {
+    active = false;
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.srcObject = null;
+    video.hidden = true;
+    $('#start-custom-quiz-camera').hidden = false;
+  };
+  const fail = message => { status.textContent = message; };
+  const parse = raw => {
+    const value = String(raw || '').trim();
+    let code = value.toUpperCase(), secret = '';
+    if (/^https?:\/\//i.test(value)) {
+      let url;
+      try { url = new URL(value); } catch { return null; }
+      if (url.origin !== location.origin) return null;
+      code = (url.searchParams.get('edit') || url.searchParams.get('egen') || '').toUpperCase();
+      secret = url.searchParams.get('secret') || '';
+    }
+    if (!/^[A-F0-9]{8}$/.test(code)) return null;
+    if (secret && !/^[A-Fa-f0-9]{32,64}$/.test(secret)) return null;
+    return { code, secret };
+  };
+  const accept = raw => {
+    const quiz = parse(raw);
+    if (!quiz) {
+      fail(en ? 'This is not a Quizjagten quiz QR. Scan the private edit QR or choose its saved image.' : 'Det er ikke en Quizjagten-QR-kode. Scan den private redigerings-QR, eller vælg billedet af den.');
+      return false;
+    }
+    stop();
+    if (cleanup === stop) cleanup = null;
+    codeInput.value = quiz.code;
+    codeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    secretInput.value = quiz.secret;
+    secretField.hidden = false;
+    dialog.close();
+    toast(quiz.secret
+      ? (en ? 'Quiz code and private key added.' : 'Quizkode og privat nøgle er indsat.')
+      : (en ? 'Quiz code added. Enter its private owner key to host it.' : 'Quizkoden er indsat. Skriv den private ejernøgle for at bruge quizzen.'));
+    return true;
+  };
+  const makeDetector = async () => {
+    if (!('BarcodeDetector' in window)) throw new Error(en ? 'QR scanning is not supported here. Choose a QR image or enter the details manually.' : 'QR-scanning understøttes ikke her. Vælg et QR-billede, eller indtast oplysningerne manuelt.');
+    detector = new BarcodeDetector({ formats: ['qr_code'] });
+  };
+
+  $('#scan-custom-quiz').onclick = () => dialog.showModal();
+  $('#close-custom-quiz-scan').onclick = () => { stop(); if (cleanup === stop) cleanup = null; dialog.close(); };
+  dialog.addEventListener('cancel', () => { stop(); if (cleanup === stop) cleanup = null; });
+  $('#start-custom-quiz-camera').onclick = async () => {
+    try {
+      await makeDetector();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      video.srcObject = stream;
+      video.hidden = false;
+      await video.play();
+      active = true;
+      cleanup = stop;
+      $('#start-custom-quiz-camera').hidden = true;
+      fail(en ? 'Point the camera at the private quiz QR code.' : 'Ret kameraet mod den private quiz-QR-kode.');
+      const scan = async () => {
+        if (!active) return;
+        try { for (const result of await detector.detect(video)) if (accept(result.rawValue)) return; }
+        catch { /* Wait for the camera to produce another frame. */ }
+        if (active) frame = requestAnimationFrame(scan);
+      };
+      scan();
+    } catch (error) {
+      stop();
+      if (cleanup === stop) cleanup = null;
+      fail(error.name === 'NotAllowedError'
+        ? (en ? 'Camera access was denied. Choose a QR image or enter the details manually.' : 'Kameraadgang blev afvist. Vælg et QR-billede, eller indtast oplysningerne manuelt.')
+        : (error.message || (en ? 'Could not start the scanner.' : 'Scanneren kunne ikke startes.')));
+    }
+  };
+  $('#choose-custom-quiz-qr').onclick = () => $('#custom-quiz-qr-image').click();
+  $('#custom-quiz-qr-image').onchange = async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      await makeDetector();
+      const bitmap = await createImageBitmap(file);
+      const results = await detector.detect(bitmap);
+      bitmap.close?.();
+      if (!results.length || !accept(results[0].rawValue)) fail(en ? 'No private Quizjagten quiz QR was found in that image.' : 'Billedet indeholder ikke en privat Quizjagten-QR-kode.');
+    } catch (error) { fail(error.message || (en ? 'Could not read that image.' : 'Billedet kunne ikke aflæses.')); }
+    event.target.value = '';
+  };
 }
 
 async function livePlayer(code, name, language = quizLanguage) {
