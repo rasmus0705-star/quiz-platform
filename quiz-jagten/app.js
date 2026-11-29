@@ -2213,7 +2213,7 @@ function scanLiveQr() {
     if (!('BarcodeDetector' in window)) throw new Error(en ? 'QR scanning is not supported in this browser. Choose a QR image or enter the code.' : 'QR-scanning understøttes ikke i denne browser. Vælg et QR-billede eller indtast koden.');
     detector = new BarcodeDetector({ formats: ['qr_code'] });
   };
-  $('#start-scan').onclick = async () => {
+  const startScan = async () => {
     try {
       await makeDetector();
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
@@ -2231,6 +2231,11 @@ function scanLiveQr() {
       fail(error.name === 'NotAllowedError' ? (en ? 'Camera access was denied. Choose a QR image or enter the code.' : 'Kameraadgang blev afvist. Vælg et QR-billede eller indtast koden.') : (error.message || (en ? 'Could not start the scanner.' : 'Scanneren kunne ikke startes.')));
     }
   };
+  $('#start-scan').onclick = startScan;
+  // Choosing “Scan QR code” from the home screen is already a deliberate
+  // action, so request camera access immediately instead of requiring a
+  // second tap on the scanner screen.
+  startScan();
   $('#choose-qr').onclick = () => $('#qr-image').click();
   $('#qr-image').onchange = async event => {
     const file = event.target.files?.[0]; if (!file) return;
