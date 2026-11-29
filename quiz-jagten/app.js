@@ -742,28 +742,52 @@ async function shareText(text, copiedMsg = 'Kopieret') {
 }
 
 /* ---------- Survival ---------- */
+function survivalCourse(streak, best) {
+  const scale = Math.max(5, streak, best), position = Math.min(100, streak / scale * 100), record = Math.min(100, best / scale * 100);
+  return `<section class="survival-course" aria-label="Fremskridt ${streak}, rekord ${best}"><div class="survival-course-labels"><span>${streak} trin</span><span>Rekord ${best}</span></div><div class="survival-course-track"><i class="survival-record-line" style="left:${record}%" title="Din rekord"></i><b class="survival-rocket" style="left:${position}%" aria-hidden="true">🚀</b></div></section>`;
+}
+function playSurvivalHeartbeat() {
+  try {
+    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextType) return;
+    const context = new AudioContextType(); context.resume?.().catch(() => {});
+    [0, .22].forEach(delay => {
+      const oscillator = context.createOscillator(), gain = context.createGain(), start = context.currentTime + delay;
+      oscillator.type = 'sine'; oscillator.frequency.value = 62; gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(.035, start + .025); gain.gain.exponentialRampToValueAtTime(.0001, start + .16);
+      oscillator.connect(gain); gain.connect(context.destination); oscillator.start(start); oscillator.stop(start + .17);
+    });
+    setTimeout(() => context.close().catch(() => {}), 650);
+  } catch { /* lyd kan være slået fra i browseren */ }
+}
 function survival() {
   const best = store.get('surv-best', 0);
   render(`<div class="screen">${topbar()}<h1 class="title">Survival</h1>
     <p class="lead">Svar rigtigt så længe du kan. For hver 3 rigtige bliver det sværere. Ét forkert svar, og spillet slutter.</p>
-    <div class="big-score">${best}</div><p class="lead">din rekord</p>
+    <div class="big-score">${best}</div><p class="lead">din rekord</p>${survivalCourse(0, best)}
     <button class="btn primary" id="go">Start</button></div>`);
   $('#go').onclick = async () => {
     let streak = 0; const used = new Set(); let last = null;
     while (true) {
       const lv = Math.min(4, 1 + Math.floor(streak / 3));
+      const nearRecord = best > streak && best - streak <= 2;
+      document.body.classList.toggle('survival-near-record', nearRecord);
+      if (nearRecord) playSurvivalHeartbeat();
       const q = pick({ niv: lv, n: 1, exclude: used })[0] || pick({ n: 1, exclude: used })[0];
       if (!q) break;
       used.add(q.id);
       used.add(questionTextKey(q));
       rememberQuestions([q]);
-      last = await ask(q, { head: topbar(`Survival · ${difficultyName(lv)}`, `${streak} ${quizLanguage === 'en' ? 'in a row' : 'i træk'}`), next: ok => ok ? 'Næste' : 'Se resultat' });
+      last = await ask(q, { head: `${topbar(`Survival · ${difficultyName(lv)}`, `${streak} ${quizLanguage === 'en' ? 'in a row' : 'i træk'}`)}${survivalCourse(streak, best)}`, next: ok => ok ? 'Næste' : 'Se resultat' });
       if (!last.ok) break;
       streak++;
     }
+    document.body.classList.remove('survival-near-record');
     const nyRekord = streak > best;
     if (nyRekord) store.set('surv-best', streak);
-    render(`<div class="screen">${topbar()}<h1 class="title">${nyRekord ? 'Ny rekord' : 'Slut'}</h1>
+    const confetti = nyRekord ? `<div class="survival-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--delay:${(i % 9) * .08}s;--hue:${(i * 47) % 360}"></i>`).join('')}</div>` : '';
+    render(`<div class="screen survival-finish ${nyRekord ? 'new-record' : 'game-over'}">${confetti}${topbar()}<h1 class="title">${nyRekord ? 'Ny rekord' : 'Slut'}</h1>
+      ${nyRekord ? '<p class="survival-record-banner" role="status">Ny rekord – stærkt gået!</p>' : ''}
+      ${survivalCourse(streak, nyRekord ? streak : best)}
       <div class="big-score">${streak}</div><p class="lead">rigtige i træk${nyRekord ? '' : ` · rekord ${best}`}</p>
       ${last && !last.ok ? `<p class="explain">Svaret var: ${esc(last.q.korrekt)}</p>` : ''}
       ${!last || last.ok ? '<p class="explain">Du har besvaret alle spørgsmål i banken!</p>' : ''}

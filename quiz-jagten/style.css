@@ -205,6 +205,24 @@ p.lead { color: var(--daemp); margin: 0; }
 .training-topic.level-2 .ring-value { stroke: #55d48a; }
 .training-progress-result { margin-top: 20px; }
 @media (max-width: 620px) { .training-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .training-topic { padding: 7px; gap: 7px; } .training-ring { flex-basis: 44px; width: 44px; height: 44px; } .training-topic small { font-size: .62rem; } }
+.survival-course { margin: 18px 0; padding: 13px 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--tavle); }
+.survival-course-labels { display: flex; justify-content: space-between; color: var(--daemp); font-size: .8rem; font-weight: 800; }
+.survival-course-track { position: relative; height: 18px; margin: 17px 10px 10px; border-radius: 999px; background: linear-gradient(90deg, #222c73, #3f79a6, #f2c94c); }
+.survival-record-line { position: absolute; z-index: 1; top: -7px; bottom: -7px; border-left: 3px dashed #f5f6fa; filter: drop-shadow(0 0 4px #fff); }
+.survival-record-line::before { position: absolute; top: -18px; left: -16px; color: var(--ink); content: 'REKORD'; font-size: .58rem; font-weight: 900; letter-spacing: .06em; }
+.survival-rocket { position: absolute; top: 50%; font-size: 1.45rem; line-height: 1; transform: translate(-50%, -58%); transition: left .45s cubic-bezier(.2,.8,.2,1); }
+.survival-finish { position: relative; overflow: hidden; isolation: isolate; }
+.survival-finish > :not(.survival-confetti) { position: relative; z-index: 1; }
+.survival-finish.game-over { animation: survival-impact .4s ease-out both; }
+.survival-record-banner { margin: 0; color: #32d58d; font-size: 1.2rem; font-weight: 900; text-align: center; animation: survival-banner .55s ease-out both; }
+.survival-confetti { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.survival-confetti i { position: absolute; top: -20px; left: var(--x); width: 9px; height: 16px; border-radius: 2px; background: hsl(var(--hue) 85% 62%); animation: survival-fall 1.7s ease-in var(--delay) both; }
+body.survival-near-record { animation: survival-warning-bg .65s ease-in-out infinite alternate; }
+@keyframes survival-warning-bg { from { background-color: #121522; } to { background-color: #29182a; } }
+@keyframes survival-fall { to { transform: translateY(110vh) rotate(660deg); opacity: 0; } }
+@keyframes survival-banner { from { opacity: 0; transform: translateY(-15px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes survival-impact { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { body.survival-near-record { animation: none; } .survival-finish.game-over,.survival-record-banner,.survival-confetti i { animation: none; } .survival-rocket { transition: none; } }
 .team b { color: var(--guld); margin-left: 6px; }
 .toggle-team { padding: 14px; border-radius: 12px; border: 2px solid var(--tavle2); background: transparent; font-weight: 700; cursor: pointer; }
 .toggle-team[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: var(--nat); }

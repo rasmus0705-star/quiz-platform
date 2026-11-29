@@ -802,6 +802,11 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 **Omfang:** Raket eller bjerg, hvor hvert rigtigt svar er et trin op. Rekorden vises som en streg på banen. Når man er 2 fra rekorden: hjerteslag-lyd og skiftende baggrund. Ved ny rekord: banner og konfetti. Game over-animation og en Igen-knap.
 
+**Acceptkriterier**
+
+- [x] Raket og rekordlinje følger den aktuelle stime; nær rekord pulserer baggrunden og afspiller en diskret hjertelyd.
+- [x] Ny rekord vises med banner og konfetti; forkert svar afslutter med animation og Igen-knap.
+
 ---
 
 ### F8 – Lav din egen quiz
@@ -1026,7 +1031,7 @@ Point rundes til nærmeste 10.
 - [x] F6.3 Spørg løs
 - [x] F7.1 Dagens quiz
 - [x] F7.2 Træning
-- [ ] F7.3 Survival
+- [x] F7.3 Survival
 - [ ] F8.1 Quizbygger
 - [ ] F8.2 Afspilning af brugerquizzer
 - [ ] F8.3 Grundlæggende moderation
