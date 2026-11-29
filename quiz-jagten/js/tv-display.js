@@ -6,7 +6,7 @@
   const randomCode=()=>Array.from({length:4},()=>alphabet[crypto.getRandomValues(new Uint32Array(1))[0]%alphabet.length]).join('');
   const code=(query.get('code')||randomCode()).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
   const $=selector=>document.querySelector(selector);
-  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),timeline:$('#tv-timeline'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
+  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),timeline:$('#tv-timeline'),timelineRules:$('#tv-timeline-rules'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
   const rootUrl=new URL('index.html',location.href);
   const controllerUrl=new URL(rootUrl);controllerUrl.searchParams.set('styr',code);
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
@@ -22,6 +22,7 @@
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
   function renderTimeline(data,state){
     const language=data.language==='en'?'en':'da';
+    els.timelineRules.hidden=true;
     const displayKey=JSON.stringify([state.round,state.card?.id]);
     let phase=state.phase;
     if(phase==='timeline-question')timelineLandedKey='';
@@ -68,7 +69,7 @@
     $('#tv-timeline-players').innerHTML=players.map((player,index)=>{const done=answered.has(player.id),color=playerColors[index%playerColors.length],points=state.gained?.[player.id];return `<div class="tv-timeline-player ${done?'is-answered':''}" style="--player-color:${color}"><i>${done?'✓':escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i><b>${escapeHtml(player.name||'Guest')}</b><small>${final||revealing?`${Number(player.score)||0} ${language==='en'?'points':'point'}`:done?(language==='en'?'Answered':'Har svaret'):''}${revealing&&points?` · +${points}`:''}</small></div>`;}).join('');
     const finalPanel=$('#tv-timeline-final');
     finalPanel.hidden=!final;
-    if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}</span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
+    if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}<small>${Number(player.yearError)||0} ${language==='en'?'years off':'års afvigelse'} · ${Math.round((Number(player.responseMs)||0)/100)/10}s</small></span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
     if(question){clearTimelineTimers();const deadline=performance.now()+Math.max(0,Number(state.remaining)||20_000);clearInterval(timelineProgressTimer);timelineProgressTimer=setInterval(()=>{const seconds=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('#tv-timeline-timer').textContent=`${seconds}s`;if(!seconds){clearInterval(timelineProgressTimer);timelineProgressTimer=null;}},200);}
     else $('#tv-timeline-timer').textContent='';
     if(revealing){
@@ -140,6 +141,11 @@
       if(!qrReady)makeQr();return;
     }
     els.lobby.hidden=true;els.stage.hidden=false;
+    if(state.gameType==='timeline'&&phase==='timeline-rules'){
+      els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.timelineRules.hidden=false;
+      const en=data.language==='en';els.timelineRules.innerHTML=`<p>${en?'TIMELINE':'TIDSLINJEN'}</p><h1>${en?'How to play':'Sådan spiller I'}</h1><ul><li>${en?'Place the event in the timeline and guess its year.':'Placér begivenheden på tidslinjen, og gæt årstallet.'}</li><li>${en?'Correct gap: 500 points. Year guess: exact +500, within 2 years +300, within 5 years +100.':'Rigtigt hul: 500 point. Årstal: præcist +500, inden for 2 år +300, inden for 5 år +100.'}</li><li>${en?'No answer: 0 points; maximum year error and 20 seconds count for tiebreaks.':'Intet svar: 0 point; størst mulig årstalsafvigelse og 20 sekunder tæller ved pointlighed.'}</li><li>${en?'Tied points: lowest total year error wins, then lowest total response time.':'Ved lige point vinder laveste samlede årstalsafvigelse, derefter laveste samlede svartid.'}</li></ul>`;
+      els.state.textContent=en?'Timeline rules':'Regler · Tidslinjen';return;
+    }
     if(state.gameType==='timeline'&&(['timeline-question','timeline-reveal','timeline-landed'].includes(phase)||(phase==='end'&&Array.isArray(state.ranking)))){
       els.intro.hidden=true;els.podium.hidden=true;
       els.state.textContent=phase==='end'?(data.language==='en'?'Timeline complete':'Tidslinjen er færdig'):(data.language==='en'?'Timeline':'Tidslinjen');

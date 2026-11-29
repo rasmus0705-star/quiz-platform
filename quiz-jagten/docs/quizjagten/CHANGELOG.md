@@ -33,3 +33,4 @@
 
 - 2026-11-29 · F4.5 · Lodret tidslinjekortliste, trykflader på mindst 48 px, intervalbegrænset årstalsskyder, tydelig låsning, timeout-lås og bevaret svarudkast under live-opdateringer; service worker-cache v45.
 - 2026-11-29 · F4.4 rettelse · Vis det nye kort i det sorterede forløb med det samme i afsløringen, og bevar animationstilstanden ved forsinkede beskeder.
+- 2026-11-29 · F4.6 · Regler før første runde på storskærmen, pointlighedsafgørelse på samlet årstalsafvigelse og svartid (ubeskvaret tæller som største afvigelse/20 s), slutstilling viser tiebreak-data; Tidslinjen har eget menupunkt, og review-kort tillader rumtest mens spilstart er låst; cache v46. 10 relevante Playwright-tests bestod.

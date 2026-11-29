@@ -18,7 +18,7 @@ const NIV_EN = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
 const UI_EN = {
   'Hovedmenu':'Main menu','Til forsiden':'Go to home page','Sprog / Language':'Language','Vælg quizsprog':'Choose quiz language','Spiltyper':'Game modes','Sådan spiller du':'How to play','Kilder':'Sources','Hent app':'Get the app',
   'Almen viden':'General knowledge','solo og selskab':'solo and group play','Velkommen til':'Welcome to','Spil alene eller sammen med vennerne. Vælg blandt':'Play solo or with friends. Choose from','spørgsmål i':'questions across','emner.':'categories.','Spil dagens quiz':'Play today’s quiz','Vælg spiltyper':'Choose a game mode','Alene eller sammen':'Solo or together','Hvad vil du spille?':'What would you like to play?','En quiz til enhver anledning':'A quiz for every occasion','Vælg en spiltype, og kom i gang med det samme.':'Choose a game mode and get started right away.','Alene':'Solo','To spillere':'Two players','Selskab':'Group play',
-  'Dagens quiz':'Daily quiz','Klaret i dag: ':'Completed today: ','af':'of','rigtige':'correct','Samme 10 spørgsmål for alle i dag':'The same 10 questions for everyone today','Træning':'Practice','Vælg selv emner og sværhedsgrad':'Choose topics and difficulty','Ét forkert svar, og det er slut. Rekord: ':'One wrong answer and it’s over. Best: ','Spørg løs':'Read aloud','Læs op og svar frit – med eller uden point og tur':'Read questions aloud and answer freely, with or without points and turns','Duel på én telefon':'Pass-and-play duel','Send telefonen frem og tilbage':'Pass the phone back and forth','Udfordr en ven':'Challenge a friend','Send et link – I får de samme spørgsmål':'Send a link — you’ll get the same questions','Live på storskærm':'Live on the big screen','Alle svarer på deres egen telefon':'Everyone answers on their own phone','Kræver Supabase-nøgler i config.js':'Requires Supabase keys in config.js','Deltag i live-spil':'Join a live game','Har du fået en kode?':'Have you received a code?','Quizmaster':'Quizmaster','Én læser op – ingen andre skærme':'One person reads aloud — no extra screens',
+  'Dagens quiz':'Daily quiz','Klaret i dag: ':'Completed today: ','af':'of','rigtige':'correct','Samme 10 spørgsmål for alle i dag':'The same 10 questions for everyone today','Træning':'Practice','Vælg selv emner og sværhedsgrad':'Choose topics and difficulty','Ét forkert svar, og det er slut. Rekord: ':'One wrong answer and it’s over. Best: ','Spørg løs':'Read aloud','Læs op og svar frit – med eller uden point og tur':'Read questions aloud and answer freely, with or without points and turns','Duel på én telefon':'Pass-and-play duel','Send telefonen frem og tilbage':'Pass the phone back and forth','Udfordr en ven':'Challenge a friend','Send et link – I får de samme spørgsmål':'Send a link — you’ll get the same questions','Live på storskærm':'Live on the big screen','Alle svarer på deres egen telefon':'Everyone answers on their own phone','Tidslinjen':'Timeline','Placér begivenheder sammen på en fælles tidslinje':'Place events together on a shared timeline','Kræver Supabase-nøgler i config.js':'Requires Supabase keys in config.js','Deltag i live-spil':'Join a live game','Har du fået en kode?':'Have you received a code?','Quizmaster':'Quizmaster','Én læser op – ingen andre skærme':'One person reads aloud — no extra screens',
   'Let at komme i gang':'Easy to get started','Vælg et spil.':'Choose a game.','Find jeres svar.':'Find your answers.','Spil en hurtig quiz alene, send en udfordring til en ven, eller lav en quiz for hele selskabet. I kan vælge emner og sværhedsgrad, når spiltypen giver mulighed for det.':'Play a quick quiz solo, challenge a friend, or host a quiz for a group. Choose topics and difficulty when the game mode allows it.','Vælg spiltype':'Choose a game mode','Dagens quiz, duel, survival og meget mere.':'Daily quiz, duel, survival, and more.','Svar på spørgsmål':'Answer questions','Få point for hvert rigtigt svar.':'Earn points for every correct answer.','Spil igen eller del':'Play again or share','Udfordr vennerne, eller fortsæt sammen.':'Challenge friends or keep playing together.','Nogle spørgsmål er oversat og bearbejdet fra':'Some questions are translated and adapted from','under':'under','Oversættelserne er redigeret.':'Translations have been edited.','Spørgsmål er hentet fra psch.dk - Trivia Quizdatabase':'Questions sourced from psch.dk - Trivia Quizdatabase',
   'Emner':'Topics','Vælg de emner, du vil have spørgsmål fra. Vælg alle for en blandet quiz.':'Choose the topics for your questions. Select all for a mixed quiz.','Sværhedsgrad':'Difficulty','Vælg niveau, eller bland alle niveauer.':'Choose a level or mix all levels.','Blandet':'Mixed','Let':'Easy','Middel':'Medium','Svær':'Hard','Ekspert':'Expert','Antal spørgsmål':'Number of questions','Hvor mange spørgsmål quizzen skal indeholde.':'How many questions to include in the quiz.','Start':'Start','Start duel':'Start duel','Start quizzen':'Start the quiz','Næste':'Next','Næste spørgsmål':'Next question','Se resultat':'See results','Se vinderen':'See the winner','Se vindere':'See winners','Færdig':'Finished','Rigtigt':'Correct','Forkert':'Incorrect','Vis svar':'Reveal answer','Afslut og se stilling':'Finish and view standings','Stilling':'Standings','Uafgjort':'It’s a tie',' vinder':' wins',' fører':' is leading','Spørgsmål':'Question','Spørgsmål til':'Question for','Point efter sværhedsgrad: Let 1, Middel 2, Svær 3, Ekspert 5.':'Points by difficulty: Easy 1, Medium 2, Hard 3, Expert 5.','Du svarede':'You answered','Du fik':'You scored','point':'points','Rigtige svar':'Correct answers','Forklaring':'Explanation','Svaret var:':'The answer was:','Ny rekord':'New record','Slut':'Game over','Overlevelse':'Survival','Svar rigtigt så længe du kan. For hver 3 rigtige bliver det sværere. Ét forkert svar, og spillet slutter.':'Answer correctly for as long as you can. The difficulty increases every 3 correct answers. One wrong answer ends the game.','i træk':'in a row','Som valgt':'As selected','Spiller':'Player','Giv telefonen til':'Pass the phone to','Næste spiller':'Next player','Du blev nummer':'You finished in place','Udfordr en ven':'Challenge a friend','Send udfordringen':'Send the challenge','Kopiér link':'Copy link','Kopieret':'Copied','Kopiér':'Copy','Del':'Share','Du er blevet udfordret af':'You have been challenged by','Start udfordring':'Start challenge','Quizmaster':'Quizmaster','Tilføj spillere':'Add players','Spillernavn':'Player name','Tilføj':'Add','Fjern':'Remove','Point':'Points','Ingen spørgsmål passer – vælg flere emner':'No questions match — choose more topics','Der er ingen spørgsmål endnu':'There are no questions yet','Der er ingen godkendte spørgsmål endnu. Sæt status til "godkendt" i questions.json, eller slå VIS_KLADDER til i config.js.':'There are no approved questions yet. Set the status to "godkendt" in questions.json or enable VIS_KLADDER in config.js.',
   'Meld fejl i spørgsmålet':'Report a question','Forkert svar':'Wrong answer','Uklart spørgsmål':'Unclear question','Forældet':'Out of date','Andet':'Other','Kommentar (valgfri)':'Comment (optional)','Send fejlmelding':'Send report','Tak – fejlmeldingen er sendt.':'Thanks — your report has been sent.','Fejlmeldingen blev ikke sendt – tjek forbindelsen og prøv igen':'Report not sent — check your connection and try again',
@@ -587,6 +587,7 @@ function home() {
           ${mode('udfordr', '&#9993;', 'a1', 'Udfordr en ven', 'Send et link &ndash; I f&aring;r de samme sp&oslash;rgsm&aring;l')}
         </div></section>
         <section class="group"><h2>Selskab</h2><div class="modes">
+          ${mode('timeline', '&#8987;', 'a3', 'Tidslinjen', 'Placér begivenheder sammen på en fælles tidslinje', !live)}
           ${mode('host', '&#9635;', 'a3', 'Live p&aring; storsk&aelig;rm', live ? 'Alle svarer p&aring; deres egen telefon' : 'Kr&aelig;ver Supabase-n&oslash;gler i config.js', !live)}
           ${mode('scan', '&#9646;', 'a1', quizLanguage === 'en' ? 'Scan QR code' : 'Scan QR-kode', quizLanguage === 'en' ? 'Scan directly here' : 'Scan koden direkte her', !live)}
           ${mode('join', '#', 'a2', 'Deltag i live-spil', 'Har du f&aring;et en kode?', !live)}
@@ -612,7 +613,7 @@ function home() {
       </div>
     </footer>
   </div>`);
-  const routes = { dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
+  const routes = { dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
   $('#quiz-language')?.addEventListener('change', event => {
     quizLanguage = event.target.value;
     document.documentElement.lang = quizLanguage;
@@ -1067,13 +1068,13 @@ function liveHostResumePrompt(code) {
   $('#cancel-resume').onclick = () => { clearHostResumeUrl(); goHome(); };
 }
 
-function liveHostSetup(pairCode = null) {
+function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   if (!CFG.SUPABASE_URL) return liveMissing();
   const recentHost = window.QJHostState?.recent()?.[0];
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${pairCode?`<p class="resume-host-card">Forbundet med TV-kode <strong>${esc(pairCode)}</strong>. Start spillet for at vise det på TV’et.</p>`:''}
-    <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz">Quiz</option><option value="timeline">Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
+    <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz" ${selectedGameType === 'quiz' ? 'selected' : ''}>Quiz</option><option value="timeline" ${selectedGameType === 'timeline' ? 'selected' : ''}>Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
     <div class="field"><span class="lbl">Sekunder pr. spørgsmål</span><small class="hint">Hvor lang tid deltagerne har til hvert svar.</small>${seg('sek', [['10', '10'], ['20', '20'], ['30', '30']], String(CFG.LIVE_SEKUNDER))}</div>
@@ -1085,10 +1086,14 @@ function liveHostSetup(pairCode = null) {
   bindSetup();
   const updateGameType = () => {
     const timelineMode = $('#live-game-type').value === 'timeline';
+    const anchorsReady = window.QJTimelineCore.pickAnchors(TIMELINE).length >= 3;
+    const deckReady = window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10).length >= 10;
     $('#timeline-readiness').textContent = timelineMode
-      ? `Tidslinjen kræver 3 startkort og 10 live-kort. Der er ${TIMELINE.filter(card => card.status === 'live').length} live-kort lige nu.`
+      ? anchorsReady && deckReady
+        ? (quizLanguage === 'en' ? 'Ready: 3 live start cards and 10 live cards. Create a room and start when players join.' : 'Klar: 3 live-startkort og 10 live-kort. Opret rummet, og start når deltagerne er med.')
+        : (quizLanguage === 'en' ? `You can create a room and test the TV/QR connection, but the game cannot start yet. ${TIMELINE.filter(card => card.status === 'live').length} live cards are available; 3 live start cards and 10 live cards are required.` : `Du kan oprette et rum og teste tv/QR-forbindelsen, men spillet kan ikke starte endnu. Der er ${TIMELINE.filter(card => card.status === 'live').length} live-kort; der kræves 3 live-startkort og 10 live-kort.`)
       : '';
-    $('#go').disabled = timelineMode && (window.QJTimelineCore.pickAnchors(TIMELINE).length < 3 || window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10).length < 10);
+    $('#go').disabled = false;
     $('#n').closest('.field')?.toggleAttribute('hidden', timelineMode);
     $('#board-frequency').closest('.field')?.toggleAttribute('hidden', timelineMode);
   };
@@ -1102,7 +1107,7 @@ function liveHostSetup(pairCode = null) {
       const anchors = window.QJTimelineCore.pickAnchors(TIMELINE);
       const recentGames = store.get('quizjagten-timeline-recent', []);
       const deck = window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10, { recentGames });
-      if (anchors.length < 3 || deck.length < 10) return toast('Tidslinjen kan ikke startes endnu: der mangler mindst 3 live-startkort og 10 andre live-kort.');
+      s.timelineNotReady = anchors.length < 3 || deck.length < 10;
       s.timelineAnchors = anchors;
       s.timelineDeck = deck;
       s.qs = [];
@@ -1212,7 +1217,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       min: gap === 0 ? 1000 : timeline[gap - 1].year,
       max: gap === timeline.length ? new Date().getFullYear() : timeline[gap].year,
     }));
-    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, difficulty: card.difficulty }, timeline, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
+    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
     saveHostState();
     const pub = timelinePublic();
     ch.send({ type: 'broadcast', event: 'timeline_round_start', payload: stripPrivate(pub) });
@@ -1272,8 +1277,15 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     }
     const nextTimeline = [...st.timeline, card].sort((a, b) => a.year - b.year);
     const answersByPlayer = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, { gap: answer.gap, year: answer.year, points: answer.points || 0, correctGap: !!answer.correctGap, yearError: answer.yearError }]));
+    const timelineStats = { ...(st.timelineStats || {}) };
+    const maxErrorForMiss = Math.max(Math.abs(1000 - card.year), Math.abs(new Date().getFullYear() - card.year));
+    for (const id of Object.keys(players)) {
+      const previous = timelineStats[id] || { yearError: 0, responseMs: 0 };
+      const answer = answers[id];
+      timelineStats[id] = { yearError: previous.yearError + (answer ? answer.yearError : maxErrorForMiss), responseMs: previous.responseMs + (answer ? answer.ms : 20000) };
+    }
     const third = (st.round % 3 === 0) && st.round < st.total;
-    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, explanation: card.explanation, explanation_en: card.explanation_en }, priorTimeline: st.timeline, timeline: nextTimeline, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: ranking(players), scoreboard: third };
+    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, explanation: card.explanation, explanation_en: card.explanation_en }, priorTimeline: st.timeline, timeline: nextTimeline, timelineStats, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: window.QJTimelineCore.rankPlayers(players, timelineStats), scoreboard: third };
     saveHostState();
     ch.send({ type: 'broadcast', event: 'timeline_reveal', payload: stripPrivate(st) });
     send(stripPrivate(st));
@@ -1286,10 +1298,17 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   }
   function finishTimeline(restoring = false) {
     if (!restoring) { const recent = store.get('quizjagten-timeline-recent', []); recent.push((s.timelineDeck || []).map(item => item.id)); store.set('quizjagten-timeline-recent', recent.slice(-3)); }
-    st = { gameType: 'timeline', phase: 'end', ranking: ranking(players) };
+    st = { gameType: 'timeline', phase: 'end', timelineStats: st.timelineStats || {}, ranking: window.QJTimelineCore.rankPlayers(players, st.timelineStats || {}) };
     saveHostState(); send(st); releaseWake();
     render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage === 'en' ? 'Timeline complete' : 'Tidslinjen er færdig'}</h1><ol class="board">${st.ranking.map(player => `<li>${esc(player.name)}<span class="p">${player.score}</span></li>`).join('')}</ol><button class="btn primary" id="timeline-rematch">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div>`);
     $('#timeline-rematch').onclick = () => { const setup = { ...s, timelineDeck: null }; const anchors = window.QJTimelineCore.pickAnchors(TIMELINE); const deck = window.QJTimelineCore.pickCards(TIMELINE.filter(item => !item.is_anchor), 10, { recentGames: store.get('quizjagten-timeline-recent', []) }); if (anchors.length < 3 || deck.length < 10) return toast('Der mangler live-kort til et nyt spil.'); s.timelineAnchors = anchors; s.timelineDeck = deck; Object.values(players).forEach(player => { player.score = 0; }); answers = {}; st = { gameType: 'timeline', phase: 'lobby' }; timelineRound(0); };
+  }
+  function showTimelineRules() {
+    const en = quizLanguage === 'en';
+    st = { gameType: 'timeline', phase: 'timeline-rules', timelineStats: {} };
+    saveHostState(); send(st);
+    render(`<div class="screen wide live-host-screen timeline-rules-host"><header class="top">${en ? 'Timeline' : 'Tidslinjen'}</header><h1>${en ? 'How to play' : 'Sådan spiller I'}</h1><ul><li>${en ? 'Place the event in the timeline and guess its year.' : 'Placér begivenheden på tidslinjen, og gæt årstallet.'}</li><li>${en ? 'Correct gap: 500 points. Year guess: exact +500, within 2 years +300, within 5 years +100.' : 'Rigtigt hul: 500 point. Årstal: præcist +500, inden for 2 år +300, inden for 5 år +100.'}</li><li>${en ? 'No answer: 0 points; it counts as the maximum possible year error and 20 seconds for tiebreaks.' : 'Intet svar: 0 point; det tæller som størst mulig årstalsafvigelse og 20 sekunder ved pointlighed.'}</li><li>${en ? 'Tied points: lowest total year error wins, then lowest total response time.' : 'Ved lige point vinder laveste samlede årstalsafvigelse, derefter laveste samlede svartid.'}</li></ul><button class="btn primary" id="timeline-rules-start">${en ? 'Start round 1' : 'Start runde 1'}</button></div>`);
+    $('#timeline-rules-start').onclick = () => timelineRound(0);
   }
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
@@ -1468,9 +1487,10 @@ async function liveHost(s, recovery = null, requestedCode = null) {
         <div><h1 class="title" id="pc"></h1><div class="names" id="names"></div>
           ${debugEnabled ? `<details class="debug-test-players"><summary>${quizLanguage === 'en' ? 'Testing tools' : 'Testværktøjer'}</summary><button class="btn" id="add-test-players" type="button">${quizLanguage === 'en' ? 'Add 8 test players' : 'Tilføj 8 testspillere'}</button></details>` : ''}
           <button class="btn primary" id="start" disabled>${s.gameType === 'timeline' ? (quizLanguage === 'en' ? 'Start timeline' : 'Start Tidslinjen') : 'Start quizzen'}</button>
+          ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs 3 live start cards and 10 live cards before the game can start.' : 'Rummet er åbent til test, men Tidslinjen kræver 3 live-startkort og 10 live-kort, før spillet kan starte.'}</p>` : ''}
           <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · 20 seconds per answer" : "10 runder · 20 sekunder pr. svar") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
-      $('#start').onclick = () => s.gameType === 'timeline' ? timelineRound(0) : startIntro(0);
+      $('#start').onclick = () => s.gameType === 'timeline' ? (s.timelineNotReady ? toast(quizLanguage === 'en' ? 'Publish at least 3 start cards and 10 timeline cards first.' : 'Udgiv mindst 3 startkort og 10 tidslinjekort først.') : showTimelineRules()) : startIntro(0);
       const addBots = $('#add-test-players');
       if (addBots) addBots.onclick = addTestPlayers;
     }
@@ -1479,7 +1499,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} disconnected` : `0 tilsluttet · ${list.length} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
     $('#names').innerHTML = list.map(([id, p]) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><span class="player-name">${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Online' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mistet forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">${quizLanguage === 'en' ? 'Remove' : 'Fjern'}</button></span>`).join('');
     $$('[data-remove-player]').forEach(button => { button.onclick = () => removePlayer(button.dataset.removePlayer); });
-    $('#start').disabled = !connected.length;
+    $('#start').disabled = !connected.length || !!s.timelineNotReady;
     broadcastDisplayState({phase:'lobby',total:s.qs.length});
   }
 
@@ -1702,6 +1722,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     else if (st.phase === 'q') nextQ(st.qi, true);
     else if (st.phase === 'reveal') reveal(st.cause || 'manual', true);
     else if (st.phase === 'end') st.gameType === 'timeline' ? finishTimeline(true) : finish(true);
+    else if (st.phase === 'timeline-rules') showTimelineRules();
     else if (st.phase === 'timeline-question') { renderTimelineHost(); const update=()=>{if(st.phase!=='timeline-question')return;const left=Math.max(0,Math.ceil((st.deadline-Date.now())/1000));if($('#timeline-timer'))$('#timeline-timer').textContent=`${left}s`;const connected=online();if(left<=0||(connected.length&&connected.every(([id])=>answers[id])))revealTimeline();};update();tick=setInterval(update,250);scheduleTimelineBots(); }
     else if (st.phase === 'timeline-reveal') showTimelineReveal();
     const snapshot = stripPrivate(publicState());

@@ -18,6 +18,24 @@ function sourcedTimelineFixture() {
   });
 }
 
+test('timeline has a home menu entry and can open a room while cards await review', async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const host = await context.newPage();
+  await host.route('**/timeline.json', route => route.fulfill({ json: sourcedTimelineFixture().map(card => ({ ...card, status: 'review' })) }));
+  await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
+  await host.goto('/?debug=1');
+  await expect(host.locator('.mode[data-m="timeline"]')).toBeVisible();
+  await host.locator('.mode[data-m="timeline"]').click();
+  await expect(host.locator('#live-game-type')).toHaveValue('timeline');
+  await expect(host.locator('#go')).toBeEnabled();
+  await expect(host.locator('#timeline-readiness')).toContainText('Der er 0 live-kort');
+  await host.locator('#go').click();
+  await expect(host.locator('#roomcode')).toBeVisible({ timeout: 20_000 });
+  await expect(host.locator('.timeline-readiness-warning')).toBeVisible();
+  await expect(host.locator('#start')).toBeDisabled();
+  await context.close();
+});
+
 async function createHost(page, boardFrequency = 1, pairCode = null) {
   await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
   await page.goto(pairCode ? `/?styr=${pairCode}` : '/?debug=1');
@@ -208,6 +226,9 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await host.locator('[data-remove-player]').nth(1).click();
   await expect(host.locator('.lobby-player')).toHaveCount(6);
   await host.locator('#start').click();
+  await expect(tv.locator('#tv-timeline-rules')).toBeVisible();
+  await expect(tv.locator('#tv-timeline-rules')).toContainText('Intet svar: 0 point');
+  await host.locator('#timeline-rules-start').click();
   const played = new Set();
   const fixture = sourcedTimelineFixture();
   for (let round = 1; round <= 10; round++) {
@@ -242,5 +263,6 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await expect(host.locator('.title')).toContainText('Tidslinjen er færdig');
   await expect(host.locator('.board li')).toHaveCount(6);
   await expect(tv.locator('#tv-timeline-final')).toBeVisible();
+  await expect(tv.locator('#tv-timeline-final')).toContainText('års afvigelse');
   await Promise.all([hostContext.close(), phoneContext.close(), tvContext.close()]);
 });

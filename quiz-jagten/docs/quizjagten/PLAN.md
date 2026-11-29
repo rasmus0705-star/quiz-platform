@@ -711,7 +711,7 @@ Afsløringen sker i tre trin:
 
 **Acceptkriterier**
 
-- [ ] Reglerne vises kort på storskærmen før første runde.
+- [x] Reglerne vises kort på storskærmen før første runde.
 
 ---
 
@@ -987,7 +987,7 @@ Point rundes til nærmeste 10.
 - [x] F4.3 Tidslinjen: live-forløb
 - [x] F4.4 Tidslinjen: storskærm
 - [x] F4.5 Tidslinjen: telefon
-- [ ] F4.6 Tidslinjen: regler og uafgjort
+- [x] F4.6 Tidslinjen: regler og uafgjort
 - [ ] F5.1 Næste spil i samme rum
 - [ ] F5.2 Aftensoversigt
 - [ ] F5.3 Delbart resultatbillede

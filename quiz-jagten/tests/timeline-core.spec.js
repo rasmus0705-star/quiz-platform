@@ -63,3 +63,20 @@ test('anchor selection returns the earliest, middle and latest live anchors', as
   expect(pickAnchors(pool).map(card => card.id)).toEqual(['a', 'b', 'd']);
   expect(pickAnchors([{ id: 'draft', year: 1000, is_anchor: true, status: 'draft' }])).toEqual([]);
 });
+
+test('timeline ranking uses points, then cumulative year error, then cumulative response time', () => {
+  const { rankPlayers } = loadCore();
+  const players = {
+    slow: { name: 'Slow', score: 1000 },
+    year: { name: 'Year', score: 1000 },
+    points: { name: 'Points', score: 1100 },
+    fast: { name: 'Fast', score: 1000 },
+  };
+  const stats = {
+    slow: { yearError: 2, responseMs: 900 },
+    year: { yearError: 1, responseMs: 1200 },
+    points: { yearError: 50, responseMs: 20000 },
+    fast: { yearError: 1, responseMs: 800 },
+  };
+  expect(rankPlayers(players, stats).map(player => player.id)).toEqual(['points', 'fast', 'year', 'slow']);
+});
