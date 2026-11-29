@@ -52,3 +52,4 @@
 - 2026-11-29 | T1 | Added anonymous start/completion/exit events, a public aggregate statistics page, 180-day retention, and cache v61; no player names, answers, cookies, or player IDs are sent.
 - 2026-11-29 | T2 | Added a restricted client-error RPC with 30-day retention, URL/token/email scrubbing, per-session deduplication and a 20-error cap; bumped cache to v62.
 - 2026-11-29 | T3 | Added 12-hour expiry for locally saved player/team names and room identity, startup cleanup for expired/legacy entries, and a Danish/English privacy note; bumped cache to v63.
+- 2026-11-29 | T4 | Added a reload notice when a service-worker update takes control, verified cached Dagens quiz and Træning with the network disabled, and bumped cache to v64.

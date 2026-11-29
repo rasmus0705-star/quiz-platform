@@ -99,3 +99,7 @@ When a quiz reaches three unique device reports, its status changes to hidden an
 ### T3 – lokal persondata og privatlivstekst
 
 Spillernavne i `navn`, `spoerg-sidst`, `duel-sidst` og `qm-hold` gemmes som tidsstemplede poster; ældre format slettes ved opstart. `qj-player-<kode>` indeholder navn, rumkode og spiller-id og får samme 12-timers udløb. Værtsresume (`qj-host-*`) havde allerede `savedAt` og 12 timers udløb. Udløbne poster ryddes ved appstart og hvert minut, mens appen er åben. Ingen spillerkonti eller tredjeparters annonce-/trackingpixels er indført. Footeren oplyser, at Supabase bruges til aggregeret statistik og tekniske fejl; Supabases forbindelsesmetadata skal stadig fremgå af privatlivsinformationen.
+
+### T4 – offline
+
+Service workeren cachelagrer app-skallen og `questions.json` ved første onlinebesøg; øvrige sprog-/spørgsmålsfiler caches efter første hentning. `tests/offline.spec.js` loader appen online, venter på aktiv service worker, slår netværket fra og bekræfter, at både Dagens quiz og Træning åbner et spørgsmål. Der vises nu “Ny version – genindlæs” (engelsk ved engelsk UI), når en nyere service worker overtager. Testen simulerer offline i Chromium; kontrollér også gerne flytilstand på en fysisk telefon efter første onlinebesøg.

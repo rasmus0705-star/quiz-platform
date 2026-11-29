@@ -425,6 +425,10 @@ body.survival-near-record { animation: survival-warning-bg .65s ease-in-out infi
 [hidden] { display: none !important; }
 #toast:not(.show) { opacity: 0; pointer-events: none; }
 
+.sw-update-notice { position: fixed; z-index: 10001; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--tavle); color: var(--papir); box-shadow: 0 10px 32px #0008; }
+.sw-update-notice .btn { margin: 0; white-space: nowrap; }
+@media (max-width: 480px) { .sw-update-notice { width: calc(100vw - 24px); justify-content: space-between; } }
+
 /* Spørg løs */
 .team.turn { outline: 2px solid var(--guld); }
 .turnlbl { color: var(--daemp); margin: 4px 0 0; }

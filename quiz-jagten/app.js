@@ -2448,7 +2448,7 @@ async function init() {
   cleanPrivateStorage();
   setInterval(cleanPrivateStorage, 60 * 1000);
   window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  registerServiceWorker();
   try {
     const res = await fetch('questions.json', { cache: 'no-cache' });
     BANK_DA = await res.json();
@@ -2478,5 +2478,42 @@ async function init() {
   if (p.has('vaert')) return liveHostResumePrompt(p.get('vaert').toUpperCase().slice(0, 4));
   if (p.has('rum')) return liveJoin(p.get('rum').toUpperCase().slice(0, 4));
   home();
+}
+
+function showServiceWorkerUpdateNotice() {
+  let notice = document.getElementById('sw-update-notice');
+  if (notice) return;
+  notice = document.createElement('aside');
+  notice.id = 'sw-update-notice';
+  notice.className = 'sw-update-notice';
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live', 'polite');
+  const label = document.createElement('span');
+  label.textContent = quizLanguage === 'en' ? 'New version — reload to update.' : 'Ny version – genindlæs for at opdatere.';
+  const reload = document.createElement('button');
+  reload.type = 'button'; reload.className = 'btn primary';
+  reload.textContent = quizLanguage === 'en' ? 'Reload' : 'Genindlæs';
+  reload.addEventListener('click', () => location.reload());
+  notice.append(label, reload);
+  document.body.append(notice);
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  let firstControllerChange = !navigator.serviceWorker.controller;
+  const hadControllerAtStart = !firstControllerChange;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (firstControllerChange) firstControllerChange = false;
+    else showServiceWorkerUpdateNotice();
+  });
+  navigator.serviceWorker.register('sw.js').then(registration => {
+    if (registration.waiting && hadControllerAtStart) showServiceWorkerUpdateNotice();
+    registration.addEventListener('updatefound', () => {
+      const installing = registration.installing;
+      installing?.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && hadControllerAtStart) showServiceWorkerUpdateNotice();
+      });
+    });
+  }).catch(() => { });
 }
 init();

@@ -1040,7 +1040,7 @@ Point rundes til nærmeste 10.
 - [x] T1 Statistik uden cookies
 - [x] T2 Fejllog
 - [x] T3 GDPR
-- [ ] T4 Offline
+- [x] T4 Offline
 - [ ] T5 Kvalitet (Lighthouse)
 - [ ] T6 Versionering
 
