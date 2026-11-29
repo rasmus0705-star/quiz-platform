@@ -60,3 +60,4 @@
 - 2026-11-29 | F8.4 | Closed the payment item as explicitly deferred; the product remains free and no payment integration was added.
 - 2026-11-30 | Live setup QR | Added camera and image scanning for custom-quiz links; private edit links fill both code and owner key, while share links fill the code and leave the key for manual entry. Updated app version to v0.11.0 and shell cache to v68.
 - 2026-11-30 | Live join QR | Opening “Scan QR-kode” now requests camera access immediately; scanning the big-screen room QR takes the player straight to the name/language step with the room code filled in. Updated shell cache to v69.
+- 2026-11-30 | Live room setup guidance | Clarified that the optional 8-character code is only for Quiz Builder quizzes, distinguished its private QR from the live-room QR, and improved the validation message. Updated shell cache to v70.
