@@ -179,6 +179,12 @@ p.lead { color: var(--daemp); margin: 0; }
 .wide .board li { font-size: 1.4rem; padding: 16px 20px; }
 .teams { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .team { background: var(--tavle); border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+.team.has-counter { display: inline-flex; align-items: center; gap: 8px; }
+.team.has-counter > span { white-space: nowrap; }
+.counter-plus { min-width: 42px; min-height: 38px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 10px; background: #f2c94c1a; color: var(--guld); font: 900 .9rem Inter, sans-serif; cursor: pointer; }
+.counter-plus:hover,.counter-plus:focus-visible { border-color: var(--guld); background: #f2c94c30; }
+.manual-counter-option { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--daemp); }
+.manual-counter-option input { width: 20px; height: 20px; accent-color: var(--guld); }
 .team b { color: var(--guld); margin-left: 6px; }
 .toggle-team { padding: 14px; border-radius: 12px; border: 2px solid var(--tavle2); background: transparent; font-weight: 700; cursor: pointer; }
 .toggle-team[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: var(--nat); }

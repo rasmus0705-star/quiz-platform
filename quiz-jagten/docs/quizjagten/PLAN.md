@@ -772,6 +772,10 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 **Omfang:** Valgfri tæller pr. spiller (+1 ved tryk), når "med point og tur" er valgt.
 
+**Acceptkriterier**
+
+- [x] Værten kan slå en særskilt +1-tæller til og opdatere hver spillers score uden at ændre turen.
+
 ---
 
 ### F7 – Alene
@@ -1009,7 +1013,7 @@ Point rundes til nærmeste 10.
 - [ ] F5.4 Planlægger (senere)
 - [x] F6.1 Duel på én telefon
 - [x] F6.2 Udfordr en ven
-- [ ] F6.3 Spørg løs
+- [x] F6.3 Spørg løs
 - [ ] F7.1 Dagens quiz
 - [ ] F7.2 Træning
 - [ ] F7.3 Survival

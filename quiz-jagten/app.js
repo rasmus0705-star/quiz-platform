@@ -759,13 +759,16 @@ const playerRow = (p, i) => `<div class="row" style="margin-bottom:8px">
     .map(([v, l]) => `<option value="${v}" ${v === p.niv ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
 
 function spoergSetup() {
-  const saved = store.get('spoerg-sidst', []);
+  const savedState = store.get('spoerg-sidst', { players: [], manualCounter: false });
+  const saved = Array.isArray(savedState) ? savedState : (savedState.players || []);
+  const manualCounter = !Array.isArray(savedState) && !!savedState.manualCounter;
   render(`<div class="screen">${topbar()}<h1 class="title">Spørg løs</h1>
     <p class="lead">Du læser spørgsmålet højt, og der svares frit uden svarmuligheder. Kun du ser svaret.</p>
     ${setupFields({ count: false })}
     <div class="field"><span class="lbl">Spillere eller hold (valgfrit)</span>
       <div id="pl">${saved.map(playerRow).join('')}</div>
       <div class="row"><button class="btn" id="add">Tilføj spiller</button><button class="btn" id="rem">Fjern</button></div>
+      <label class="manual-counter-option"><input id="manual-counter" type="checkbox" ${manualCounter ? 'checked' : ''}> Vis +1-tæller ved hver spiller</label>
       <p class="hint">Uden spillere er der hverken tur eller point – bare spørgsmål og svar. Med spillere holder appen styr på, hvis tur det er, og hver kan have sin egen sværhedsgrad.</p></div>
     <button class="btn primary" id="go">Start</button></div>`);
   bindSetup();
@@ -777,12 +780,12 @@ function spoergSetup() {
       name: r.querySelector('input').value.trim() || `Spiller ${i + 1}`,
       niv: r.querySelector('select').value, score: 0, right: 0, asked: 0
     }));
-    store.set('spoerg-sidst', players.map(p => ({ name: p.name, niv: p.niv })));
-    spoergPlay(readSetup(), players);
+    store.set('spoerg-sidst', { players: players.map(p => ({ name: p.name, niv: p.niv })), manualCounter: $('#manual-counter').checked });
+    spoergPlay(readSetup(), players, $('#manual-counter').checked);
   };
 }
 
-function spoergPlay(s, players) {
+function spoergPlay(s, players, manualCounter = false) {
   const used = new Set(), scored = players.length > 0;
   let turn = 0, asked = 0;
   keepAwake();
@@ -796,7 +799,7 @@ function spoergPlay(s, players) {
     used.add(questionTextKey(q));
     rememberQuestions([q]);
     const board = scored ? `<div class="teams">${players.map((x, i) =>
-      `<span class="team ${i === turn ? 'turn' : ''}">${esc(x.name)}<b>${x.score}</b></span>`).join('')}</div>` : '';
+      `<span class="team ${i === turn ? 'turn' : ''} ${manualCounter ? 'has-counter' : ''}"><span>${esc(x.name)}<b class="score-value" id="score-value-${i}">${x.score}</b></span>${manualCounter ? `<button class="counter-plus" data-player="${i}" type="button" aria-label="Giv ${esc(x.name)} ét point">+1</button>` : ''}</span>`).join('')}</div>` : '';
     render(`<div class="screen">${topbar(scored ? '' : `Spørgsmål ${asked + 1}`)}${board}
       ${p ? `<p class="turnlbl">Spørgsmål til</p><h2 class="turnname">${esc(p.name)}</h2>` : ''}
       <div class="qmeta"><span>${esc(categoryName(q.kategori))}${scored ? ` · ${POINT[q.niveau]} ${quizLanguage === 'en' ? 'points' : 'point'}` : ''}</span>${dots(q.niveau)}</div>
@@ -805,6 +808,13 @@ function spoergPlay(s, players) {
       <div id="after"><button class="btn primary" id="show">Vis svar</button>
         <div class="row">${q.type === 'mc' ? '<button class="btn" id="hint">Hjælp: vis svarmuligheder</button>' : ''}<button class="btn" id="skip">Spring over</button></div></div>
       ${scored ? '<button class="btn ghost" id="end">Afslut og se stilling</button>' : ''}</div>`);
+
+    if (manualCounter) $$('.counter-plus').forEach(button => button.onclick = () => {
+      const playerIndex = Number(button.dataset.player), player = players[playerIndex];
+      if (!player) return;
+      player.score++;
+      const value = $(`#score-value-${playerIndex}`); if (value) value.textContent = String(player.score);
+    });
 
     let hint = false;
     if ($('#hint')) $('#hint').onclick = () => {

@@ -39,3 +39,4 @@
 - 2026-11-29 · F5.3 · Tilføjet resultatgrafik i PNG på 1080 × 1350 med Quizjagten-logo, dato, podie og fire højdepunkter; deles via Web Share API på telefoner og hentes som fil, når fildeling ikke er tilgængelig. Cache v49.
 - 2026-11-29 · F6.1 · Duel på én telefon viser nu farvekodet afleveringsskærm pr. spiller, kompakt tovtræk under spørgsmålene og animeret genafspilning af stillingsskiftene på slutskærmen; rematch beholder spillerne. Tilføjet live UI-test og cache v50.
 - 2026-11-29 · F6.2 · Venneudfordringer gemmer svartider og svar i linket; modtageren får vennefeedback efter hvert svar, slutstillingen genafspiller spørgsmålene med tovtræk, og resultatet kan deles som 1080 × 1080 PNG eller hentes. Cache v51.
+- 2026-11-29 · F6.3 · Tilføjet valgfri +1-tæller ved hver spiller i Spørg løs; point kan justeres uden at skifte tur, og indstillingen huskes til næste spil. Tilføjet UI-test og cache v52.
