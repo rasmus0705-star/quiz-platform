@@ -302,8 +302,16 @@ function rpc(fn, body) {
 }
 
 /* Svar lægges i kø (localStorage) og sendes samlet – virker også efter offline-spil */
+const TOPIC_PROGRESS_KEY = 'quizjagten-topic-progress-v1';
 function logAnswer(qid, ok) {
-  if (!SB_OK || CFG.LOG_SVAR === false || !qid) return;
+  if (!qid) return;
+  const question = ALL.find(item => item.id === qid);
+  if (question?.kategori) {
+    const progress = store.get(TOPIC_PROGRESS_KEY, []);
+    progress.push({ topic: question.kategori, ok: !!ok, at: Date.now() });
+    store.set(TOPIC_PROGRESS_KEY, progress.slice(-1800));
+  }
+  if (!SB_OK || CFG.LOG_SVAR === false) return;
   const queue = store.get('svar-ko', []);
   queue.push({ q: qid, ok: !!ok });
   store.set('svar-ko', queue.slice(-500));
@@ -634,9 +642,27 @@ function home() {
 }
 
 /* ---------- Træning ---------- */
+function trainingProgressSnapshot() {
+  const answers = store.get(TOPIC_PROGRESS_KEY, []), result = {};
+  for (const [topic, name] of Object.entries(KAT)) {
+    const recent = answers.filter(answer => answer.topic === topic).slice(-30);
+    const correct = recent.filter(answer => answer.ok).length, accuracy = recent.length ? Math.round(correct / recent.length * 100) : 0;
+    const level = recent.length < 5 ? 0 : accuracy >= 85 ? 2 : accuracy >= 60 ? 1 : 0;
+    result[topic] = { topic, name, attempts: recent.length, correct, accuracy, level, label: ['Begynder', 'Kender', 'Ekspert'][level] };
+  }
+  return result;
+}
+function trainingProgressMarkup(progress = trainingProgressSnapshot()) {
+  return `<div class="training-progress-grid">${Object.values(progress).map(item => {
+    const circumference = 2 * Math.PI * 27, offset = circumference * (1 - item.accuracy / 100);
+    return `<article class="training-topic level-${item.level}"><div class="training-ring"><svg viewBox="0 0 64 64" role="img" aria-label="${esc(item.name)}: ${item.accuracy}%"><circle class="ring-track" cx="32" cy="32" r="27"/><circle class="ring-value" cx="32" cy="32" r="27" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/><text x="32" y="36" text-anchor="middle">${item.attempts ? `${item.accuracy}%` : '–'}</text></svg></div><div><b>${esc(item.name)}</b><span>${item.label}</span><small>${item.attempts ? `${item.correct}/${item.attempts} rigtige · seneste ${item.attempts}` : 'Ingen svar endnu'}</small></div></article>`;
+  }).join('')}</div>`;
+}
 function traening() {
+  const progressBefore = trainingProgressSnapshot();
   render(`<div class="screen">${topbar()}<h1 class="title">Træning</h1>
     <p class="lead">Point efter sværhedsgrad: Let 1, Middel 2, Svær 3, Ekspert 5.</p>
+    <section class="training-progress"><h2>Dine fremskridt pr. emne</h2><p>Grundniveau starter efter fem svar. Kender: mindst 60 % rigtige. Ekspert: mindst 85 %.</p>${trainingProgressMarkup(progressBefore)}</section>
     ${setupFields()}<button class="btn primary" id="go">Start</button></div>`);
   bindSetup();
   $('#go').onclick = async () => {
@@ -651,8 +677,11 @@ function traening() {
       res.push(r);
     }
     const max = qs.reduce((a, q) => a + POINT[q.niveau], 0);
+    const progressAfter = trainingProgressSnapshot();
+    const improved = Object.keys(KAT).map(topic => progressAfter[topic]).filter(item => item.level > progressBefore[item.topic].level);
     render(`<div class="screen">${topbar()}<h1 class="title">Færdig</h1>
       <div class="big-score">${score}</div><p class="lead">af ${max} mulige point · ${res.filter(r => r.ok).length} af ${qs.length} rigtige</p>
+      <section class="training-progress training-progress-result"><h2>${improved.length ? 'Emner, der steg' : 'Dine fremskridt pr. emne'}</h2><p>${improved.length ? improved.map(item => `${esc(item.name)}: ${progressBefore[item.topic].label} → ${item.label}`).join(' · ') : 'Fortsæt med at øve – niveauerne opdateres ud fra dine seneste 30 svar pr. emne.'}</p>${trainingProgressMarkup(progressAfter)}</section>
       ${recap(res)}<button class="btn primary" id="again">Spil igen</button><button class="btn" data-home>Til forsiden</button></div>`);
     $('#again').onclick = traening;
   };

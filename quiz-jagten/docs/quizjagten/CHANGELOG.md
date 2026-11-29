@@ -41,3 +41,4 @@
 - 2026-11-29 · F6.2 · Venneudfordringer gemmer svartider og svar i linket; modtageren får vennefeedback efter hvert svar, slutstillingen genafspiller spørgsmålene med tovtræk, og resultatet kan deles som 1080 × 1080 PNG eller hentes. Cache v51.
 - 2026-11-29 · F6.3 · Tilføjet valgfri +1-tæller ved hver spiller i Spørg løs; point kan justeres uden at skifte tur, og indstillingen huskes til næste spil. Tilføjet UI-test og cache v52.
 - 2026-11-29 · F7.1 · Dagens ti spørgsmål er nu identiske på tværs af enheder og roterer deterministisk uden at blive ændret af lokal spørgehistorik; deling viser dagsstimen som `Quizjagten #N · X/10` og ti grønne/røde felter. Tilføjet to dagligquiztests og cache v53.
+- 2026-11-29 · F7.2 · Tilføjet lokal svarhistorik og ni SVG-ringe med andel rigtige og niveau fra seneste 30 svar pr. emne; afslutningen fremhæver emner, der er rykket et niveau op. Tilføjet to træningstests og cache v54.

@@ -793,6 +793,11 @@ Værten vælger 20, 45 eller 90 minutter og en blanding af spil, og Quizjagten f
 
 **Omfang:** Fremskridt for hvert af de 9 emner som radardiagram eller ringe (SVG, intet bibliotek). Niveauer – Begynder, Kender, Ekspert – ud fra svarprocenten i de seneste 30 svar pr. emne. Efter en træning vises, hvilke emner der steg.
 
+**Acceptkriterier**
+
+- [x] Ni SVG-ringe viser andel rigtige og niveau ud fra de seneste 30 lokale svar pr. emne.
+- [x] En træningsafslutning viser emner, hvor niveauet er steget.
+
 #### F7.3 Survival
 
 **Omfang:** Raket eller bjerg, hvor hvert rigtigt svar er et trin op. Rekorden vises som en streg på banen. Når man er 2 fra rekorden: hjerteslag-lyd og skiftende baggrund. Ved ny rekord: banner og konfetti. Game over-animation og en Igen-knap.
@@ -1020,7 +1025,7 @@ Point rundes til nærmeste 10.
 - [x] F6.2 Udfordr en ven
 - [x] F6.3 Spørg løs
 - [x] F7.1 Dagens quiz
-- [ ] F7.2 Træning
+- [x] F7.2 Træning
 - [ ] F7.3 Survival
 - [ ] F8.1 Quizbygger
 - [ ] F8.2 Afspilning af brugerquizzer

@@ -185,6 +185,26 @@ p.lead { color: var(--daemp); margin: 0; }
 .counter-plus:hover,.counter-plus:focus-visible { border-color: var(--guld); background: #f2c94c30; }
 .manual-counter-option { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--daemp); }
 .manual-counter-option input { width: 20px; height: 20px; accent-color: var(--guld); }
+.training-progress { margin: 18px 0 22px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--tavle); }
+.training-progress > h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.training-progress > p { margin: 0 0 14px; color: var(--daemp); font-size: .88rem; }
+.training-progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.training-topic { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px; border: 1px solid var(--border); border-radius: 13px; background: var(--bg); }
+.training-topic > div:last-child { display: grid; gap: 2px; min-width: 0; }
+.training-topic b,.training-topic span,.training-topic small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.training-topic b { font-size: .88rem; }
+.training-topic span { color: var(--daemp); font-size: .78rem; font-weight: 800; }
+.training-topic small { color: var(--daemp); font-size: .68rem; }
+.training-ring { flex: 0 0 54px; width: 54px; height: 54px; }
+.training-ring svg { width: 100%; height: 100%; overflow: visible; }
+.training-ring circle { fill: none; stroke-width: 6; }
+.training-ring .ring-track { stroke: #333746; }
+.training-ring .ring-value { stroke: var(--guld); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .5s ease; }
+.training-ring text { fill: var(--ink); font: 800 12px Inter, sans-serif; }
+.training-topic.level-1 .ring-value { stroke: #34c78b; }
+.training-topic.level-2 .ring-value { stroke: #55d48a; }
+.training-progress-result { margin-top: 20px; }
+@media (max-width: 620px) { .training-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .training-topic { padding: 7px; gap: 7px; } .training-ring { flex-basis: 44px; width: 44px; height: 44px; } .training-topic small { font-size: .62rem; } }
 .team b { color: var(--guld); margin-left: 6px; }
 .toggle-team { padding: 14px; border-radius: 12px; border: 2px solid var(--tavle2); background: transparent; font-weight: 700; cursor: pointer; }
 .toggle-team[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: var(--nat); }
