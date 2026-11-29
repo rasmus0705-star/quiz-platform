@@ -54,3 +54,4 @@
 - 2026-11-29 | T3 | Added 12-hour expiry for locally saved player/team names and room identity, startup cleanup for expired/legacy entries, and a Danish/English privacy note; bumped cache to v63.
 - 2026-11-29 | T4 | Added a reload notice when a service-worker update takes control, verified cached Dagens quiz and Træning with the network disabled, and bumped cache to v64.
 - 2026-11-29 | T5 | Lighthouse 13.6.0 accessibility reached 100 on home and scoreboard; added 192/512 PNG manifest icons, documented the retired PWA category, and bumped cache to v65.
+- 2026-11-29 | T6 | Added app version v0.9.0 in the footer and sent the same version with client error reports; bumped cache to v66.

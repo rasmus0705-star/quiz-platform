@@ -39,7 +39,7 @@
     fetch(`${config.url.replace(/\/$/, '')}/rest/v1/rpc/qj_log_error`, {
       method: 'POST', keepalive: true,
       headers: { apikey: config.key, Authorization: `Bearer ${config.key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_message: cleanMessage, p_stack: safeStack, p_url: location.pathname.slice(0, 240), p_ua_short: `${browser} ${major}`.trim().slice(0, 40), p_app_version: 'v62' })
+      body: JSON.stringify({ p_message: cleanMessage, p_stack: safeStack, p_url: location.pathname.slice(0, 240), p_ua_short: `${browser} ${major}`.trim().slice(0, 40), p_app_version: String(config.version || 'v0.9.0').slice(0, 20) })
     }).catch(() => {});
   }
   function installErrors() {

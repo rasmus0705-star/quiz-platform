@@ -1042,7 +1042,7 @@ Point rundes til nærmeste 10.
 - [x] T3 GDPR
 - [x] T4 Offline
 - [x] T5 Kvalitet (Lighthouse)
-- [ ] T6 Versionering
+- [x] T6 Versionering
 
 ---
 

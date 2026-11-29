@@ -107,3 +107,7 @@ Service workeren cachelagrer app-skallen og `questions.json` ved første onlineb
 ### T5 – Lighthouse og PWA-kontrol
 
 Målt 2026-11-29 med Lighthouse 13.6.0, desktop preset, mod den publicerede forside og scoreboard: tilgængelighed 100/100 på begge. Før rettelsen fik scoreboard 94 på grund af `landmark-one-main`; efter `<main>`-landmark blev lokal måling 100. Lighthouse fjernede PWA-kategorien i v12; den kan derfor ikke længere have en PWA-score. Se [Lighthouse v12-fjernelsen af PWA-kategorien](https://github.com/GoogleChrome/lighthouse/issues/15535) og [Chromes PWA/installability-vejledning](https://developer.chrome.com/docs/lighthouse/pwa/installable-manifest). PWA-delen kontrolleres separat: manifest med `start_url`, `standalone` og 192×192/512×512 PNG-ikoner, service worker samt bestået `tests/offline.spec.js`.
+
+### T6 – versionering
+
+Foderen viser `v0.9.0` fra `config.js`; klientfejlloggen bruger samme værdi. Service-worker-shellen er v66. Ved næste udgivelse skal `APP_VERSION`, changelog og shell-cache opdateres sammen.

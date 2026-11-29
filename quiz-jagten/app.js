@@ -648,6 +648,7 @@ function home() {
         <p>Nogle sp&oslash;rgsm&aring;l er oversat og bearbejdet fra <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>. Overs&aelig;ttelserne er redigeret.</p>
         <p><a href="https://psch.dk/?v=quiz" target="_blank" rel="noopener noreferrer">Sp&oslash;rgsm&aring;l er hentet fra psch.dk - Trivia Quizdatabase</a>.</p>
         <p class="privacy-note">Vi bruger ingen annoncecookies eller annoncetrackere. Spillernavne gemmes kun lokalt i op til 12 timer. Aggregeret statistik og tekniske fejl sendes til Supabase, som også behandler almindelige forbindelsesmetadata.</p>
+        <small class="app-version">Quizjagten ${esc(CFG.APP_VERSION || 'v0.9.0')}</small>
       </div>
     </footer>
   </div>`);
@@ -2444,7 +2445,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function init() {
-  window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, enabled: CFG.LOG_ANONYM_STATISTIK !== false, errors: CFG.LOG_CLIENT_ERRORS !== false });
+  window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, version: CFG.APP_VERSION || 'v0.9.0', enabled: CFG.LOG_ANONYM_STATISTIK !== false, errors: CFG.LOG_CLIENT_ERRORS !== false });
   cleanPrivateStorage();
   setInterval(cleanPrivateStorage, 60 * 1000);
   window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
