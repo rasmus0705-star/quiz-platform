@@ -1032,7 +1032,7 @@ Point rundes til nærmeste 10.
 - [x] F7.1 Dagens quiz
 - [x] F7.2 Træning
 - [x] F7.3 Survival
-- [ ] F8.1 Quizbygger
+- [x] F8.1 Quizbygger (uden login)
 - [ ] F8.2 Afspilning af brugerquizzer
 - [ ] F8.3 Grundlæggende moderation
 - [ ] F8.4 Betaling (senere)

@@ -1,6 +1,6 @@
-﻿'use strict';
-const CACHE = 'quizjagten-shell-v55';
-const SHELL = ['./', './index.html', './tv.html', './style.css', './config.js', './js/motion.js', './js/host-state.js', './js/live-presence.js', './js/tv-display.js', './js/answer-options.js', './js/timeline-core.js', './js/timeline-live.js', './app.js', './scoreboard.html', './questions.json', './timeline.json', './manifest.webmanifest', './icon.svg', './fonts/fonts.css', './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/inter-latin-700-normal.woff2', './fonts/syne-latin-700-normal.woff2', './fonts/syne-latin-800-normal.woff2'];
+'use strict';
+const CACHE = 'quizjagten-shell-v56';
+const SHELL = ['./', './index.html', './builder.html', './builder.css', './tv.html', './style.css', './config.js', './js/motion.js', './js/host-state.js', './js/live-presence.js', './js/tv-display.js', './js/answer-options.js', './js/timeline-core.js', './js/timeline-live.js', './js/custom-quiz-builder.js', './app.js', './scoreboard.html', './questions.json', './timeline.json', './manifest.webmanifest', './icon.svg', './fonts/fonts.css', './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/inter-latin-700-normal.woff2', './fonts/syne-latin-700-normal.woff2', './fonts/syne-latin-800-normal.woff2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

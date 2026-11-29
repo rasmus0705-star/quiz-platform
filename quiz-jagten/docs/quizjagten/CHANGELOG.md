@@ -43,3 +43,4 @@
 - 2026-11-29 · F7.1 · Dagens ti spørgsmål er nu identiske på tværs af enheder og roterer deterministisk uden at blive ændret af lokal spørgehistorik; deling viser dagsstimen som `Quizjagten #N · X/10` og ti grønne/røde felter. Tilføjet to dagligquiztests og cache v53.
 - 2026-11-29 · F7.2 · Tilføjet lokal svarhistorik og ni SVG-ringe med andel rigtige og niveau fra seneste 30 svar pr. emne; afslutningen fremhæver emner, der er rykket et niveau op. Tilføjet to træningstests og cache v54.
 - 2026-11-29 · F7.3 · Survival har nu raketbane med rekordlinje, diskret Web Audio-hjerteslag og pulserende baggrund tæt på rekorden, nyrekord-banner med konfetti samt game-over-animation og Igen-knap. Tilføjet to spilflowtests og cache v55.
+- 2026-11-29 · F8.1 · Tilføjet quizbygger med 5–30 multiple-choice-/årsspørgsmål, forhåndsvisning, kode/delelink, privat redigering og 90-dages forlængelse; svarnøgler skjules i offentligt opslag.

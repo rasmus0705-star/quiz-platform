@@ -596,6 +596,7 @@ function home() {
         </div></section>
         <section class="group"><h2>Selskab</h2><div class="modes">
           ${mode('timeline', '&#8987;', 'a3', 'Tidslinjen', 'Placér begivenheder sammen på en fælles tidslinje', !live)}
+          ${mode('builder', '&#9998;', 'a2', quizLanguage === 'en' ? 'Create your own quiz' : 'Lav din egen quiz', quizLanguage === 'en' ? 'Build a quiz for your group' : 'Lav en quiz til venner, skole eller fest')}
           ${mode('host', '&#9635;', 'a3', 'Live p&aring; storsk&aelig;rm', live ? 'Alle svarer p&aring; deres egen telefon' : 'Kr&aelig;ver Supabase-n&oslash;gler i config.js', !live)}
           ${mode('scan', '&#9646;', 'a1', quizLanguage === 'en' ? 'Scan QR code' : 'Scan QR-kode', quizLanguage === 'en' ? 'Scan directly here' : 'Scan koden direkte her', !live)}
           ${mode('join', '#', 'a2', 'Deltag i live-spil', 'Har du f&aring;et en kode?', !live)}
@@ -621,7 +622,7 @@ function home() {
       </div>
     </footer>
   </div>`);
-  const routes = { dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
+  const routes = { builder: () => { location.href = 'builder.html'; }, dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
   $('#quiz-language')?.addEventListener('change', event => {
     quizLanguage = event.target.value;
     document.documentElement.lang = quizLanguage;
