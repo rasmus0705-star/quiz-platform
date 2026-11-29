@@ -48,3 +48,4 @@
 - 2026-11-29 | F8.2 | Added standalone and live playback for user quizzes, server-checked answers, report buttons, and cache v58. Five targeted Playwright tests pass.
 - 2026-11-29 | F8.3 | Added blocked-word checks, a 10-quiz daily per-device limit, unique device reports, and automatic hiding at three reports; bumped cache to v59. Targeted browser and rollback-safe database checks pass.
 - 2026-11-29 | F8.2 security hardening | Live hosts now need the private owner key to load answer keys; the public code alone only serves answer-safe content.
+- 2026-11-29 | F9.1 | Added Quizmaster answer reveal, per-team tap scoring and long-press undo, two-team tug-of-war, multi-team mini standings, and a lead-change fanfare; bumped cache to v60. Two Playwright tests pass.

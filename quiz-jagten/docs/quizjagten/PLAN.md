@@ -1036,7 +1036,7 @@ Point rundes til nærmeste 10.
 - [x] F8.2 Afspilning af brugerquizzer
 - [x] F8.3 Grundlæggende moderation
 - [ ] F8.4 Betaling (senere)
-- [ ] F9.1 Quizmaster med visual
+- [x] F9.1 Quizmaster med visual
 - [ ] T1 Statistik uden cookies
 - [ ] T2 Fejllog
 - [ ] T3 GDPR

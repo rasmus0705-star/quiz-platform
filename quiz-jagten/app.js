@@ -1096,18 +1096,24 @@ function receiveChallenge(p) {
 
 /* ---------- Quizmaster (én skærm, læses op) ---------- */
 function quizmasterSetup() {
-  const saved = store.get('qm-hold', ['Hold 1', 'Hold 2']);
+  const en = quizLanguage === 'en';
+  const saved = store.get('qm-hold', en ? ['Team 1', 'Team 2'] : ['Hold 1', 'Hold 2']);
   render(`<div class="screen">${topbar()}<h1 class="title">Quizmaster</h1>
     <p class="lead">Du læser spørgsmålene op og giver point. Holdene skal ikke bruge telefon.</p>
     <div class="field"><span class="lbl">Hold</span><div id="teams">${saved.map((t, i) => teamInput(t, i)).join('')}</div>
     <div class="row"><button class="btn" id="add">Tilføj hold</button><button class="btn" id="rem">Fjern hold</button></div></div>
     ${setupFields({ defaultN: 15 })}<button class="btn primary" id="go">Start</button></div>`);
+  $('.lead').textContent = en ? 'Read questions aloud and award points. Teams do not need phones.' : 'L\u00e6s sp\u00f8rgsm\u00e5lene op og giv point. Holdene beh\u00f8ver ikke telefoner.';
   bindSetup();
   const teams = () => $$('#teams input');
-  $('#add').onclick = () => { if (teams().length < 8) $('#teams').insertAdjacentHTML('beforeend', teamInput(`Hold ${teams().length + 1}`, teams().length)); };
+  $('#teams').previousElementSibling.textContent = en ? 'Teams' : 'Hold';
+  $('#add').textContent = en ? 'Add team' : 'Tilf\u00f8j hold';
+  $('#rem').textContent = en ? 'Remove team' : 'Fjern hold';
+  teams().forEach((input, i) => input.setAttribute('aria-label', `${en ? 'Team' : 'Hold'} ${i + 1}`));
+  $('#add').onclick = () => { if (teams().length < 8) $('#teams').insertAdjacentHTML('beforeend', teamInput(`${en ? 'Team' : 'Hold'} ${teams().length + 1}`, teams().length, en)); };
   $('#rem').onclick = () => { if (teams().length > 1) teams().at(-1).remove(); };
   $('#go').onclick = () => {
-    const names = teams().map((t, i) => t.value.trim() || `Hold ${i + 1}`);
+    const names = teams().map((t, i) => t.value.trim() || `${en ? 'Team' : 'Hold'} ${i + 1}`);
     store.set('qm-hold', names);
     const qs = pickSet({ ...readSetup(), alle: true });
     if (!qs.length) return toast('Ingen spørgsmål passer – vælg flere emner');
@@ -1115,44 +1121,15 @@ function quizmasterSetup() {
     quizmasterPlay(names, qs);
   };
 }
-const teamInput = (v, i) => `<input type="text" maxlength="20" value="${esc(v)}" aria-label="Hold ${i + 1}" style="margin-bottom:8px">`;
+const teamInput = (v, i, english = false) => `<input type="text" maxlength="20" value="${esc(v)}" aria-label="${english ? 'Team' : 'Hold'} ${i + 1}" style="margin-bottom:8px">`;
+
 async function quizmasterPlay(names, qs) {
-  const score = names.map(() => 0);
-  keepAwake();
-  const board = () => `<div class="teams">${names.map((n, i) => `<span class="team">${esc(n)}<b>${score[i]}</b></span>`).join('')}</div>`;
-  for (let i = 0; i < qs.length; i++) {
-    const q = qs[i], { opts, correct } = optionsFor(q);
-    await new Promise(res => {
-      render(`<div class="screen wide">${topbar(`Spørgsmål ${i + 1} af ${qs.length}`, '', i / qs.length * 100)}${board()}
-        <div class="qmeta"><span>${esc(categoryName(q.kategori))} · ${POINT[q.niveau]} ${quizLanguage === 'en' ? 'points' : 'point'}</span>${dots(q.niveau)}</div>
-        <h2 class="question">${esc(q.spoergsmaal)}</h2>${opts.length ? tilesHtml(opts) : ''}
-        <div id="after"><button class="btn primary" id="show">Vis svar</button></div></div>`);
-      $$('.tile').forEach(t => t.disabled = true);
-      $('#show').onclick = () => {
-        markTiles(-1, correct);
-        $('#after').innerHTML = `${opts.length ? '' : `<div class="answer">${esc(q.korrekt)}</div>`}<p class="explain" style="margin-top:18px">${esc(q.forklaring)}</p>
-          <div class="field"><span class="lbl">Hvem svarede rigtigt?</span><div class="row" style="flex-wrap:wrap">
-          ${names.map((n, j) => `<button class="toggle-team" data-j="${j}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
-          <button class="btn primary" id="next">${i === qs.length - 1 ? 'Se vinderen' : 'Næste spørgsmål'}</button>${reportHtml()}`;
-        bindReport(q);
-        $$('.toggle-team').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
-        $('#next').onclick = () => {
-          $$('.toggle-team').forEach(b => {
-            const ok = b.getAttribute('aria-pressed') === 'true';
-            if (ok) score[+b.dataset.j] += POINT[q.niveau];
-            logAnswer(q.id, ok);
-          });
-          res();
-        };
-      };
-    });
-  }
-  releaseWake();
-  const order = names.map((n, i) => ({ n, s: score[i] })).sort((a, b) => b.s - a.s);
-  render(`<div class="screen wide">${topbar()}<h1 class="title">${esc(order[0].n)} vinder</h1>
-    <ol class="board">${order.map(o => `<li>${esc(o.n)}<span class="p">${o.s}</span></li>`).join('')}</ol>
-    <button class="btn primary" id="again">Nyt spil</button><button class="btn" data-home>Til forsiden</button></div>`);
-  $('#again').onclick = quizmasterSetup;
+  return window.QJQuizmaster.play({
+    names, questions: qs, points: POINT, optionsFor, categoryName,
+    logAnswer: (question, correct) => logAnswer(question.id, correct),
+    topbar, dots, render, keepAwake, releaseWake, reportHtml, bindReport,
+    language: quizLanguage, onAgain: quizmasterSetup, onHome: goHome, toast
+  });
 }
 
 /* ---------- Live (Kahoot-stil) med Supabase Realtime ---------- */
