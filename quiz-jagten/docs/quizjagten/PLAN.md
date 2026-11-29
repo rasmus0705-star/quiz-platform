@@ -856,7 +856,7 @@ Ikke nu – alt er gratis, indtil det viser sig at blive en succes.
 
 | ID | Opgave | Acceptkriterium |
 | --- | --- | --- |
-| T1 | **Statistik uden cookies:** hændelser i `qj_events` via RPC og en oversigt (spil startet og gennemført, frafald pr. skærm) | Ingen cookies og ingen persondata |
+| T1 | **Statistik uden cookies:** hændelser i `qj_events` via RPC og en oversigt (spil startet og gennemført, frafald pr. skærm) | Ingen cookies, navne, svar eller spiller-id’er; Supabases almindelige forbindelsesmetadata skal beskrives i privatlivsteksten |
 | T2 | **Fejllog:** `window.onerror` og `unhandledrejection` sendes til `qj_client_errors` via RPC (dubletter frasorteres, højst 20 pr. session) | Fejl kan slås op i Supabase |
 | T3 | **GDPR:** ingen brugerkonti for spillere; spillernavne gemmes kun i hukommelsen og i `localStorage` på enhederne (slettes efter 12 timer); kort privatlivstekst i footeren; ingen tredjeparts-trackere | Privatlivstekst findes |
 | T4 | **Offline:** service workeren cacher allerede app-skallen og `questions.json` (netværk først for spørgsmål). Afprøv og dokumentér, at Alene-tilstandene virker uden net, og tilføj en besked ved ny version: "Ny version – genindlæs" | Dagens quiz og Træning virker i flytilstand efter første besøg |
@@ -1037,7 +1037,7 @@ Point rundes til nærmeste 10.
 - [x] F8.3 Grundlæggende moderation
 - [ ] F8.4 Betaling (senere)
 - [x] F9.1 Quizmaster med visual
-- [ ] T1 Statistik uden cookies
+- [x] T1 Statistik uden cookies
 - [ ] T2 Fejllog
 - [ ] T3 GDPR
 - [ ] T4 Offline

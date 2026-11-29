@@ -13,6 +13,9 @@ window.QUIZ_CONFIG = {
   // false = send ikke svar-statistik til Supabase
   LOG_SVAR: true,
 
+  // Anonymiseret statistik uden cookies eller spilleridentifikatorer.
+  LOG_ANONYM_STATISTIK: true,
+
   // Sekunder pr. spørgsmål i live-spil (kan ændres i opsætningen)
   LIVE_SEKUNDER: 20
 };

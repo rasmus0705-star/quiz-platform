@@ -1,4 +1,4 @@
-﻿# Quizjagten
+# Quizjagten
 
 Quizjagten er en selvstændig webapp i GPS Jagten-repositoriet. Den kan installeres som PWA og spiller uden konto eller server. Supabase er valgfrit og bruges til live-spil, svarstatistik og fejlmeldinger.
 
@@ -76,3 +76,8 @@ Hvert spørgsmål har et id i formatet `abc-0001`, en kategori, niveau 1–4, `s
 ## Danske Trivia-spørgsmål
 
 571 spørgsmål fra [psch.dk - Trivia Quizdatabase](https://psch.dk/?v=quiz) er nu registreret i banken via API. Vi hentede 600 unikke API-id’er; 70 lå allerede i banken, 501 nye blev tilføjet, og 29 overlappende spørgsmål blev udeladt. Appens forside viser API’ets krævede kildeangivelse. API-nøglen gemmes ikke i projektet.
+
+
+## Anonym brugsstatistik
+
+T1 logger spilstart, gennemførelse og seneste skærm ved afbrudte spil. Der sendes ikke navn, svar, cookie eller spiller-id. Aggregeret oversigt: [stats.html](stats.html) (offentlige totaler, 7/30/90 dage). Statistik kan slås fra med LOG_ANONYM_STATISTIK: false i config.js. Supabase kan behandle almindelige forbindelsesmetadata ved API-kald; beskriv derfor denne telemetri i privatlivsteksten.

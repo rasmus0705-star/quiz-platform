@@ -178,6 +178,7 @@ function destroyScoreboard() {
 function render(html) {
   if (liveScoreboardFrame && app.contains(liveScoreboardFrame)) ensureScoreboardHost().append(liveScoreboardFrame);
   app.innerHTML = html;
+  window.QJAnalytics?.onRender(app);
   document.documentElement.lang = quizLanguage;
   localizeTree(app);
   const slot = $('#scoreboard-frame-slot');
@@ -187,6 +188,7 @@ function render(html) {
   $$('[data-home]').forEach(b => b.addEventListener('click', goHome));
 }
 function goHome() {
+  window.QJAnalytics?.abandon();
   if (cleanup) { try { cleanup(); } catch { } cleanup = null; }
   if (new URLSearchParams(location.search).has('vaert')) clearHostResumeUrl();
   destroyScoreboard();
@@ -633,8 +635,12 @@ function home() {
     BANK_MC = BANK.filter(q => q.type !== 'fri');
     home();
   });
-  $$('.mode').forEach(b => b.onclick = () => BANK.length || ['join'].includes(b.dataset.m) ? routes[b.dataset.m]() : toast('Der er ingen sp\u00f8rgsm\u00e5l endnu'));
-  $('.hero-cta').onclick = () => routes.dag();
+  $$('.mode').forEach(b => b.onclick = () => {
+    if (!(BANK.length || ['join'].includes(b.dataset.m))) return toast('Der er ingen sp\u00f8rgsm\u00e5l endnu');
+    window.QJAnalytics?.start(b.dataset.m);
+    routes[b.dataset.m]();
+  });
+  $('.hero-cta').onclick = () => { window.QJAnalytics?.start('dag'); routes.dag(); };
   const installBtn = $('#install');
   if (!isStandalone()) {
     installBtn.hidden = false;
@@ -2411,6 +2417,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function init() {
+  window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, enabled: CFG.LOG_ANONYM_STATISTIK !== false });
   window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try {

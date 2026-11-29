@@ -5,7 +5,7 @@
   let client = null;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const t = (language, da, en) => language === 'en' ? en : da;
-  function shell(language, content){document.documentElement.lang=language;root.innerHTML=`<div class="screen custom-quiz-play"><header class="top"><a class="home-logo" href="./" data-back>Quizjagten</a></header>${content}</div>`;root.querySelector('[data-back]')?.addEventListener('click',event=>{event.preventDefault();location.href='./index.html';});}
+  function shell(language, content){document.documentElement.lang=language;root.innerHTML=`<div class="screen custom-quiz-play"><header class="top"><a class="home-logo" href="./" data-back>Quizjagten</a></header>${content}</div>`;window.QJAnalytics?.onRender(root);root.querySelector('[data-back]')?.addEventListener('click',event=>{event.preventDefault();location.href='./index.html';});}
   async function supabase(){
     if(!baseConfig.SUPABASE_URL||!baseConfig.SUPABASE_ANON_KEY)throw new Error('Supabase is not configured.');
     if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';script.onload=resolve;script.onerror=()=>reject(new Error('Could not load Supabase.'));document.head.append(script);});}
