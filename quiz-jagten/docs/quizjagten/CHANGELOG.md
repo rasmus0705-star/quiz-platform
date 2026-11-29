@@ -32,3 +32,4 @@
 - 2026-11-29 · F4.4 · Tilføjet særskilt TV-visning med centreret vindue på 13 kort, tidsrums-minibjælke til større tidslinjer, spillerstatus, korrekte huller, forskudte svarmarkører, tællende årstal og kortflip; animationer respekterer reduceret bevægelse. Tilføjet enhedstests for vindues-/minibjælkelogik, og cache v44. Kildekortene i `tidslinje-kort-kilder.csv` bevares som `review` og bruges kun som live-data i testens isolerede fixture.
 
 - 2026-11-29 · F4.5 · Lodret tidslinjekortliste, trykflader på mindst 48 px, intervalbegrænset årstalsskyder, tydelig låsning og timeout-lås; service worker-cache v45.
+- 2026-11-29 · F4.4 rettelse · Ignorér forsinkede TV-afsløringsbeskeder efter kortets animation, så tidslinjen ikke går tilbage.

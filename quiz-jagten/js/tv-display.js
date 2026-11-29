@@ -16,12 +16,17 @@
 
   let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
   const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'];
-  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineProgressTimer=null;
+  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null;
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
   function renderTimeline(data,state){
-    const language=data.language==='en'?'en':'da',phase=state.phase,question=phase==='timeline-question',revealing=phase==='timeline-reveal',landed=phase==='timeline-landed',final=phase==='end';
+    const language=data.language==='en'?'en':'da';
+    const displayKey=JSON.stringify([state.round,state.card?.id]);
+    let phase=state.phase;
+    if(phase==='timeline-question')timelineLandedKey='';
+    if(phase==='timeline-reveal'&&timelineLandedKey===displayKey){state={...state,phase:'timeline-landed'};phase='timeline-landed';}
+    const question=phase==='timeline-question',revealing=phase==='timeline-reveal',landed=phase==='timeline-landed',final=phase==='end';
     els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;
     els.timeline.dataset.phase=revealing||landed?'reveal':question?'question':'final';
     const round=$('#tv-timeline-round');
@@ -73,7 +78,7 @@
         timelineTimers.push(setTimeout(()=>{if(sequence!==timelineFrame)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;window.QJTimelineLive.animateNumber(year,Number(state.card?.year),{duration:1100,reducedMotion:reduced,format:value=>value.toLocaleString(language==='en'?'en-US':'da-DK')});},Math.max(0,(answerCount-1)*120+450)));
         timelineTimers.push(setTimeout(()=>{if(sequence!==timelineFrame)return;renderTimeline({...data,state:{...state,phase:'timeline-landed'}});},Math.max(0,(answerCount-1)*120+450)+1850));
       }
-    }else if(landed)timelineDisplayKey=`${state.round}:${state.card?.id}`;
+    }else if(landed){timelineDisplayKey=displayKey;timelineLandedKey=displayKey;}
   }
   const pending=[];
   function makeQr(){
