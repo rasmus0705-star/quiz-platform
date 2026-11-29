@@ -15,6 +15,7 @@ window.QUIZ_CONFIG = {
 
   // Anonymiseret statistik uden cookies eller spilleridentifikatorer.
   LOG_ANONYM_STATISTIK: true,
+  LOG_CLIENT_ERRORS: true,
 
   // Sekunder pr. spørgsmål i live-spil (kan ændres i opsætningen)
   LIVE_SEKUNDER: 20

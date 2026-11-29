@@ -81,3 +81,5 @@ Hvert spørgsmål har et id i formatet `abc-0001`, en kategori, niveau 1–4, `s
 ## Anonym brugsstatistik
 
 T1 logger spilstart, gennemførelse og seneste skærm ved afbrudte spil. Der sendes ikke navn, svar, cookie eller spiller-id. Aggregeret oversigt: [stats.html](stats.html) (offentlige totaler, 7/30/90 dage). Statistik kan slås fra med LOG_ANONYM_STATISTIK: false i config.js. Supabase kan behandle almindelige forbindelsesmetadata ved API-kald; beskriv derfor denne telemetri i privatlivsteksten.
+
+Klientfejl kan ses i Supabase Table Editor under qj_client_errors; de slettes efter 30 dage. Fejllogning kan slås fra med LOG_CLIENT_ERRORS: false i config.js.

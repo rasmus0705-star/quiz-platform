@@ -2417,7 +2417,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function init() {
-  window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, enabled: CFG.LOG_ANONYM_STATISTIK !== false });
+  window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, enabled: CFG.LOG_ANONYM_STATISTIK !== false, errors: CFG.LOG_CLIENT_ERRORS !== false });
   window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try {

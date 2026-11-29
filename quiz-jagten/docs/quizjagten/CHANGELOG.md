@@ -50,3 +50,4 @@
 - 2026-11-29 | F8.2 security hardening | Live hosts now need the private owner key to load answer keys; the public code alone only serves answer-safe content.
 - 2026-11-29 | F9.1 | Added Quizmaster answer reveal, per-team tap scoring and long-press undo, two-team tug-of-war, multi-team mini standings, and a lead-change fanfare; bumped cache to v60. Two Playwright tests pass.
 - 2026-11-29 | T1 | Added anonymous start/completion/exit events, a public aggregate statistics page, 180-day retention, and cache v61; no player names, answers, cookies, or player IDs are sent.
+- 2026-11-29 | T2 | Added a restricted client-error RPC with 30-day retention, URL/token/email scrubbing, per-session deduplication and a 20-error cap; bumped cache to v62.

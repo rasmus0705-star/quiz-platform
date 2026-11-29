@@ -1038,7 +1038,7 @@ Point rundes til nærmeste 10.
 - [ ] F8.4 Betaling (senere)
 - [x] F9.1 Quizmaster med visual
 - [x] T1 Statistik uden cookies
-- [ ] T2 Fejllog
+- [x] T2 Fejllog
 - [ ] T3 GDPR
 - [ ] T4 Offline
 - [ ] T5 Kvalitet (Lighthouse)

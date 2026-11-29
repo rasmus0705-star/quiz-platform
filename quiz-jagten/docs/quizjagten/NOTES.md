@@ -91,3 +91,7 @@ When a quiz reaches three unique device reports, its status changes to hidden an
 ### T1 – anonym brugsstatistik
 
 `qj_events` indeholder kun eventtype, spiltype, tidspunkt og en valideret liste af små, ikke-identificerende egenskaber. Tabellen har RLS uden policies og ingen direkte klientrettigheder. Klienten skriver via `qj_log_event`; `qj_get_event_summary` returnerer kun samlede tal for højst 90 dage. Rækker ældre end 180 dage fjernes ved nye indsendelser. `stats.html` viser aggregerede totaler. Ingen navne, svar, cookies eller spiller-/session-id’er sendes. Supabase kan stadig behandle almindelige forbindelsesmetadata ved API-kald; privatlivsteksten skal oplyse om telemetrien.
+
+### T2 – fejllogning
+
+`qj_client_errors` accepterer kun fejl via `qj_log_error`; direkte tabeladgang er lukket med RLS. Klienten fjerner query/hash fra URL’er, redigerer e-mails, JWT-/hex-tokenværdier og token-lignende parametre fra fejltekst/stack, forkorter browserdata til navn + hovedversion og logger højst 20 unikke fejl pr. fanebladssession. Serveren begrænser længder og URL-felter og rydder rækker ældre end 30 dage ved nye indsendelser. Slå logningen fra med `LOG_CLIENT_ERRORS: false`. Smokehændelsen er slettet efter testen. Supabase kan behandle forbindelsesmetadata; nævn også fejltelemetri i privatlivsteksten.
