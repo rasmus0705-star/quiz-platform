@@ -1039,7 +1039,7 @@ Point rundes til nærmeste 10.
 - [x] F9.1 Quizmaster med visual
 - [x] T1 Statistik uden cookies
 - [x] T2 Fejllog
-- [ ] T3 GDPR
+- [x] T3 GDPR
 - [ ] T4 Offline
 - [ ] T5 Kvalitet (Lighthouse)
 - [ ] T6 Versionering

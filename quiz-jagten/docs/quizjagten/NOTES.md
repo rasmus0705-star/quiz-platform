@@ -95,3 +95,7 @@ When a quiz reaches three unique device reports, its status changes to hidden an
 ### T2 – fejllogning
 
 `qj_client_errors` accepterer kun fejl via `qj_log_error`; direkte tabeladgang er lukket med RLS. Klienten fjerner query/hash fra URL’er, redigerer e-mails, JWT-/hex-tokenværdier og token-lignende parametre fra fejltekst/stack, forkorter browserdata til navn + hovedversion og logger højst 20 unikke fejl pr. fanebladssession. Serveren begrænser længder og URL-felter og rydder rækker ældre end 30 dage ved nye indsendelser. Slå logningen fra med `LOG_CLIENT_ERRORS: false`. Smokehændelsen er slettet efter testen. Supabase kan behandle forbindelsesmetadata; nævn også fejltelemetri i privatlivsteksten.
+
+### T3 – lokal persondata og privatlivstekst
+
+Spillernavne i `navn`, `spoerg-sidst`, `duel-sidst` og `qm-hold` gemmes som tidsstemplede poster; ældre format slettes ved opstart. `qj-player-<kode>` indeholder navn, rumkode og spiller-id og får samme 12-timers udløb. Værtsresume (`qj-host-*`) havde allerede `savedAt` og 12 timers udløb. Udløbne poster ryddes ved appstart og hvert minut, mens appen er åben. Ingen spillerkonti eller tredjeparters annonce-/trackingpixels er indført. Footeren oplyser, at Supabase bruges til aggregeret statistik og tekniske fejl; Supabases forbindelsesmetadata skal stadig fremgå af privatlivsinformationen.

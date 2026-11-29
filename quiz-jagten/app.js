@@ -16,7 +16,7 @@ const KAT_EN = { historie: 'History', geografi: 'Geography', natur: 'Nature', sp
 const NIV = { 1: 'Let', 2: 'Middel', 3: 'Svær', 4: 'Ekspert' };
 const NIV_EN = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
 const UI_EN = {
-  'Hovedmenu':'Main menu','Til forsiden':'Go to home page','Sprog / Language':'Language','Vælg quizsprog':'Choose quiz language','Spiltyper':'Game modes','Sådan spiller du':'How to play','Kilder':'Sources','Hent app':'Get the app',
+  'Hovedmenu':'Main menu','Til forsiden':'Go to home page','Sprog / Language':'Language','Vælg quizsprog':'Choose quiz language','Spiltyper':'Game modes','Sådan spiller du':'How to play','Kilder':'Sources','Hent app':'Get the app','Vi bruger ingen annoncecookies eller annoncetrackere. Spillernavne gemmes kun lokalt i op til 12 timer. Aggregeret statistik og tekniske fejl sendes til Supabase, som også behandler almindelige forbindelsesmetadata.':'We use no advertising cookies or ad trackers. Player names are stored locally for up to 12 hours. Aggregate usage statistics and technical errors are sent to Supabase, which also processes standard connection metadata.',
   'Almen viden':'General knowledge','solo og selskab':'solo and group play','Velkommen til':'Welcome to','Spil alene eller sammen med vennerne. Vælg blandt':'Play solo or with friends. Choose from','spørgsmål i':'questions across','emner.':'categories.','Spil dagens quiz':'Play today’s quiz','Vælg spiltyper':'Choose a game mode','Alene eller sammen':'Solo or together','Hvad vil du spille?':'What would you like to play?','En quiz til enhver anledning':'A quiz for every occasion','Vælg en spiltype, og kom i gang med det samme.':'Choose a game mode and get started right away.','Alene':'Solo','To spillere':'Two players','Selskab':'Group play',
   'Dagens quiz':'Daily quiz','Klaret i dag: ':'Completed today: ','af':'of','rigtige':'correct','Samme 10 spørgsmål for alle i dag':'The same 10 questions for everyone today','Træning':'Practice','Vælg selv emner og sværhedsgrad':'Choose topics and difficulty','Ét forkert svar, og det er slut. Rekord: ':'One wrong answer and it’s over. Best: ','Spørg løs':'Read aloud','Læs op og svar frit – med eller uden point og tur':'Read questions aloud and answer freely, with or without points and turns','Duel på én telefon':'Pass-and-play duel','Send telefonen frem og tilbage':'Pass the phone back and forth','Udfordr en ven':'Challenge a friend','Send et link – I får de samme spørgsmål':'Send a link — you’ll get the same questions','Live på storskærm':'Live on the big screen','Alle svarer på deres egen telefon':'Everyone answers on their own phone','Tidslinjen':'Timeline','Placér begivenheder sammen på en fælles tidslinje':'Place events together on a shared timeline','Kræver Supabase-nøgler i config.js':'Requires Supabase keys in config.js','Deltag i live-spil':'Join a live game','Har du fået en kode?':'Have you received a code?','Quizmaster':'Quizmaster','Én læser op – ingen andre skærme':'One person reads aloud — no extra screens',
   'Let at komme i gang':'Easy to get started','Vælg et spil.':'Choose a game.','Find jeres svar.':'Find your answers.','Spil en hurtig quiz alene, send en udfordring til en ven, eller lav en quiz for hele selskabet. I kan vælge emner og sværhedsgrad, når spiltypen giver mulighed for det.':'Play a quick quiz solo, challenge a friend, or host a quiz for a group. Choose topics and difficulty when the game mode allows it.','Vælg spiltype':'Choose a game mode','Dagens quiz, duel, survival og meget mere.':'Daily quiz, duel, survival, and more.','Svar på spørgsmål':'Answer questions','Få point for hvert rigtigt svar.':'Earn points for every correct answer.','Spil igen eller del':'Play again or share','Udfordr vennerne, eller fortsæt sammen.':'Challenge friends or keep playing together.','Nogle spørgsmål er oversat og bearbejdet fra':'Some questions are translated and adapted from','under':'under','Oversættelserne er redigeret.':'Translations have been edited.','Spørgsmål er hentet fra psch.dk - Trivia Quizdatabase':'Questions sourced from psch.dk - Trivia Quizdatabase',
@@ -97,9 +97,34 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+  get(k, d) {
+    try {
+      const raw = localStorage.getItem(k); if (!raw) return d;
+      const value = JSON.parse(raw);
+      if (/^(navn|spoerg-sidst|duel-sidst|qm-hold)$/.test(k)) {
+        if (!value?._qjPrivate || !Number.isFinite(value.savedAt) || Date.now() - value.savedAt > 12 * 60 * 60 * 1000) { localStorage.removeItem(k); return d; }
+        return value.value;
+      }
+      return value;
+    } catch { return d; }
+  },
+  set(k, v) {
+    try {
+      const value = /^(navn|spoerg-sidst|duel-sidst|qm-hold)$/.test(k) ? { _qjPrivate: true, savedAt: Date.now(), value: v } : v;
+      localStorage.setItem(k, JSON.stringify(value));
+    } catch { }
+  }
 };
+function cleanPrivateStorage() {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (!/^(navn|spoerg-sidst|duel-sidst|qm-hold)$/.test(key || '') && !key?.startsWith('qj-player-')) continue;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if ((!key.startsWith('qj-player-') && !saved?._qjPrivate) || !Number.isFinite(saved?.savedAt) || Date.now() - saved.savedAt > 12 * 60 * 60 * 1000) localStorage.removeItem(key);
+    } catch { localStorage.removeItem(key); }
+  }
+}
 
 function ensureScoreboardHost() {
   if (!liveScoreboardHost) {
@@ -622,6 +647,7 @@ function home() {
       <a class="home-logo" href="#">Quizjagten</a><div>
         <p>Nogle sp&oslash;rgsm&aring;l er oversat og bearbejdet fra <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>. Overs&aelig;ttelserne er redigeret.</p>
         <p><a href="https://psch.dk/?v=quiz" target="_blank" rel="noopener noreferrer">Sp&oslash;rgsm&aring;l er hentet fra psch.dk - Trivia Quizdatabase</a>.</p>
+        <p class="privacy-note">Vi bruger ingen annoncecookies eller annoncetrackere. Spillernavne gemmes kun lokalt i op til 12 timer. Aggregeret statistik og tekniske fejl sendes til Supabase, som også behandler almindelige forbindelsesmetadata.</p>
       </div>
     </footer>
   </div>`);
@@ -2073,7 +2099,8 @@ function liveJoin(code = '') {
   if (code) {
     try {
       const saved = JSON.parse(localStorage.getItem(`qj-player-${code}`) || 'null');
-      if (saved?.playerId && saved?.name && saved?.roomCode === code) {
+      if (saved && (!Number.isFinite(saved.savedAt) || Date.now() - saved.savedAt > 12 * 60 * 60 * 1000)) localStorage.removeItem(`qj-player-${code}`);
+      if (saved?.playerId && saved?.name && saved?.roomCode === code && Number.isFinite(saved.savedAt) && Date.now() - saved.savedAt <= 12 * 60 * 60 * 1000) {
         livePlayer(code, saved.name, quizLanguage).catch(e => { toast(e.message); goHome(); });
         return;
       }
@@ -2167,7 +2194,7 @@ async function livePlayer(code, name, language = quizLanguage) {
   if (!id) id = crypto.randomUUID ? crypto.randomUUID().replaceAll('-', '') : Math.random().toString(36).slice(2, 18);
   sessionStorage.setItem('pid-v2', id);
   name = typeof savedIdentity?.name === 'string' && savedIdentity.name.trim() ? savedIdentity.name.trim().slice(0, 16) : name;
-  try { localStorage.setItem(identityKey, JSON.stringify({ playerId: id, name, roomCode: code })); } catch { }
+  try { localStorage.setItem(identityKey, JSON.stringify({ playerId: id, name, roomCode: code, savedAt: Date.now() })); } catch { }
   const leaveRoom = () => {
     try { localStorage.removeItem(identityKey); } catch { }
     history.replaceState(null, '', location.pathname);
@@ -2418,6 +2445,8 @@ window.addEventListener('appinstalled', () => {
 
 async function init() {
   window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, enabled: CFG.LOG_ANONYM_STATISTIK !== false, errors: CFG.LOG_CLIENT_ERRORS !== false });
+  cleanPrivateStorage();
+  setInterval(cleanPrivateStorage, 60 * 1000);
   window.QJHostState?.recent(); // Prune expired host recovery records on every app start.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try {
