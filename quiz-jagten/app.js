@@ -873,30 +873,40 @@ function duelSetup(prev) {
     duelPlay(cfg);
   };
 }
-function handoff(name, sub) {
+function handoff(name, sub, playerIndex) {
   return new Promise(res => {
-    render(`<div class="screen">${topbar()}<div class="handoff"><p>Giv telefonen til</p><h1>${esc(name)}</h1>
+    render(`<div class="screen handoff-screen player-${playerIndex}">${topbar()}<div class="handoff"><p>Giv telefonen til</p><h1>${esc(name)}</h1>
       <button class="btn primary" id="ready">Jeg er klar</button><p style="margin-top:16px">${esc(sub)}</p></div></div>`);
     $('#ready').onclick = res;
   });
 }
+function duelTugMarkup(names, score, history = []) {
+  const total = score[0] + score[1], position = Math.max(12, Math.min(88, 50 + (total ? (score[0] - score[1]) / total * 38 : 0)));
+  const track = (scores, index, replay = false) => {
+    const sum = scores[0] + scores[1], end = Math.max(12, Math.min(88, 50 + (sum ? (scores[0] - scores[1]) / sum * 38 : 0)));
+    return `<div class="duel-tug-track ${replay ? 'duel-replay-track' : ''}"><span class="duel-tug-mid"></span><i class="duel-tug-rope" ${replay ? `style="--duel-end:${end}%;--duel-delay:${index * 100}ms"` : `style="left:${position}%"`}></i></div>`;
+  };
+  return `<section class="duel-tug" aria-label="${esc(names[0])} ${score[0]} – ${score[1]} ${esc(names[1])}"><div class="duel-tug-names"><span>${esc(names[0])}<b>${score[0]}</b></span><small>mod</small><span>${esc(names[1])}<b>${score[1]}</b></span></div>${track(score, 0)}${history.length ? `<div class="duel-replay" aria-label="Genafspilning af tovtrækket"><h2>Sådan gik tovtrækket</h2>${history.map((item, index) => `<div class="duel-replay-turn"><span>${esc(names[item.player])}</span>${track(item.score, index, true)}<b>${item.score[0]}–${item.score[1]}</b></div>`).join('')}</div>` : ''}</section>`;
+}
 async function duelPlay(cfg) {
-  const R = +cfg.rounds, score = [0, 0], used = new Set();
+  const R = +cfg.rounds, score = [0, 0], used = new Set(), history = [];
   for (let r = 0; r < R; r++) {
     for (let p = 0; p < 2; p++) {
-      await handoff(cfg.names[p], `Runde ${r + 1} af ${R} · ${score[0]}–${score[1]}`);
+      await handoff(cfg.names[p], `Runde ${r + 1} af ${R} · ${score[0]}–${score[1]}`, p);
       const niv = cfg.nivs[p] === 'mix' ? levelsFor(R)[r] : +cfg.nivs[p];
       const q = pick({ niv, n: 1, exclude: used })[0] || pick({ n: 1, exclude: used })[0];
       if (!q) { toast('Ikke flere spørgsmål'); break; }
       used.add(q.id);
       used.add(questionTextKey(q));
       rememberQuestions([q]);
-      const res = await ask(q, { head: topbar(`${esc(cfg.names[p])} · runde ${r + 1}`, `${score[0]}–${score[1]}`) });
+      const res = await ask(q, { head: `${topbar(`${esc(cfg.names[p])} · runde ${r + 1}`, `${score[0]}–${score[1]}`)}${duelTugMarkup(cfg.names, score)}` });
       if (res.ok) score[p]++;
+      history.push({ player: p, score: [...score] });
     }
   }
   const winner = score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1;
-  render(`<div class="screen">${topbar()}<h1 class="title">${winner === null ? 'Uafgjort' : `${esc(cfg.names[winner])} vinder`}</h1>
+  render(`<div class="screen duel-final">${topbar()}<h1 class="title">${winner === null ? 'Uafgjort' : `${esc(cfg.names[winner])} vinder`}</h1>
+    ${duelTugMarkup(cfg.names, score, history)}
     <div class="versus"><div><div class="s">${score[0]}</div><div class="n">${esc(cfg.names[0])}</div></div><div class="vs">mod</div>
     <div><div class="s">${score[1]}</div><div class="n">${esc(cfg.names[1])}</div></div></div>
     <button class="btn primary" id="again">Omkamp</button><button class="btn" id="setup">Ret indstillinger</button><button class="btn" data-home>Til forsiden</button></div>`);

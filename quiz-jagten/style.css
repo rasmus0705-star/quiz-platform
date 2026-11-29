@@ -185,6 +185,31 @@ p.lead { color: var(--daemp); margin: 0; }
 .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 8px; margin: 24px 0; }
 .versus .n { font-weight: 700; } .versus .s { font-size: 3.2rem; font-weight: 800; color: var(--guld); line-height: 1; }
 .versus .vs { color: var(--daemp); }
+.duel-tug { margin: 12px 0 20px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--tavle); }
+.duel-tug-names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: .9rem; font-weight: 800; }
+.duel-tug-names span { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.duel-tug-names span:last-child { flex-direction: row-reverse; }
+.duel-tug-names span b { color: var(--guld); }
+.duel-tug-names small { color: var(--daemp); }
+.duel-tug-track { position: relative; height: 14px; margin: 11px 2px 2px; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg, #e94b59 0 49.5%, #353848 49.5% 50.5%, #398ee5 50.5%); }
+.duel-tug-mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #fff9; }
+.duel-tug-rope { position: absolute; left: 50%; top: 50%; width: 18px; height: 22px; border: 3px solid #f7f4ed; border-radius: 6px; background: var(--guld); transform: translate(-50%, -50%); transition: left .45s cubic-bezier(.2,.8,.2,1); }
+.duel-final .duel-tug { margin: 1rem auto; }
+.duel-replay { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.duel-replay h2 { margin: 0 0 10px; font-size: 1rem; text-align: left; }
+.duel-replay-turn { display: grid; grid-template-columns: minmax(64px, .7fr) minmax(100px, 2fr) 52px; align-items: center; gap: 8px; margin: 6px 0; color: var(--daemp); font-size: .78rem; }
+.duel-replay-turn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duel-replay-turn > b { color: var(--ink); text-align: right; }
+.duel-replay-track { height: 8px; margin: 0; overflow: visible; background: linear-gradient(90deg, #e94b59 0 49.5%, #353848 49.5% 50.5%, #398ee5 50.5%); }
+.duel-replay-track .duel-tug-rope { left: 50%; width: 12px; height: 16px; animation: duel-pull .5s cubic-bezier(.2,.8,.2,1) var(--duel-delay) both; }
+@keyframes duel-pull { to { left: var(--duel-end); } }
+.handoff-screen.player-0 { background: radial-gradient(ellipse at 50% 35%, #651f3b, #10121b 72%); }
+.handoff-screen.player-1 { background: radial-gradient(ellipse at 50% 35%, #173e78, #10121b 72%); }
+.handoff-screen.player-0 .handoff h1 { color: #ff6b91; }
+.handoff-screen.player-1 .handoff h1 { color: #73b4ff; }
+.handoff-screen.player-0 .handoff .btn.primary { background: #f15376; }
+.handoff-screen.player-1 .handoff .btn.primary { background: #428fe8; }
+@media (prefers-reduced-motion: reduce) { .duel-tug-rope { transition: none; } .duel-replay-track .duel-tug-rope { animation: none; left: var(--duel-end); } }
 .cmp { width: 100%; border-collapse: collapse; margin: 18px 0; }
 .cmp td, .cmp th { padding: 10px 6px; border-top: 1px solid var(--tavle2); text-align: center; }
 .cmp td:first-child, .cmp th:first-child { text-align: left; }
