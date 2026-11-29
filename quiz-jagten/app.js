@@ -286,7 +286,7 @@ function optionsFor(q, rnd = Math.random) {
   const result = window.QJAnswerOptions.forQuestion(q, quizLanguage, rnd);
   return { opts: result.options, correct: result.correct, order: result.order };
 }
-const categoryName = key => (quizLanguage === 'en' ? KAT_EN : KAT)[key] || key;
+const categoryName = key => key === 'brugerquiz' ? (quizLanguage === 'en' ? 'User-created' : 'Lavet af en bruger') : (quizLanguage === 'en' ? KAT_EN : KAT)[key] || key;
 const difficultyName = level => (quizLanguage === 'en' ? NIV_EN : NIV)[level];
 const numberLocale = () => quizLanguage === 'en' ? 'en-GB' : 'da-DK';
 
@@ -596,6 +596,7 @@ function home() {
         </div></section>
         <section class="group"><h2>Selskab</h2><div class="modes">
           ${mode('timeline', '&#8987;', 'a3', 'Tidslinjen', 'Placér begivenheder sammen på en fælles tidslinje', !live)}
+          ${mode('custom-play', '&#9654;', 'a1', quizLanguage === 'en' ? 'Play a quiz by code' : 'Spil med en quizkode', quizLanguage === 'en' ? 'Play a community quiz solo' : 'Spil en brugerquiz alene')}
           ${mode('builder', '&#9998;', 'a2', quizLanguage === 'en' ? 'Create your own quiz' : 'Lav din egen quiz', quizLanguage === 'en' ? 'Build a quiz for your group' : 'Lav en quiz til venner, skole eller fest')}
           ${mode('host', '&#9635;', 'a3', 'Live p&aring; storsk&aelig;rm', live ? 'Alle svarer p&aring; deres egen telefon' : 'Kr&aelig;ver Supabase-n&oslash;gler i config.js', !live)}
           ${mode('scan', '&#9646;', 'a1', quizLanguage === 'en' ? 'Scan QR code' : 'Scan QR-kode', quizLanguage === 'en' ? 'Scan directly here' : 'Scan koden direkte her', !live)}
@@ -622,7 +623,7 @@ function home() {
       </div>
     </footer>
   </div>`);
-  const routes = { builder: () => { location.href = 'builder.html'; }, dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
+  const routes = { 'custom-play': () => window.QJCustomQuizPlay.entry({ language: quizLanguage }), builder: () => { location.href = 'builder.html'; }, dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
   $('#quiz-language')?.addEventListener('change', event => {
     quizLanguage = event.target.value;
     document.documentElement.lang = quizLanguage;
@@ -1249,6 +1250,37 @@ async function shareEveningResult(evening, language = 'da') {
   link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
 }
+async function loadCustomQuizForHost(code) {
+  const sb = await sbClient();
+  const { data, error } = await sb.rpc('qj_get_custom_quiz_for_host', { p_code: code });
+  if (error) throw error;
+  const quiz = Array.isArray(data) ? data[0] : data;
+  if (!quiz?.questions?.length) throw new Error(quizLanguage === 'en' ? 'Quiz code not found or expired.' : 'Quizkoden findes ikke eller er udl\u00f8bet.');
+  return quiz;
+}
+function customQuizQuestions(quiz) {
+  return quiz.questions.map((item, index) => {
+    let question, correct, wrong;
+    if (item.type === 'year') {
+      question = `${quizLanguage === 'en' ? 'In which year did this happen?' : 'I hvilket \u00e5r skete dette?'} ${item.event}`;
+      correct = String(item.year);
+      const year = Number(item.year);
+      wrong = [-1, 1, -3, 3, -10, 10].map(offset => String(year + offset)).filter(value => Number(value) > 0 && value !== correct).slice(0, 3);
+    } else {
+      question = item.question;
+      correct = item.options[Number(item.correctIndex)];
+      wrong = item.options.filter((_, optionIndex) => optionIndex !== Number(item.correctIndex));
+    }
+    return { id: `user-${quiz.code}-${index + 1}`, kategori: 'brugerquiz', niveau: 1, spoergsmaal: question, korrekt: correct, forkertes: wrong, forklaring: item.explanation || '' };
+  });
+}
+async function submitCustomQuizReport(code, reason, language = quizLanguage) {
+  const comment = prompt(language === 'en' ? 'Optional: briefly describe the problem (max 500 characters).' : 'Beskriv kort problemet (valgfrit, h?jst 500 tegn).', '') || '';
+  if (comment.length > 500) throw new Error(language === 'en' ? 'The comment is too long.' : 'Kommentaren er for lang.');
+  const sb = await sbClient();
+  const { error } = await sb.rpc('qj_report_custom_quiz', { p_code: code, p_reason: reason, p_comment: comment });
+  if (error) throw error;
+}
 function createLiveGameId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   if (!CFG.SUPABASE_URL) return liveMissing();
@@ -1256,6 +1288,7 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   render(`<div class="screen">${topbar()}<h1 class="title">Live på storskærm</h1>
     <p class="lead">Vis denne skærm på TV eller computer. Deltagerne svarer på deres egen telefon – hurtige svar giver flest point.</p>
     ${pairCode?`<p class="resume-host-card">Forbundet med TV-kode <strong>${esc(pairCode)}</strong>. Start spillet for at vise det på TV’et.</p>`:''}
+    <div class="field"><label class="lbl" for="custom-quiz-code">${quizLanguage==='en'?'Custom quiz code (optional)':'Brugerquizkode (valgfri)'}</label><input id="custom-quiz-code" class="code" type="text" maxlength="8" placeholder="AB12CD34" autocomplete="off"><small class="hint">${quizLanguage==='en'?'Enter a quiz code to use that quiz in this room.':'Indtast en quizkode for at bruge den i dette rum.'}</small></div>
     <div class="field"><label class="lbl" for="live-game-type">Spiltype</label><select id="live-game-type"><option value="quiz" ${selectedGameType === 'quiz' ? 'selected' : ''}>Quiz</option><option value="timeline" ${selectedGameType === 'timeline' ? 'selected' : ''}>Tidslinjen</option></select><p class="hint" id="timeline-readiness"></p></div>
     ${setupFields({ defaultN: 15 })}
     <div class="field"><label class="lbl" for="board-frequency">${quizLanguage==='en'?'Show standings after':'Vis stilling efter'}</label><small class="hint">${quizLanguage==='en'?'Choose how often the live scoreboard appears between questions.':'Vælg hvor ofte pointtavlen vises efter spørgsmål.'}</small><select id="board-frequency"><option value="1">${quizLanguage==='en'?'Every question':'Hvert spørgsmål'}</option><option value="2">${quizLanguage==='en'?'Every 2 questions':'Hvert 2. spørgsmål'}</option><option value="3">${quizLanguage==='en'?'Every 3 questions':'Hvert 3. spørgsmål'}</option></select></div>
@@ -1282,8 +1315,22 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
   $('#live-game-type').onchange = updateGameType;
   updateGameType();
   $('#board-frequency').value=String(store.get('quizjagten-board-frequency',1));
-  $('#go').onclick = () => {
+  $('#go').onclick = async () => {
     const s = readSetup(); s.sek = +segVal('sek'); s.autoNext = $('#auto-next').checked; s.phoneQuestionText=$('#phone-question-text').checked; s.boardFrequency=Number($('#board-frequency').value)||1;store.set('quizjagten-board-frequency',s.boardFrequency);
+    const customCode = $('#custom-quiz-code').value.trim().toUpperCase();
+    if (customCode) {
+      if (!/^[A-F0-9]{8}$/.test(customCode)) return toast(quizLanguage === 'en' ? 'Enter the eight-character quiz code.' : 'Skriv den otte tegn lange quizkode.');
+      try {
+        const customQuiz = await loadCustomQuizForHost(customCode);
+        s.qs = customQuizQuestions(customQuiz);
+        s.customQuizCode = customQuiz.code;
+        s.customQuizTitle = customQuiz.title;
+        s.gameType = 'quiz';
+        s.gameId = createLiveGameId();
+        liveHost(s, null, pairCode).catch(e => { toast(e.message); goHome(); });
+      } catch (error) { toast(error.message || (quizLanguage === 'en' ? 'Could not load the quiz.' : 'Quizzen kunne ikke hentes.')); }
+      return;
+    }
     s.gameType = $('#live-game-type').value;
     if (s.gameType === 'timeline') {
       const anchors = window.QJTimelineCore.pickAnchors(TIMELINE);
@@ -1389,7 +1436,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   cleanup = () => { clearInterval(tick); clearInterval(presenceTimer); clearTimeout(autoTimer); clearTimeout(introTimer); clearTimeout(podiumTimer); clearTimeout(controlsTimer); testBotTimers.forEach(timer => { clearInterval(timer.heartbeat); clearTimeout(timer.answer); }); testBotTimers.clear(); document.removeEventListener('keydown',onHostKey); document.removeEventListener('mousemove',showControls); document.body.classList.remove('live-controls-hidden'); if(liveDisplayBroadcast)liveDisplayBroadcast=null; sb.removeChannel(ch); };
 
   const send = payload => {ch.send({ type: 'broadcast', event: 'state', payload });broadcastDisplayState(payload);};
-  const publicState = () => st.phase === 'q' ? { ...st, remaining: st.paused?Math.max(0,st.remaining||0):Math.max(0, st.deadline - Date.now()) } : st.phase === 'timeline-question' ? timelinePublic() : st;
+  const publicState = () => { const state = st.phase === 'q' ? { ...st, remaining: st.paused?Math.max(0,st.remaining||0):Math.max(0, st.deadline - Date.now()) } : st.phase === 'timeline-question' ? timelinePublic() : st; return s.customQuizCode ? { ...state, customQuizCode: s.customQuizCode, customQuizTitle: s.customQuizTitle } : state; };
   const timelineLabel = card => quizLanguage === 'en' ? (card.event_en || card.event) : card.event;
   function eveningData() {
     if (!s.evening || typeof s.evening !== 'object') s.evening = { gamesPlayed: 0, totals: {}, players: {}, fastest: null, longestStreak: null, exactYears: {}, closestMiss: null, completedGameIds: [] };
@@ -1580,7 +1627,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     let nextQuestions = pickSet({ ...s, exclude: previous });
     if (nextQuestions.length < s.n) nextQuestions = pickSet({ ...s, exclude: new Set() });
     if (!nextQuestions.length) return toast(quizLanguage === 'en' ? 'No questions are available for this game.' : 'Der er ingen spørgsmål til dette spil.');
-    s.gameType = 'quiz'; s.qs = nextQuestions; s.gameId = createLiveGameId(); delete s.timelineDeck; delete s.timelineAnchors; delete s.timelineNotReady;
+    s.gameType = 'quiz'; s.qs = nextQuestions; s.gameId = createLiveGameId(); delete s.customQuizCode; delete s.customQuizTitle; delete s.timelineDeck; delete s.timelineAnchors; delete s.timelineNotReady;
     rememberQuestions(nextQuestions); resetSameRoomScores(); st = { phase: 'lobby' }; send(st); startIntro(0);
   }
   function showNextGameMenu() {
@@ -1980,8 +2027,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     for (const [id, player] of Object.entries(players)) if (!player.online) delete players[id];
     if (!online().length) return toast(quizLanguage === 'en' ? 'No players are connected.' : 'Der er ingen tilsluttede deltagere.');
     const previous = new Set(s.qs.map(q => q.id));
-    let nextQuestions = pickSet({ ...s, exclude: previous });
-    if (nextQuestions.length < s.qs.length) nextQuestions = pickSet(s);
+    let nextQuestions = s.customQuizCode ? s.qs.slice() : pickSet({ ...s, exclude: previous });
+    if (!s.customQuizCode && nextQuestions.length < s.qs.length) nextQuestions = pickSet(s);
     if (!nextQuestions.length) return toast(quizLanguage === 'en' ? 'No questions are available for this game.' : 'Der er ingen spørgsmål til dette spil.');
     s.qs = nextQuestions;
     s.gameId = createGameId();
@@ -2320,7 +2367,14 @@ async function livePlayer(code, name, language = quizLanguage) {
       const deadline = Date.now() + (s.remaining ?? s.sek * 1000);
       answerDeadline = deadline;
       render(`<div class="screen live-phone-question">${topbar(`${s.qi + 1} af ${s.total}`, '<span class="timer" id="t"></span>')}
-        ${s.phoneQuestionText===false?'':`<h2 class="question" style="font-size:1.25rem">${esc(s.text)}</h2>`}${tilesHtml(s.opts, 'big')}</div>`);
+        ${s.customQuizCode ? `<p class="home-kicker">${language === 'en' ? 'USER-CREATED QUIZ' : 'LAVET AF EN BRUGER'}</p>` : ''}
+        ${s.phoneQuestionText===false?'':`<h2 class="question" style="font-size:1.25rem">${esc(s.text)}</h2>`}${tilesHtml(s.opts, 'big')}
+        ${s.customQuizCode ? `<section class="custom-report live-custom-report"><p>${language === 'en' ? 'Something wrong with this quiz?' : 'Noget galt med quizzen?'}</p><div class="row"><button class="btn" data-live-report="error">${language === 'en' ? 'Report an error' : 'Meld fejl'}</button><button class="btn" data-live-report="inappropriate">${language === 'en' ? 'Inappropriate content' : 'Upassende indhold'}</button></div><small id="live-report-status" role="status"></small></section>` : ''}</div>`);
+      $$('[data-live-report]').forEach(button => button.onclick = async () => {
+        const status = $('#live-report-status'); button.disabled = true;
+        try { await submitCustomQuizReport(s.customQuizCode, button.dataset.liveReport, language); if (status) status.textContent = language === 'en' ? 'Thanks, your report was received.' : 'Tak, vi har modtaget din melding.'; }
+        catch (error) { if (status) status.textContent = error.message || (language === 'en' ? 'Could not send the report.' : 'Meldingen kunne ikke sendes.'); button.disabled = false; }
+      });
       const upd = () => { const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); if ($('#t')) $('#t').textContent = left; if (!left) { clearInterval(tick); $$('.tile').forEach(t => t.disabled = true); } };
       upd(); tick = setInterval(upd, 250);
       $$('.tile').forEach(b => b.onclick = () => {
@@ -2399,6 +2453,7 @@ async function init() {
   BANK_MC = BANK.filter(q => q.type !== 'fri');
   document.title = CFG.APP_NAVN;
   const p = new URLSearchParams(location.search);
+  if (p.has('egen')) return window.QJCustomQuizPlay.play(p.get('egen'), { language: quizLanguage, onHome: goHome });
   if (p.has('duel')) return receiveChallenge(p);
   if (p.has('styr')) return liveHostSetup(p.get('styr').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));
   if (p.has('vaert')) return liveHostResumePrompt(p.get('vaert').toUpperCase().slice(0, 4));

@@ -47,3 +47,23 @@ test('home exposes Quiz Builder as its own menu item', async ({ page }) => {
   await page.locator('.mode[data-m="builder"]').click();
   await expect(page).toHaveURL(/builder\.html$/);
 });
+
+test('shared quiz hides the answer until a player submits, then checks it and accepts reports', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.supabase={createClient:()=>({rpc:async(name,args)=>{window.__playCalls=window.__playCalls||[];window.__playCalls.push({name,args});if(name==='qj_get_custom_quiz')return {data:{code:'DEADBEEF',title:'Familiequiz',questions:[{type:'choice',question:'Hovedstad i Danmark?',options:['Aarhus','København','Odense','Aalborg'],explanation:'København er hovedstaden.'}]},error:null};if(name==='qj_check_custom_quiz_answer')return {data:{correct:args.p_answer==='1',expected:'København',explanation:'København er hovedstaden.'},error:null};if(name==='qj_report_custom_quiz')return {data:1,error:null};return {data:null,error:{message:'Unexpected RPC '+name}}}})};`
+  }));
+  await page.goto('/?egen=DEADBEEF');
+  await expect(page.locator('.custom-user-label')).toContainText('Lavet af en bruger');
+  await page.getByRole('button', { name: 'Start quizzen' }).click();
+  await expect(page.locator('.question')).toContainText('Hovedstad i Danmark?');
+  let calls = await page.evaluate(() => window.__playCalls);
+  expect(calls.map(call => call.name)).toEqual(['qj_get_custom_quiz']);
+  await page.getByRole('button', { name: 'København' }).click();
+  await expect(page.locator('.verdict')).toContainText('Rigtigt');
+  await page.getByRole('button', { name: 'Meld fejl' }).click();
+  await expect(page.locator('.custom-report-status')).toContainText('Tak, vi har modtaget');
+  calls = await page.evaluate(() => window.__playCalls);
+  expect(calls.map(call => call.name)).toEqual(['qj_get_custom_quiz', 'qj_check_custom_quiz_answer', 'qj_report_custom_quiz']);
+  expect(calls[1].args).toMatchObject({ p_code: 'DEADBEEF', p_question_index: 0, p_answer: '1' });
+});

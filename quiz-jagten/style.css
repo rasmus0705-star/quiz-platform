@@ -690,3 +690,27 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .evening-phone-highlights li span { color: var(--muted); }
 @media (max-width: 600px) { .evening-highlights, .tv-evening-highlights { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tv-timeline-card.flip-in, .tv-timeline-vote { animation: none; } }
+
+/* User-created quiz playback */
+.custom-quiz-play { width: min(100% - 32px, 760px); min-height: 100dvh; margin-inline: auto; padding: max(16px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
+.custom-quiz-play .top { margin-bottom: clamp(1.5rem, 5vh, 3rem); }
+.custom-user-label { display: inline-flex; align-items: center; margin: .5rem 0; padding: .35rem .8rem; border: 1px solid #7c6721; border-radius: 999px; background: #332b16; color: var(--gold, #edce49); font-size: .82rem; font-weight: 800; letter-spacing: .04em; }
+.custom-progress { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted, #8b91a3); font-weight: 700; }
+.custom-progress b, .custom-final-score { color: var(--gold, #edce49); }
+.custom-progress-track { height: 8px; margin: .55rem 0 1.1rem; overflow: hidden; border-radius: 999px; background: #232630; }
+.custom-progress-track i { display: block; height: 100%; border-radius: inherit; background: var(--gold, #edce49); transition: width .2s ease; }
+.custom-quiz-play .question { margin: .6rem 0 1.25rem; font-size: clamp(1.6rem, 5vw, 2.35rem); line-height: 1.15; }
+.custom-options { display: grid; gap: .7rem; margin: 1rem 0; }
+.custom-options .tile { width: 100%; min-height: 58px; text-align: left; }
+.custom-quiz-play .text-input { width: 100%; min-height: 54px; margin: .4rem 0 1rem; }
+.custom-quiz-play > .screen, .custom-quiz-play .screen { width: 100%; }
+.custom-quiz-play .btn { min-height: 48px; margin: .35rem .4rem .35rem 0; }
+.custom-report { margin: 2rem 0 .5rem; padding: 1rem; border: 1px solid var(--line, #2b2e38); border-radius: 14px; color: var(--muted, #8b91a3); }
+.custom-report p { margin: 0 0 .65rem; }
+.custom-report .row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.custom-report .btn { min-height: 40px; font-size: .9rem; }
+.custom-report-status { display: block; min-height: 1.4em; margin-top: .4rem; }
+.custom-final-score { margin: 1rem 0; font: 900 clamp(3rem, 12vw, 5rem)/1 Syne, sans-serif; }
+.live-custom-report { margin: .8rem 0; padding: .7rem; }
+@media (max-width: 520px) { .custom-report .row { display: grid; } .custom-report .btn { width: 100%; margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .custom-progress-track i { transition: none; } }
