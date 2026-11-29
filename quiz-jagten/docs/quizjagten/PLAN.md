@@ -729,6 +729,10 @@ Afsløringen sker i tre trin:
 
 **Omfang:** Samlet stilling og højdepunkter: hurtigste svar, længste stime, flest præcise årstal og "tættest på uden at ramme".
 
+**Acceptkriterier**
+
+- [x] Resultater summeres på tværs af afsluttede spil i samme rum, og de fire højdepunkter vises på værten, tv'et og telefonerne.
+
 #### F5.3 Delbart resultatbillede
 
 **Omfang:** Billede på 1080 × 1350 px tegnet på canvas med logo, dato, podie og højdepunkter. Deles via `navigator.share({ files })`, ellers downloades det.
@@ -988,8 +992,8 @@ Point rundes til nærmeste 10.
 - [x] F4.4 Tidslinjen: storskærm
 - [x] F4.5 Tidslinjen: telefon
 - [x] F4.6 Tidslinjen: regler og uafgjort
-- [ ] F5.1 Næste spil i samme rum
-- [ ] F5.2 Aftensoversigt
+- [x] F5.1 Næste spil i samme rum
+- [x] F5.2 Aftensoversigt
 - [ ] F5.3 Delbart resultatbillede
 - [ ] F5.4 Planlægger (senere)
 - [ ] F6.1 Duel på én telefon

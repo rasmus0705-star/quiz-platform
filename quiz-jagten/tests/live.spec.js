@@ -193,7 +193,14 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
     expect(await readStandings(page)).toEqual(hostStandings);
   }
 
-  await host.locator('#next-game').click();
+  await host.locator('#evening-summary-open').click();
+  await expect(host.locator('.evening-summary')).toBeVisible();
+  await expect(host.locator('#evening-games')).toContainText('1 spil gennemført');
+  await expect(host.locator('#evening-totals li')).toHaveCount(6);
+  await expect(tv.locator('#tv-next-game')).toContainText('Aftensoversigt');
+  await expect(players[0].locator('.evening-phone-summary')).toBeVisible();
+  await expect(players[0].locator('.evening-phone-summary .board li')).toHaveCount(6);
+  await host.locator('#summary-next-game').click();
   await expect(host.locator('#next-game-timeline')).toBeEnabled();
   await expect(tv.locator('#tv-next-game')).toBeVisible();
   await expect(players[0].locator('.wait')).toContainText('Værten vælger næste spil');
@@ -251,6 +258,7 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   for (let round = 1; round <= 10; round++) {
     await expect(host.locator('.timeline-live-host h1')).toBeVisible();
     const event = await host.locator('.timeline-live-host h1').innerText();
+    const revealed = fixture.find(card => card.event === event);
     expect(played.has(event)).toBe(false);
     played.add(event);
     await expect(tv.locator('#tv-timeline')).toBeVisible();
@@ -261,15 +269,21 @@ test('timeline live game completes ten rounds with six test players', async ({ b
     expect(await phone.locator('.timeline-gap').first().evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
     expect(await phone.locator('#timeline-submit').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
     const lastVisibleYear = Number(await phone.locator('.timeline-phone-card b').last().innerText());
-    await phone.locator('.timeline-gap').last().click();
-    await expect(phone.locator('.timeline-gap').last()).toHaveText('Your card here');
-    await expect(phone.locator('.timeline-gap').last()).toHaveAttribute('aria-pressed', 'true');
-    await expect(phone.locator('#timeline-year')).toHaveAttribute('min', String(lastVisibleYear));
-    await phone.locator('.timeline-gap').first().click();
+    if (round === 1) {
+      const years = (await phone.locator('.timeline-phone-card b').allInnerTexts()).map(Number);
+      const firstLater = years.findIndex(year => revealed.year <= year);
+      await phone.locator('.timeline-gap').nth(firstLater < 0 ? years.length : firstLater).click();
+      await phone.locator('#timeline-year').evaluate((el, year) => { el.value = String(year); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, revealed.year);
+    } else {
+      await phone.locator('.timeline-gap').last().click();
+      await expect(phone.locator('.timeline-gap').last()).toHaveText('Your card here');
+      await expect(phone.locator('.timeline-gap').last()).toHaveAttribute('aria-pressed', 'true');
+      await expect(phone.locator('#timeline-year')).toHaveAttribute('min', String(lastVisibleYear));
+      await phone.locator('.timeline-gap').first().click();
+    }
     await phone.locator('#timeline-submit').click();
     await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
     await expect(tv.locator('.tv-timeline-vote')).toHaveCount(6, { timeout: 10_000 });
-    const revealed = fixture.find(card => card.event === event);
     await expect.poll(async () => (await tv.locator('#tv-timeline-year').innerText()).replace(/\D/g, '')).toBe(String(revealed.year));
     await expect(tv.locator('.tv-timeline-card')).toHaveCount(round + 3, { timeout: 10_000 });
     await expect(tv.locator('.tv-timeline-card.is-new')).toContainText(String(revealed.year));
@@ -281,5 +295,11 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await expect(host.locator('.board li')).toHaveCount(6);
   await expect(tv.locator('#tv-timeline-final')).toBeVisible();
   await expect(tv.locator('#tv-timeline-final')).toContainText('års afvigelse');
+  await host.locator('#timeline-evening-summary').click();
+  await expect(host.locator('.evening-summary')).toBeVisible();
+  await expect(host.locator('#evening-games')).toContainText('1 spil gennemført');
+  await expect(host.locator('#evening-exact')).toContainText('Phone EN');
+  await expect(tv.locator('#tv-next-game')).toContainText('Aftensoversigt');
+  await expect(phone.locator('.evening-phone-summary')).toBeVisible();
   await Promise.all([hostContext.close(), phoneContext.close(), tvContext.close()]);
 });

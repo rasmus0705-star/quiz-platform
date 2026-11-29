@@ -142,6 +142,12 @@
       if(!qrReady)makeQr();return;
     }
     els.lobby.hidden=true;els.stage.hidden=false;
+    if(phase==='evening-summary'){
+      els.timeline.hidden=true;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.nextGame.hidden=false;
+      const en=data.language==='en',evening=state.evening||{},totals=Object.values(evening.totals||{}).sort((a,b)=>b.points-a.points),fastest=evening.fastest,streak=evening.longestStreak,exact=Object.values(evening.exactYears||{}).sort((a,b)=>b.count-a.count)[0],miss=evening.closestMiss;
+      els.nextGame.innerHTML=`<p>${en?'GAME NIGHT':'SPILLEAFTEN'}</p><h1>${en?'Evening overview':'Aftensoversigt'}</h1><span>${evening.gamesPlayed||0} ${en?'games completed':'spil gennemført'}</span><ol>${totals.map(player=>`<li>${escapeHtml(player.name)}<b>${Number(player.points)||0}</b></li>`).join('')}</ol><div class="tv-evening-highlights"><span>${en?'Fastest':'Hurtigst'}: ${fastest?`${escapeHtml(fastest.name)} · ${(fastest.ms/1000).toFixed(2)} s`:'–'}</span><span>${en?'Longest streak':'Længste stime'}: ${streak?`${escapeHtml(streak.name)} · ${streak.count}`:'–'}</span><span>${en?'Exact years':'Præcise årstal'}: ${exact?`${escapeHtml(exact.name)} · ${exact.count}`:'–'}</span><span>${en?'Closest miss':'Tættest på'}: ${miss?`${escapeHtml(miss.name)} · ${miss.error} ${en?'years':'år'}`:'–'}</span></div>`;
+      els.state.textContent=en?'Evening overview':'Aftensoversigt';return;
+    }
     if(phase==='next-game'){
       els.timeline.hidden=true;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.nextGame.hidden=false;
       const en=data.language==='en';els.nextGame.innerHTML=`<p>${en?'SAME ROOM':'SAMME RUM'}</p><h1>${en?'Choose the next game':'Vælg næste spil'}</h1><span>${en?'Players keep their names and stay connected.':'Spillerne beholder deres navne og bliver i rummet.'}</span>`;
