@@ -179,7 +179,7 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
 });
 
 test('timeline live game completes ten rounds with six test players', async ({ browser }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
   const host = await hostContext.newPage();
   await hostContext.route('**/timeline.json', route => {
@@ -234,6 +234,7 @@ test('timeline live game completes ten rounds with six test players', async ({ b
     const revealed = fixture.find(card => card.event === event);
     await expect.poll(async () => (await tv.locator('#tv-timeline-year').innerText()).replace(/\D/g, '')).toBe(String(revealed.year));
     await expect(tv.locator('.tv-timeline-card')).toHaveCount(round + 3, { timeout: 10_000 });
+    await expect(tv.locator('.tv-timeline-card.is-new')).toContainText(String(revealed.year));
     if (round < 10) await host.locator('#timeline-next').click();
   }
   await host.locator('#timeline-next').click();

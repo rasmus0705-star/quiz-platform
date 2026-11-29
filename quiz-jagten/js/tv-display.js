@@ -37,7 +37,7 @@
     const year=$('#tv-timeline-year');
     if(question){year.hidden=true;year.textContent='';}
     else if(revealing||landed){year.hidden=false;if(revealing){year.textContent='0';year.dataset.value='0';}else year.textContent=String(state.card?.year||'');}
-    const full=revealing?state.priorTimeline||state.timeline||state.timeline:state.timeline||[];
+    const full=state.timeline||[];
     const focusId=question?full[Math.floor(full.length/2)]?.id:state.card?.id;
     let focusYear=Number(state.card?.year);
     if(!Number.isFinite(focusYear)&&full.length)focusYear=full[Math.floor(full.length/2)].year;
@@ -56,7 +56,7 @@
       const votes=revealing?answersForGap(gapIndex).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
       const correct=revealing&&state.correctGaps?.includes(gapIndex);
       items.push(`<div class="tv-timeline-gap ${correct?'is-correct':''}"><span class="tv-timeline-votes">${votes}</span></div>`);
-      items.push(`<article class="tv-timeline-card ${landed&&card.id===state.card?.id?'is-new flip-in':''}"><time>${card.year}</time><span>${escapeHtml(timelineText(card,language))}</span></article>`);
+      items.push(`<article class="tv-timeline-card ${(revealing||landed)&&card.id===state.card?.id?'is-new flip-in':''}"><time>${card.year}</time><span>${escapeHtml(timelineText(card,language))}</span></article>`);
     });
     const endGap=start+shown.length;
     const endVotes=revealing?answersForGap(endGap).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
@@ -75,8 +75,18 @@
       const key=`${state.round}:${state.card?.id}`;
       if(timelineDisplayKey!==key){timelineDisplayKey=key;clearTimelineTimers();timelineFrame++;
         const sequence=timelineFrame,answerCount=players.length;
-        timelineTimers.push(setTimeout(()=>{if(sequence!==timelineFrame)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;window.QJTimelineLive.animateNumber(year,Number(state.card?.year),{duration:1100,reducedMotion:reduced,format:value=>value.toLocaleString(language==='en'?'en-US':'da-DK')});},Math.max(0,(answerCount-1)*120+450)));
-        timelineTimers.push(setTimeout(()=>{if(sequence!==timelineFrame)return;renderTimeline({...data,state:{...state,phase:'timeline-landed'}});},Math.max(0,(answerCount-1)*120+450)+1850));
+        timelineTimers.push(setTimeout(() => {
+          if (sequence !== timelineFrame) return;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.QJTimelineLive.animateNumber(year, Number(state.card?.year), {
+            duration: 1100,
+            reducedMotion: reduced,
+            format: value => value.toLocaleString(language === 'en' ? 'en-US' : 'da-DK'),
+          }).then(() => {
+            if (sequence !== timelineFrame) return;
+            renderTimeline({ ...data, state: { ...state, phase: 'timeline-landed' } });
+          });
+        }, Math.max(0, (answerCount - 1) * 120 + 450)));
       }
     }else if(landed){timelineDisplayKey=displayKey;timelineLandedKey=displayKey;}
   }

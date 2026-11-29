@@ -31,5 +31,5 @@
 - 2026-11-29 · F4.3 · Tilføjet Tidslinjen som live-spil med kilde-/statusspærre (3 live-startkort + 10 live-kort), 20-sekunders runder, svar pr. telefon på eget sprog, point, genforbindelses-snapshot, testrunde med seks spillere og cache v43; en fuld ti-runders Playwright-session bestod.
 - 2026-11-29 · F4.4 · Tilføjet særskilt TV-visning med centreret vindue på 13 kort, tidsrums-minibjælke til større tidslinjer, spillerstatus, korrekte huller, forskudte svarmarkører, tællende årstal og kortflip; animationer respekterer reduceret bevægelse. Tilføjet enhedstests for vindues-/minibjælkelogik, og cache v44. Kildekortene i `tidslinje-kort-kilder.csv` bevares som `review` og bruges kun som live-data i testens isolerede fixture.
 
-- 2026-11-29 · F4.5 · Lodret tidslinjekortliste, trykflader på mindst 48 px, intervalbegrænset årstalsskyder, tydelig låsning og timeout-lås; service worker-cache v45.
-- 2026-11-29 · F4.4 rettelse · Ignorér forsinkede TV-afsløringsbeskeder efter kortets animation, så tidslinjen ikke går tilbage.
+- 2026-11-29 · F4.5 · Lodret tidslinjekortliste, trykflader på mindst 48 px, intervalbegrænset årstalsskyder, tydelig låsning, timeout-lås og bevaret svarudkast under live-opdateringer; service worker-cache v45.
+- 2026-11-29 · F4.4 rettelse · Vis det nye kort i det sorterede forløb med det samme i afsløringen, og bevar animationstilstanden ved forsinkede beskeder.
