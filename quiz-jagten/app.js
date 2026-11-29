@@ -1300,8 +1300,40 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     if (!restoring) { const recent = store.get('quizjagten-timeline-recent', []); recent.push((s.timelineDeck || []).map(item => item.id)); store.set('quizjagten-timeline-recent', recent.slice(-3)); }
     st = { gameType: 'timeline', phase: 'end', timelineStats: st.timelineStats || {}, ranking: window.QJTimelineCore.rankPlayers(players, st.timelineStats || {}) };
     saveHostState(); send(st); releaseWake();
-    render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage === 'en' ? 'Timeline complete' : 'Tidslinjen er færdig'}</h1><ol class="board">${st.ranking.map(player => `<li>${esc(player.name)}<span class="p">${player.score}</span></li>`).join('')}</ol><button class="btn primary" id="timeline-rematch">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div>`);
-    $('#timeline-rematch').onclick = () => { const setup = { ...s, timelineDeck: null }; const anchors = window.QJTimelineCore.pickAnchors(TIMELINE); const deck = window.QJTimelineCore.pickCards(TIMELINE.filter(item => !item.is_anchor), 10, { recentGames: store.get('quizjagten-timeline-recent', []) }); if (anchors.length < 3 || deck.length < 10) return toast('Der mangler live-kort til et nyt spil.'); s.timelineAnchors = anchors; s.timelineDeck = deck; Object.values(players).forEach(player => { player.score = 0; }); answers = {}; st = { gameType: 'timeline', phase: 'lobby' }; timelineRound(0); };
+    render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage === 'en' ? 'Timeline complete' : 'Tidslinjen er færdig'}</h1><ol class="board">${st.ranking.map(player => `<li>${esc(player.name)}<span class="p">${player.score}</span></li>`).join('')}</ol><button class="btn primary" id="timeline-rematch">${quizLanguage === 'en' ? 'Play timeline again' : 'Spil Tidslinjen igen'}</button><button class="btn" id="timeline-next-game">${quizLanguage === 'en' ? 'Choose next game in this room' : 'Vælg næste spil i samme rum'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div>`);
+    $('#timeline-rematch').onclick = startTimelineInSameRoom;
+    $('#timeline-next-game').onclick = showNextGameMenu;
+  }
+  function resetSameRoomScores() {
+    Object.values(players).forEach(player => { player.score = 0; });
+    streaks = {}; answers = {}; cur = null;
+    clearTimeout(autoTimer); autoTimer = null; clearTimeout(podiumTimer); podiumTimer = null;
+  }
+  function startTimelineInSameRoom() {
+    const recentGames = store.get('quizjagten-timeline-recent', []);
+    const anchors = window.QJTimelineCore.pickAnchors(TIMELINE);
+    const deck = window.QJTimelineCore.pickCards(TIMELINE.filter(item => !item.is_anchor), 10, { recentGames });
+    if (anchors.length < 3 || deck.length < 10) return toast(quizLanguage === 'en' ? 'The timeline needs 3 live start cards and 10 live cards.' : 'Tidslinjen kræver 3 live-startkort og 10 live-kort.');
+    s.gameType = 'timeline'; s.timelineAnchors = anchors; s.timelineDeck = deck; s.qs = []; delete s.timelineNotReady;
+    resetSameRoomScores(); showTimelineRules();
+  }
+  function startQuizInSameRoom() {
+    const previous = new Set((s.qs || []).map(question => question.id));
+    let nextQuestions = pickSet({ ...s, exclude: previous });
+    if (nextQuestions.length < s.n) nextQuestions = pickSet({ ...s, exclude: new Set() });
+    if (!nextQuestions.length) return toast(quizLanguage === 'en' ? 'No questions are available for this game.' : 'Der er ingen spørgsmål til dette spil.');
+    s.gameType = 'quiz'; s.qs = nextQuestions; delete s.timelineDeck; delete s.timelineAnchors; delete s.timelineNotReady;
+    rememberQuestions(nextQuestions); resetSameRoomScores(); st = { phase: 'lobby' }; send(st); startIntro(0);
+  }
+  function showNextGameMenu() {
+    const en = quizLanguage === 'en';
+    const anchorsReady = window.QJTimelineCore.pickAnchors(TIMELINE).length >= 3;
+    const deckReady = window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10, { recentGames: store.get('quizjagten-timeline-recent', []) }).length >= 10;
+    st = { phase: 'next-game', gameType: s.gameType, ranking: st.ranking || ranking(players) };
+    saveHostState(); send(st);
+    render(`<div class="screen wide live-host-screen final-screen"><h1 class="title">${en ? 'Choose your next game' : 'Vælg næste spil'}</h1><p class="lead">${en ? 'Everyone stays in this room with the same name and player identity. No new QR scan.' : 'Alle bliver i rummet med samme navn og spiller-id. Ingen ny QR-scanning.'}</p><div class="next-game-options"><button class="btn primary" id="next-game-quiz">${en ? 'Start a new quiz' : 'Start en ny quiz'}</button><button class="btn" id="next-game-timeline" ${anchorsReady && deckReady ? '' : 'disabled'}>${en ? 'Play the timeline' : 'Spil Tidslinjen'}</button></div>${!anchorsReady || !deckReady ? `<p class="hint">${en ? `Timeline unavailable: ${TIMELINE.filter(card => card.status === 'live').length} live cards; 3 start cards and 10 game cards are required.` : `Tidslinjen er ikke klar: ${TIMELINE.filter(card => card.status === 'live').length} live-kort; der kræves 3 startkort og 10 spillekort.`}</p>` : ''}</div>`);
+    $('#next-game-quiz').onclick = startQuizInSameRoom;
+    $('#next-game-timeline').onclick = () => { if (anchorsReady && deckReady) startTimelineInSameRoom(); };
   }
   function showTimelineRules() {
     const en = quizLanguage === 'en';
@@ -1673,11 +1705,11 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     releaseWake();
     const r = st.ranking;
     const awards=[{place:3,index:2},{place:2,index:1},{place:1,index:0}].filter(item=>item.index<r.length);
-    render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage==='en'?'Final podium':'Podiet'}</h1><div class="podium-layout"><div class="podium-panel"><div id="podium-award" class="podium-award" aria-live="polite"></div><ol class="board" id="final-standings" hidden>${r.map(x=>`<li>${esc(x.name)}<span class="p">${x.score}</span></li>`).join('')}</ol><div class="podium-actions" id="podium-actions" hidden><button class="btn primary" id="again">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" id="new-room">${quizLanguage === 'en' ? 'Create a new room' : 'Opret nyt rum'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div><button class="btn podium-skip" id="podium-skip">${quizLanguage==='en'?'Show final standings':'Vis hele stillingen'}</button></div><div class="final-scoreboard-wrap" id="scoreboard-frame-slot"></div></div></div>`);
+    render(`<div class="screen wide live-host-screen final-screen">${topbar()}<h1 class="title">${quizLanguage==='en'?'Final podium':'Podiet'}</h1><div class="podium-layout"><div class="podium-panel"><div id="podium-award" class="podium-award" aria-live="polite"></div><ol class="board" id="final-standings" hidden>${r.map(x=>`<li>${esc(x.name)}<span class="p">${x.score}</span></li>`).join('')}</ol><div class="podium-actions" id="podium-actions" hidden><button class="btn primary" id="again">${quizLanguage === 'en' ? 'Play again with the same players' : 'Spil igen med samme deltagere'}</button><button class="btn" id="next-game">${quizLanguage === 'en' ? 'Choose next game in this room' : 'Vælg næste spil i samme rum'}</button><button class="btn" id="new-room">${quizLanguage === 'en' ? 'Create a new room' : 'Opret nyt rum'}</button><button class="btn" data-home>${quizLanguage === 'en' ? 'Home' : 'Til forsiden'}</button></div><button class="btn podium-skip" id="podium-skip">${quizLanguage==='en'?'Show final standings':'Vis hele stillingen'}</button></div><div class="final-scoreboard-wrap" id="scoreboard-frame-slot"></div></div></div>`);
     const frame=ensureScoreboardFrame();if(!liveScoreboardFullscreen)$('#scoreboard-frame-slot').append(frame);
     sendScoreboardMessage({type:'quizjagten-view-mode',mode:'graphic'});
     sendScoreboardMessage({type:'quizjagten-standings',round:s.qs.length,players:r.map(x=>({id:x.id,name:x.name,score:x.score,from:x.score,gain:0,streak:0}))});
-    const showStandings=()=>{clearTimeout(podiumTimer);broadcastDisplayState({phase:'end',podiumComplete:true});$('#podium-award').innerHTML=`<h2>${quizLanguage==='en'?'Final standings':'Endelig stilling'}</h2>`;$('#final-standings').hidden=false;$('#podium-actions').hidden=false;$('#podium-skip').hidden=true;$('#again').onclick=rematch;$('#new-room').onclick=()=>{goHome();liveHostSetup();};};
+    const showStandings=()=>{clearTimeout(podiumTimer);broadcastDisplayState({phase:'end',podiumComplete:true});$('#podium-award').innerHTML=`<h2>${quizLanguage==='en'?'Final standings':'Endelig stilling'}</h2>`;$('#final-standings').hidden=false;$('#podium-actions').hidden=false;$('#podium-skip').hidden=true;$('#again').onclick=rematch;$('#next-game').onclick=showNextGameMenu;$('#new-room').onclick=()=>{goHome();liveHostSetup();};};
     let awardIndex=0;
     const showAward=()=>{if(awardIndex>=awards.length)return showStandings();const {place,index}=awards[awardIndex++],player=r[index],suffix=place===1?'🥇':place===2?'🥈':'🥉';broadcastDisplayState({phase:'podium',place,name:player.name,score:player.score});$('#podium-award').innerHTML=`<p class="podium-place">${place}. ${quizLanguage==='en'?'place':'plads'}</p><div class="podium-medal">${suffix}</div><h2>${esc(player.name)}</h2><p>${player.score} ${quizLanguage==='en'?'points':'point'}</p>`;podiumTimer=setTimeout(showAward,1800);};
     $('#podium-skip').onclick=showStandings;
@@ -1967,6 +1999,11 @@ async function livePlayer(code, name, language = quizLanguage) {
       pendingAnswer = null; myChoice = {}; timelineDrafts = {}; currentState = s;
       clearTimeout(answerRetryTimer); answerRetryTimer = null;
       return wait('Du er med', 'Venter på at værten starter quizzen.');
+    }
+    if (s.phase === 'next-game') {
+      pendingAnswer = null; myChoice = {}; timelineDrafts = {}; currentState = s;
+      clearTimeout(answerRetryTimer); answerRetryTimer = null;
+      return wait(language === 'en' ? 'Choose the next game' : 'Værten vælger næste spil', language === 'en' ? 'Stay on this page. You remain in the room with the same player identity.' : 'Bliv på siden. Du bliver i rummet med samme spiller-id.');
     }
     if (s.phase === 'intro') {
       currentState = s;

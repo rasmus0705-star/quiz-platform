@@ -723,7 +723,7 @@ Afsløringen sker i tre trin:
 
 **Acceptkriterier**
 
-- [ ] Skift fra Quiz til Tidslinjen uden at nogen skal scanne igen.
+- [x] Skift fra Quiz til Tidslinjen uden at nogen skal scanne igen.
 
 #### F5.2 Aftensoversigt
 

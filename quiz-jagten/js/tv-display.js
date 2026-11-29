@@ -6,7 +6,7 @@
   const randomCode=()=>Array.from({length:4},()=>alphabet[crypto.getRandomValues(new Uint32Array(1))[0]%alphabet.length]).join('');
   const code=(query.get('code')||randomCode()).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
   const $=selector=>document.querySelector(selector);
-  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),timeline:$('#tv-timeline'),timelineRules:$('#tv-timeline-rules'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
+  const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),timeline:$('#tv-timeline'),timelineRules:$('#tv-timeline-rules'),nextGame:$('#tv-next-game'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
   const rootUrl=new URL('index.html',location.href);
   const controllerUrl=new URL(rootUrl);controllerUrl.searchParams.set('styr',code);
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
@@ -130,6 +130,7 @@
   function sendToBoard(message){if(!els.scoreboard.contentWindow)return;const localized={...message};if(message.language)document.documentElement.lang=message.language;if(boardReady)els.scoreboard.contentWindow.postMessage(localized,location.origin);else{pending.push(localized);if(pending.length>20)pending.splice(0,pending.length-20);}}
   function renderState(data){
     const state=data?.state||{},phase=state.phase||'lobby';
+    els.nextGame.hidden=true;
     if(data?.language){document.documentElement.lang=data.language;updateSoundLabel();}
     paired=true;clearInterval(helloTimer);els.pair.hidden=true;els.state.classList.remove('tv-error');
     if(phase==='lobby'){
@@ -141,6 +142,11 @@
       if(!qrReady)makeQr();return;
     }
     els.lobby.hidden=true;els.stage.hidden=false;
+    if(phase==='next-game'){
+      els.timeline.hidden=true;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.nextGame.hidden=false;
+      const en=data.language==='en';els.nextGame.innerHTML=`<p>${en?'SAME ROOM':'SAMME RUM'}</p><h1>${en?'Choose the next game':'Vælg næste spil'}</h1><span>${en?'Players keep their names and stay connected.':'Spillerne beholder deres navne og bliver i rummet.'}</span>`;
+      els.state.textContent=en?'Choosing next game':'Vælger næste spil';return;
+    }
     if(state.gameType==='timeline'&&phase==='timeline-rules'){
       els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.timelineRules.hidden=false;
       const en=data.language==='en';els.timelineRules.innerHTML=`<p>${en?'TIMELINE':'TIDSLINJEN'}</p><h1>${en?'How to play':'Sådan spiller I'}</h1><ul><li>${en?'Place the event in the timeline and guess its year.':'Placér begivenheden på tidslinjen, og gæt årstallet.'}</li><li>${en?'Correct gap: 500 points. Year guess: exact +500, within 2 years +300, within 5 years +100.':'Rigtigt hul: 500 point. Årstal: præcist +500, inden for 2 år +300, inden for 5 år +100.'}</li><li>${en?'No answer: 0 points; maximum year error and 20 seconds count for tiebreaks.':'Intet svar: 0 point; størst mulig årstalsafvigelse og 20 sekunder tæller ved pointlighed.'}</li><li>${en?'Tied points: lowest total year error wins, then lowest total response time.':'Ved lige point vinder laveste samlede årstalsafvigelse, derefter laveste samlede svartid.'}</li></ul>`;

@@ -584,4 +584,11 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .timeline-rules-host li { margin: .55rem 0; }
 .timeline-readiness-warning { max-width: 38rem; margin: 8px auto; color: #ffd36a; text-align: center; }
 .timeline-tiebreak { display: block; margin-top: 3px; color: var(--daemp); font-size: .65rem; font-weight: 500; }
+.next-game-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 2rem auto; }
+.next-game-options .btn { min-width: min(280px, 100%); }
+.tv-next-game { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 5vw; background: radial-gradient(ellipse at 50% 25%, #22274a, #090b15 78%); text-align: center; }
+.tv-next-game[hidden] { display: none; }
+.tv-next-game p { margin: 0; color: var(--accent, #f2c94c); font-weight: 900; letter-spacing: .14em; }
+.tv-next-game h1 { margin: 0; font: 900 clamp(2.5rem, 6vw, 6rem)/1.05 Syne, sans-serif; }
+.tv-next-game span { color: #d9dce6; font-size: clamp(1.2rem, 2vw, 2rem); }
 @media (prefers-reduced-motion: reduce) { .tv-timeline-card.flip-in, .tv-timeline-vote { animation: none; } }

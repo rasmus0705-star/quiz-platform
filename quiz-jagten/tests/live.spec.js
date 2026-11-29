@@ -86,9 +86,9 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   const tvContext = await browser.newContext({ serviceWorkers: 'block' });
   const tv = await tvContext.newPage();
   await host.setViewportSize({ width: 1920, height: 1080 });
-  const rpcBlock = route => route.request().url().includes('/rest/v1/rpc/log_answers')
-    ? route.abort()
-    : route.continue();
+  const rpcBlock = route => route.request().url().endsWith('/timeline.json')
+    ? route.fulfill({ json: sourcedTimelineFixture() })
+    : route.request().url().includes('/rest/v1/rpc/log_answers') ? route.abort() : route.continue();
   await hostContext.route('**/*', rpcBlock);
 
   await tv.goto('/tv.html?code=TVAB');
@@ -192,6 +192,23 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
     await expect(page.locator('.board li')).toHaveCount(6);
     expect(await readStandings(page)).toEqual(hostStandings);
   }
+
+  await host.locator('#next-game').click();
+  await expect(host.locator('#next-game-timeline')).toBeEnabled();
+  await expect(tv.locator('#tv-next-game')).toBeVisible();
+  await expect(players[0].locator('.wait')).toContainText('Værten vælger næste spil');
+  await host.locator('#next-game-timeline').click();
+  await expect(host.locator('#timeline-rules-start')).toBeVisible();
+  await expect(tv.locator('#tv-timeline-rules')).toBeVisible();
+  await host.locator('#timeline-rules-start').click();
+  await expect(players[0].locator('.timeline-phone')).toBeVisible();
+  await expect(players[0]).toHaveURL(/rum=TVAB/);
+  for (const page of players) {
+    await expect(page.locator('.timeline-phone')).toBeVisible();
+    await page.locator('.timeline-gap').last().click();
+    await page.locator('#timeline-submit').click();
+  }
+  await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
 
   await Promise.all([hostContext.close(), tvContext.close(), ...contexts.map(context => context.close())]);
 });
