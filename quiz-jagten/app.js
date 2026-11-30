@@ -1419,6 +1419,14 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   const debugEnabled = new URLSearchParams(location.search).get('debug') === '1';
   const testBotTimers = new Map();
   let st = recovery?.state || { phase: 'lobby' }; // authoritative host state
+  if (st.phase === 'lobby' && s.gameType === 'timeline' && s.timelineNotReady) {
+    const anchors = window.QJTimelineCore.pickAnchors(TIMELINE);
+    const recentGames = store.get('quizjagten-timeline-recent', []);
+    const deck = window.QJTimelineCore.pickCards(TIMELINE.filter(card => !card.is_anchor), 10, { recentGames });
+    s.timelineAnchors = anchors;
+    s.timelineDeck = deck;
+    s.timelineNotReady = anchors.length < 3 || deck.length < 10;
+  }
   let answers = recovery?.answers && typeof recovery.answers === 'object' ? recovery.answers : {};
   let qStart = Number.isFinite(recovery?.startsAt) ? recovery.startsAt : Number.isFinite(recovery?.qStart) ? recovery.qStart : 0;
   let tick = null, autoTimer = null, introTimer = null, podiumTimer = null, presenceTimer = null, cur = Number.isInteger(st.qi) ? s.qs[st.qi] || null : null;
