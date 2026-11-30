@@ -1,38 +1,38 @@
 ﻿event;year;month;day;category;region;difficulty;is_anchor;explanation;source_url;status
-Rundetårn står færdigt;1642;;;Kultur;dk;2;false;Bygget af Christian 4. som observatorium.;https://lex.dk/Rundet%C3%A5rn;review
-Slaget på Reden;1801;4;2;Historie;dk;2;false;Søslag mellem Danmark og Storbritannien ud for København.;https://lex.dk/Slaget_p%C3%A5_Reden;review
-H.C. Andersen bliver født i Odense;1805;4;2;Kultur;dk;2;false;Født 2. april 1805.;https://lex.dk/H.C._Andersen;review
-Englænderne bombarderer København;1807;9;;Historie;dk;3;false;Englænderne sejlede bort med hele den danske flåde.;https://lex.dk/Engl%C3%A6nderkrigene;review
-Tivoli åbner i København;1843;8;15;Kultur;dk;2;false;Grundlagt af Georg Carstensen.;https://lex.dk/Georg_Carstensen;review
-Danmark får sin første grundlov;1849;6;5;Historie;dk;1;true;Underskrevet 5. juni 1849 af Frederik 7.;https://lex.dk/Junigrundloven;review
-Titanic synker;1912;4;;Historie;world;1;false;Skibet var på jomfrurejse fra Southampton til New York.;https://lex.dk/Titanic_-_britisk_passagerskib;review
-Den Lille Havfrue bliver afsløret på Langelinie;1913;8;23;Kultur;dk;2;false;Skulptur af Edvard Eriksen, givet af brygger Carl Jacobsen.;https://lex.dk/Den_Lille_Havfrue;review
-Kvinder får stemmeret til Folketinget;1915;6;5;Historie;dk;2;false;Med grundlovsændringen 5. juni 1915.;https://lex.dk/kvindevalgret;review
-Dansk Vestindien overdrages til USA;1917;3;31;Historie;dk;3;false;Øerne hedder i dag De Amerikanske Jomfruøer.;https://lex.dk/Dansk_Vestindien;review
-Sønderjylland genforenes med Danmark;1920;;;Historie;dk;2;false;Efter folkeafstemninger i Slesvig.;https://lex.dk/Genforeningen;review
-Alexander Fleming opdager penicillin;1928;;;Videnskab;world;2;false;En skimmelsvamp hæmmede ved et tilfælde bakterievæksten i hans laboratorium.;https://lex.dk/penicillin;review
-Danmark bliver befriet efter besættelsen;1945;5;5;Historie;dk;1;true;Den tyske kapitulation trådte i kraft 5. maj kl. 8.;https://lex.dk/5._maj_1945;review
-LEGO søger patent på den moderne LEGO-klods;1958;1;28;Kultur;dk;2;false;Ansøgningen blev sendt 28. januar 1958 kl. 13.58.;https://www.lego.com/en-us/history/articles/d-the-stud-and-tube-principle;review
-Den første Olsen-banden-film har premiere;1968;10;11;Film;dk;2;false;Premiere i Palads i København.;https://www.dfi.dk/viden-om-film/filmdatabasen/film/olsen-banden-0;review
-Det første menneske går på Månen;1969;7;;Videnskab;world;1;false;Neil Armstrong med Apollo 11.;https://lex.dk/Apollo_11;review
-Den første Roskilde Festival;1971;;;Musik;dk;2;false;Dengang hed den Sound Festival.;https://www.roskilde-festival.dk/nyheder/hop-paa-en-tidsrejse-gennem-roskildes-scener;review
-Margrethe 2. bliver dronning;1972;1;14;Historie;dk;1;false;Hun besteg tronen 14. januar 1972 og blev udråbt dagen efter.;https://lex.dk/Margrethe_2._-_dronning_af_Danmark;review
-Danmark bliver medlem af EF;1973;1;1;Historie;dk;1;false;Medlemskabet trådte i kraft 1. januar 1973.;https://lex.dk/EU_-_Dansk_medlemskab;review
-Atomulykken i Tjernobyl;1986;4;26;Historie;world;2;false;Ulykken skete 26. april 1986.;https://lex.dk/Tjernobyl;review
-Berlinmuren falder;1989;11;9;Historie;world;1;true;Grænsen blev åbnet 9. november 1989.;https://lex.dk/Berlinmuren;review
+Rundetårn står færdigt;1642;;;Kultur;dk;2;false;Bygget af Christian 4. som observatorium.;https://lex.dk/Rundet%C3%A5rn;live
+Slaget på Reden;1801;4;2;Historie;dk;2;false;Søslag mellem Danmark og Storbritannien ud for København.;https://lex.dk/Slaget_p%C3%A5_Reden;live
+H.C. Andersen bliver født i Odense;1805;4;2;Kultur;dk;2;false;Født 2. april 1805.;https://lex.dk/H.C._Andersen;live
+Englænderne bombarderer København;1807;9;;Historie;dk;3;false;Englænderne sejlede bort med hele den danske flåde.;https://lex.dk/Engl%C3%A6nderkrigene;live
+Tivoli åbner i København;1843;8;15;Kultur;dk;2;false;Grundlagt af Georg Carstensen.;https://lex.dk/Georg_Carstensen;live
+Danmark får sin første grundlov;1849;6;5;Historie;dk;1;true;Underskrevet 5. juni 1849 af Frederik 7.;https://lex.dk/Junigrundloven;live
+Titanic synker;1912;4;;Historie;world;1;false;Skibet var på jomfrurejse fra Southampton til New York.;https://lex.dk/Titanic_-_britisk_passagerskib;live
+Den Lille Havfrue bliver afsløret på Langelinie;1913;8;23;Kultur;dk;2;false;Skulptur af Edvard Eriksen, givet af brygger Carl Jacobsen.;https://lex.dk/Den_Lille_Havfrue;live
+Kvinder får stemmeret til Folketinget;1915;6;5;Historie;dk;2;false;Med grundlovsændringen 5. juni 1915.;https://lex.dk/kvindevalgret;live
+Dansk Vestindien overdrages til USA;1917;3;31;Historie;dk;3;false;Øerne hedder i dag De Amerikanske Jomfruøer.;https://lex.dk/Dansk_Vestindien;live
+Sønderjylland genforenes med Danmark;1920;;;Historie;dk;2;false;Efter folkeafstemninger i Slesvig.;https://lex.dk/Genforeningen;live
+Alexander Fleming opdager penicillin;1928;;;Videnskab;world;2;false;En skimmelsvamp hæmmede ved et tilfælde bakterievæksten i hans laboratorium.;https://lex.dk/penicillin;live
+Danmark bliver befriet efter besættelsen;1945;5;5;Historie;dk;1;true;Den tyske kapitulation trådte i kraft 5. maj kl. 8.;https://lex.dk/5._maj_1945;live
+LEGO søger patent på den moderne LEGO-klods;1958;1;28;Kultur;dk;2;false;Ansøgningen blev sendt 28. januar 1958 kl. 13.58.;https://www.lego.com/en-us/history/articles/d-the-stud-and-tube-principle;live
+Den første Olsen-banden-film har premiere;1968;10;11;Film;dk;2;false;Premiere i Palads i København.;https://www.dfi.dk/viden-om-film/filmdatabasen/film/olsen-banden-0;live
+Det første menneske går på Månen;1969;7;;Videnskab;world;1;false;Neil Armstrong med Apollo 11.;https://lex.dk/Apollo_11;live
+Den første Roskilde Festival;1971;;;Musik;dk;2;false;Dengang hed den Sound Festival.;https://www.roskilde-festival.dk/nyheder/hop-paa-en-tidsrejse-gennem-roskildes-scener;live
+Margrethe 2. bliver dronning;1972;1;14;Historie;dk;1;false;Hun besteg tronen 14. januar 1972 og blev udråbt dagen efter.;https://lex.dk/Margrethe_2._-_dronning_af_Danmark;live
+Danmark bliver medlem af EF;1973;1;1;Historie;dk;1;false;Medlemskabet trådte i kraft 1. januar 1973.;https://lex.dk/EU_-_Dansk_medlemskab;live
+Atomulykken i Tjernobyl;1986;4;26;Historie;world;2;false;Ulykken skete 26. april 1986.;https://lex.dk/Tjernobyl;live
+Berlinmuren falder;1989;11;9;Historie;world;1;true;Grænsen blev åbnet 9. november 1989.;https://lex.dk/Berlinmuren;live
 Den første hjemmeside går online på CERN;1990;12;;Teknologi;world;3;false;Lavet af Tim Berners-Lee, der opfandt World Wide Web.;https://timeline.web.cern.ch/worlds-first-browsereditor-website-and-server-go-live-cern;review
-Danmark vinder EM i fodbold;1992;6;26;Sport;dk;1;false;Finalesejr på 2–0 over Tyskland i Göteborg.;https://lex.dk/Danmarks_sejr_ved_EM_i_fodbold_for_m%C3%A6nd_i_1992;review
-Bjarne Riis vinder Tour de France;1996;;;Sport;dk;2;false;Den første danske samlede vinder.;https://lex.dk/Bjarne_Riis;review
-Storebæltsbroen åbner for biler;1998;6;14;Danmark;dk;2;false;Åbnede for vejtrafik 14. juni 1998.;https://sundogbaelt.dk/storebaeltsbroen-25-ar/;review
-Øresundsbroen åbner;2000;7;1;Danmark;dk;2;false;Indviet 1. juli 2000.;https://www.oresundsbron.com/da/om-oresundsbron/om-os/historie;review
-Brødrene Olsen vinder Eurovision;2000;5;13;Musik;dk;2;false;Med sangen Fly on the Wings of Love.;https://www.dr.dk/event/melodigrandprix/gense-det-store-oejeblik-i-dag-20-aar-siden-sikrede-broedrene-olsen-danmark;review
-Euroen kommer i omløb som kontanter;2002;1;1;Historie;world;2;false;Euroen blev kontanter i 12 EU-lande – Danmark var ikke med.;https://www.nationalbanken.dk/media/aynmx3sr/kvo-1-2002.pdf;review
-Københavns Metro åbner;2002;10;19;Danmark;dk;2;false;Første strækning gik fra Nørreport til Vestamager og Lergravsparken.;https://m.dk/nyheder/20-aar-med-metroen-har-forandret-hovedstaden-fra-storby-til-metropol/;review
-Facebook bliver lanceret;2004;;;Teknologi;world;2;false;Startede som et netværk for studerende på Harvard.;https://lex.dk/Facebook;review
-Den første iPhone bliver præsenteret;2007;1;9;Teknologi;world;1;false;Præsenteret af Steve Jobs på Macworld i San Francisco.;https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/;review
-Danmark får sin første kvindelige statsminister;2011;10;3;Historie;dk;2;false;Helle Thorning-Schmidt dannede regering 3. oktober 2011.;https://danmarkshistorien.dk/vis/materiale/helle-thorning-schmidt-1966;review
-MobilePay bliver lanceret;2013;5;;Teknologi;dk;2;false;Appen blev hentet 877.000 gange det første halve år.;https://mobilepay.dk/news/2025-blev-rekordernes-ar-hos-mobilepay;review
-Cityringen åbner i København;2019;9;29;Danmark;dk;2;false;Dronning Margrethe åbnede de 17 nye stationer.;https://m.dk/da/rejs-med-metroen/udforsk-koebenhavn/byens-hoejdepunkter/hurra-cityringen-har-bundet-byen-sammen-i-5-aar/;review
-Danmark lukker ned første gang under corona;2020;3;11;Historie;dk;1;false;Statsminister Mette Frederiksen meddelte det på et pressemøde.;https://lex.dk/COVID-19;review
-Jonas Vingegaard vinder Tour de France første gang;2022;;;Sport;dk;1;false;Han vandt igen året efter.;https://lex.dk/Jonas_Vingegaard;review
-Frederik 10. bliver konge;2024;1;14;Historie;dk;1;false;Udråbt fra Christiansborg Slots balkon 14. januar 2024.;https://lex.dk/Frederik_10._-_konge_af_Danmark;review
+Danmark vinder EM i fodbold;1992;6;26;Sport;dk;1;false;Finalesejr på 2–0 over Tyskland i Göteborg.;https://lex.dk/Danmarks_sejr_ved_EM_i_fodbold_for_m%C3%A6nd_i_1992;live
+Bjarne Riis vinder Tour de France;1996;;;Sport;dk;2;false;Den første danske samlede vinder.;https://lex.dk/Bjarne_Riis;live
+Storebæltsbroen åbner for biler;1998;6;14;Danmark;dk;2;false;Åbnede for vejtrafik 14. juni 1998.;https://sundogbaelt.dk/storebaeltsbroen-25-ar/;live
+Øresundsbroen åbner;2000;7;1;Danmark;dk;2;false;Indviet 1. juli 2000.;https://www.oresundsbron.com/da/om-oresundsbron/om-os/historie;live
+Brødrene Olsen vinder Eurovision;2000;5;13;Musik;dk;2;false;Med sangen Fly on the Wings of Love.;https://www.dr.dk/event/melodigrandprix/gense-det-store-oejeblik-i-dag-20-aar-siden-sikrede-broedrene-olsen-danmark;live
+Euroen kommer i omløb som kontanter;2002;1;1;Historie;world;2;false;Euroen blev kontanter i 12 EU-lande – Danmark var ikke med.;https://www.nationalbanken.dk/media/aynmx3sr/kvo-1-2002.pdf;live
+Københavns Metro åbner;2002;10;19;Danmark;dk;2;false;Første strækning gik fra Nørreport til Vestamager og Lergravsparken.;https://m.dk/nyheder/20-aar-med-metroen-har-forandret-hovedstaden-fra-storby-til-metropol/;live
+Facebook bliver lanceret;2004;;;Teknologi;world;2;false;Startede som et netværk for studerende på Harvard.;https://lex.dk/Facebook;live
+Den første iPhone bliver præsenteret;2007;1;9;Teknologi;world;1;false;Præsenteret af Steve Jobs på Macworld i San Francisco.;https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/;live
+Danmark får sin første kvindelige statsminister;2011;10;3;Historie;dk;2;false;Helle Thorning-Schmidt dannede regering 3. oktober 2011.;https://danmarkshistorien.dk/vis/materiale/helle-thorning-schmidt-1966;live
+MobilePay bliver lanceret;2013;5;;Teknologi;dk;2;false;Appen blev hentet 877.000 gange det første halve år.;https://mobilepay.dk/news/2025-blev-rekordernes-ar-hos-mobilepay;live
+Cityringen åbner i København;2019;9;29;Danmark;dk;2;false;Dronning Margrethe åbnede de 17 nye stationer.;https://m.dk/da/rejs-med-metroen/udforsk-koebenhavn/byens-hoejdepunkter/hurra-cityringen-har-bundet-byen-sammen-i-5-aar/;live
+Danmark lukker ned første gang under corona;2020;3;11;Historie;dk;1;false;Statsminister Mette Frederiksen meddelte det på et pressemøde.;https://lex.dk/COVID-19;live
+Jonas Vingegaard vinder Tour de France første gang;2022;;;Sport;dk;1;false;Han vandt igen året efter.;https://lex.dk/Jonas_Vingegaard;live
+Frederik 10. bliver konge;2024;1;14;Historie;dk;1;false;Udråbt fra Christiansborg Slots balkon 14. januar 2024.;https://lex.dk/Frederik_10._-_konge_af_Danmark;live

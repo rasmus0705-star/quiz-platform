@@ -651,7 +651,7 @@ Visuel reference: `reference/tidslinjen-prototype.html`. Regler: afsnit 9.
 **Acceptkriterier**
 
 - [x] Alle 37 udkast kan importeres, og startkortene er markeret med `is_anchor`.
-- [ ] Spillet bruger kun kort med status `live` og mindst 3 startkort.
+- [x] Spillet bruger kun kort med status `live` og mindst 3 startkort.
 
 #### F4.2 Spillogik (rene funktioner med enhedstests)
 

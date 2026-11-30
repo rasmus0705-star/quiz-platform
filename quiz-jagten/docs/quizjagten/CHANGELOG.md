@@ -62,3 +62,4 @@
 - 2026-11-30 | Live join QR | Opening “Scan QR-kode” now requests camera access immediately; scanning the big-screen room QR takes the player straight to the name/language step with the room code filled in. Updated shell cache to v69.
 - 2026-11-30 | Live room setup guidance | Clarified that the optional 8-character code is only for Quiz Builder quizzes, distinguished its private QR from the live-room QR, and improved the validation message. Updated shell cache to v70.
 - 2026-11-30 | Live room setup simplification | Moved Quiz Builder code and private QR controls into a collapsed optional section; disabled its fields until opened so stale browser autofill cannot block standard room creation. Updated shell cache to v71.
+- 2026-11-30 | Timeline test cards | Activated 36 sourced cards (including 3 start cards) so live Timeline rooms can start; kept the CERN card in review due to a 1990/1991 year mismatch. Updated shell cache to v72.
