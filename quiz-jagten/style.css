@@ -133,6 +133,8 @@ button, input, select { font: inherit; color: inherit; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; }
 .field { margin: 18px 0 0; }
 .field > label, .field > .lbl { display: block; font-weight: 600; margin-bottom: 8px; }
+.custom-quiz-options > summary { cursor: pointer; font-weight: 600; }
+.custom-quiz-options[open] > summary { margin-bottom: 8px; }
 .field .hint { color: var(--daemp); font-size: .9rem; margin: 6px 0 0; }
 .auto-next { display: flex; align-items: flex-start; gap: 12px; margin: 20px 0; padding: 15px; border: 1px solid var(--border); background: var(--tavle); border-radius: 14px; cursor: pointer; }
 .auto-next input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--guld); flex: 0 0 auto; }
