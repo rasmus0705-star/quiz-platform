@@ -37,7 +37,8 @@
   }
 
   function recentIds(recentGames) {
-    return new Set((Array.isArray(recentGames) ? recentGames.slice(-3) : []).flatMap(game => {
+    return new Set((Array.isArray(recentGames) ? recentGames : []).flatMap(game => {
+      if (typeof game === 'string') return [game];
       if (Array.isArray(game)) return game.map(item => typeof item === 'string' ? item : item?.id).filter(Boolean);
       if (Array.isArray(game?.ids)) return game.ids;
       return [];
@@ -47,8 +48,10 @@
   function pickCards(pool, count, { recentGames = [], random = Math.random } = {}) {
     if (!Array.isArray(pool) || !Number.isInteger(count) || count <= 0 || typeof random !== 'function') return [];
     const usedRecently = recentIds(recentGames);
-    const candidates = pool.filter(card => card?.status === 'live' && !usedRecently.has(card.id));
-    const ordered = shuffle(candidates, random);
+    const candidates = pool.filter(card => card?.status === 'live');
+    const fresh = candidates.filter(card => !usedRecently.has(card.id));
+    const prioritized = shuffle(fresh.length >= count ? fresh : candidates, random);
+    const ordered = prioritized;
     const selected = [], decadeCounts = new Map(), categoryCounts = new Map(), regionCounts = new Map();
     while (selected.length < count) {
       const eligible = ordered.filter(card => !selected.includes(card) && (decadeCounts.get(Math.floor(card.year / 10)) || 0) < 2);
@@ -72,11 +75,28 @@
     return selected;
   }
 
-  function pickAnchors(pool) {
-    if (!Array.isArray(pool)) return [];
-    const anchors = pool.filter(card => card?.status === 'live' && card.is_anchor && Number.isInteger(card.year)).sort((a, b) => a.year - b.year);
-    if (anchors.length <= 3) return anchors;
-    return [anchors[0], anchors[Math.floor((anchors.length - 1) / 2)], anchors[anchors.length - 1]];
+  function pickAnchors(pool, { random = Math.random, recentGames = [] } = {}) {
+    if (!Array.isArray(pool) || typeof random !== 'function') return [];
+    const live = pool.filter(card => card?.status === 'live' && Number.isInteger(card.year));
+    const marked = live.filter(card => card.is_anchor);
+    const candidates = (marked.length >= 6 ? marked : live).sort((a, b) => a.year - b.year);
+    if (candidates.length < 3) return [];
+    const triples = [];
+    for (let a = 0; a < candidates.length - 2; a++) {
+      for (let b = a + 1; b < candidates.length - 1; b++) {
+        for (let c = b + 1; c < candidates.length; c++) {
+          const triple = [candidates[a], candidates[b], candidates[c]];
+          if (triple[2].year - triple[0].year >= 25) triples.push(triple);
+        }
+      }
+    }
+    if (!triples.length) return [];
+    const withPre1900 = triples.filter(triple => triple.some(card => card.year < 1900));
+    const choices = withPre1900.length ? withPre1900 : triples;
+    const recent = recentIds(recentGames);
+    const freshChoices = choices.filter(triple => triple.every(card => !recent.has(card.id)));
+    const prioritized = freshChoices.length ? freshChoices : choices;
+    return prioritized[Math.min(prioritized.length - 1, Math.floor(random() * prioritized.length))];
   }
 
   function rankPlayers(players, stats = {}) {

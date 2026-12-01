@@ -50,7 +50,7 @@ test('card selection skips drafts and recent games, mixes categories and regions
   expect(pickCards(sameDecade, 5, { random })).toHaveLength(2);
 });
 
-test('anchor selection returns the earliest, middle and latest live anchors', async () => {
+test('anchor selection varies across a broad set and prefers a pre-1900 start card', async () => {
   const { pickAnchors } = loadCore();
   const pool = [
     { id: 'draft', year: 1000, is_anchor: true, status: 'draft' },
@@ -58,10 +58,30 @@ test('anchor selection returns the earliest, middle and latest live anchors', as
     { id: 'b', year: 1900, is_anchor: true, status: 'live' },
     { id: 'c', year: 1950, is_anchor: true, status: 'live' },
     { id: 'd', year: 2000, is_anchor: true, status: 'live' },
-    { id: 'regular', year: 2010, is_anchor: false, status: 'live' },
+    { id: 'e', year: 2010, is_anchor: true, status: 'live' },
+    { id: 'f', year: 2020, is_anchor: true, status: 'live' },
   ];
-  expect(pickAnchors(pool).map(card => card.id)).toEqual(['a', 'b', 'd']);
+  const first = pickAnchors(pool, { random: () => 0 });
+  const last = pickAnchors(pool, { random: () => 0.99 });
+  expect(first).toHaveLength(3);
+  expect(first[0].year).toBeLessThan(1900);
+  expect(first[2].year - first[0].year).toBeGreaterThanOrEqual(25);
+  expect(last.map(card => card.id)).not.toEqual(first.map(card => card.id));
+  const freshPool = [...pool, { id: 'g', year: 1750, is_anchor: true, status: 'live' }];
+  const afterRecent = pickAnchors(freshPool, { random: () => 0, recentGames: first.map(card => card.id) });
+  expect(afterRecent.every(card => !first.some(previous => previous.id === card.id))).toBe(true);
+  expect(pickAnchors([{ ...pool[1] }, { ...pool[2] }, { ...pool[3] }], { random: () => 0 })).toHaveLength(3);
   expect(pickAnchors([{ id: 'draft', year: 1000, is_anchor: true, status: 'draft' }])).toEqual([]);
+});
+
+test('recent card ids are avoided when enough fresh live cards remain, but remain available as fallback', async () => {
+  const { pickCards } = loadCore();
+  const pool = Array.from({ length: 14 }, (_, index) => ({ id: `c${index}`, year: 1800 + index * 20, status: 'live', category: `k${index}`, region: `r${index}` }));
+  const fresh = pickCards(pool, 10, { recentGames: pool.slice(0, 4).map(card => card.id), random: () => 0.45 });
+  expect(fresh).toHaveLength(10);
+  expect(fresh.some(card => card.id === 'c0' || card.id === 'c1' || card.id === 'c2' || card.id === 'c3')).toBe(false);
+  const fallback = pickCards(pool.slice(0, 10), 10, { recentGames: pool.slice(0, 30).map(card => card.id), random: () => 0.45 });
+  expect(fallback).toHaveLength(10);
 });
 
 test('timeline ranking uses points, then cumulative year error, then cumulative response time', () => {
