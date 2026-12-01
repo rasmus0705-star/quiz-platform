@@ -79,6 +79,13 @@ try {
       if (!response?.ok()) throw new Error(`${name}: app page returned ${response?.status() ?? 'no response'}`);
       await page.locator('[data-demo-ready="true"]').waitFor({ state: 'visible', timeout: 10_000 });
       await page.evaluate(() => document.fonts.ready);
+      const badNumericHeadings = await page.locator('.qj-demo :is(h1,h2,h3).has-number').evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).fontFamily.toLowerCase().includes('syne')).map(node => node.textContent.trim()));
+      if (badNumericHeadings.length) throw new Error(`${name}: Syne used for numeric heading: ${badNumericHeadings.join(' / ')}`);
+      if (['home', 'setup-tl', 'lobby-tv'].includes(name)) {
+        await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+        const contrast = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }));
+        if (contrast.violations.length) throw new Error(`${name}: axe-core color contrast failures: ${contrast.violations.map(item => `${item.id} (${item.nodes.length})`).join(', ')}`);
+      }
       const target = path.join(outputDir, `${name}-${viewport.name}.png`);
       await page.screenshot({ path: target, animations: 'disabled' });
       if (externalRequests.length) throw new Error(`${name}: demo attempted to contact Supabase: ${externalRequests.join(', ')}`);

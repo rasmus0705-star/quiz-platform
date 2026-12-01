@@ -3,7 +3,7 @@
   --tavle: #171a22;
   --tavle2: #292e39;
   --papir: #f0eeea;
-  --daemp: rgba(240,238,234,.56);
+  --daemp: rgba(240,238,234,.70);
   --guld: #e8c84a;
   --a0: #E5484D;
   --a1: #1683C9;
@@ -472,6 +472,12 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .recap li, .cmp td, .cmp th { border-color: var(--border); }
 .linkbtn { color: var(--daemp); }
 
+/* UI-REVIEW-01 U10: numbers stay in Inter, even inside display headings. */
+.num { font-family: var(--font) !important; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.has-number { font-family: var(--font) !important; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.title#pc { font-family: var(--font) !important; font-variant-numeric: tabular-nums; }
+.live-host-screen { --daemp: rgba(240,238,234,.78); }
+
 /* Landing page */
 .home-shell { min-height: 100vh; overflow: hidden; background: var(--nat); }
 .home-nav { position: fixed; inset: 0 0 auto; z-index: 30; min-height: 70px; padding: 0 2.4rem; display: flex; justify-content: space-between; align-items: center; gap: 20px; background: rgba(13,15,20,.9); border-bottom: 1px solid var(--border); backdrop-filter: blur(14px); }
@@ -499,7 +505,7 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .home-primary span { font-size: 1.25rem; }
 .home-ghost { border: 1px solid var(--border); background: transparent; color: var(--papir); }
 .home-ghost:hover { border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
-.home-proof { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 13px; margin-top: 2.2rem; color: rgba(240,238,234,.48); font-size: .84rem; font-weight: 600; }
+.home-proof { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 13px; margin-top: 2.2rem; color: var(--daemp); font-size: .84rem; font-weight: 600; }
 .home-proof i { width: 4px; height: 4px; border-radius: 50%; background: var(--guld); opacity: .8; }
 .home-content, .home-how, .home-footer { width: min(1120px,calc(100% - 48px)); margin: 0 auto; }
 .home-content { padding: 5.5rem 0 4rem; scroll-margin-top: 90px; }

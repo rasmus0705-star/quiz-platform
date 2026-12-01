@@ -203,6 +203,9 @@ function destroyScoreboard() {
 function render(html) {
   if (liveScoreboardFrame && app.contains(liveScoreboardFrame)) ensureScoreboardHost().append(liveScoreboardFrame);
   app.innerHTML = html;
+  $$('#app h1, #app h2, #app h3, #app .turnname').forEach(heading => {
+    if (/\d/.test(heading.textContent)) heading.classList.add('has-number');
+  });
   window.QJAnalytics?.onRender(app);
   document.documentElement.lang = quizLanguage;
   localizeTree(app);
@@ -316,6 +319,9 @@ function optionsFor(q, rnd = Math.random) {
 const categoryName = key => key === 'brugerquiz' ? (quizLanguage === 'en' ? 'User-created' : 'Lavet af en bruger') : (quizLanguage === 'en' ? KAT_EN : KAT)[key] || key;
 const difficultyName = level => (quizLanguage === 'en' ? NIV_EN : NIV)[level];
 const numberLocale = () => quizLanguage === 'en' ? 'en-GB' : 'da-DK';
+function plural(count, singular, pluralForm) {
+  return Number(count) === 1 ? singular : pluralForm;
+}
 
 /* ---------- Statistik og fejlmeldinger (Supabase, valgfrit) ---------- */
 const SB_OK = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
@@ -1924,8 +1930,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       if (addBots) addBots.onclick = addTestPlayers;
     }
     $('#pc').textContent = connected.length
-      ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} total` : `${connected.length} tilsluttet · ${list.length} deltagere`)
-      : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} disconnected` : `0 tilsluttet · ${list.length} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
+      ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} ${plural(list.length, 'player', 'players')}` : `${connected.length} tilsluttet · ${list.length} ${plural(list.length, 'deltager', 'deltagere')}`)
+      : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} ${plural(list.length, 'player', 'players')} disconnected` : `0 tilsluttet · ${list.length === 1 ? '1 deltager har' : `${list.length} deltagere har`} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
     $('#names').innerHTML = list.map(([id, p]) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><span class="player-name">${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Online' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mistet forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">${quizLanguage === 'en' ? 'Remove' : 'Fjern'}</button></span>`).join('');
     $$('[data-remove-player]').forEach(button => { button.onclick = () => removePlayer(button.dataset.removePlayer); });
     $('#start').disabled = !connected.length || !!s.timelineNotReady;

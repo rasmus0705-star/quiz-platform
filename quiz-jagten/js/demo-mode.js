@@ -10,6 +10,9 @@
   function shell(content, modifier = '') {
     const root = document.querySelector('#app');
     root.innerHTML = `<div class="qj-demo ${modifier}" data-demo-ready="true">${content}</div>`;
+    root.querySelectorAll('h1,h2,h3').forEach(heading => {
+      if (/\d/.test(heading.textContent)) heading.classList.add('has-number');
+    });
     document.documentElement.dataset.demo = new URLSearchParams(location.search).get('demo') || '';
   }
 
