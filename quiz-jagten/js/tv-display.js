@@ -16,10 +16,20 @@
 
   let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
   const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'];
-  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null;
+  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null;
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
+  function timelineYearAxis(answers,players,year,language){
+    const guesses=players.flatMap(player=>Number.isFinite(Number(answers[player.id]?.year))?[{player,year:Number(answers[player.id].year),correct:!!answers[player.id].correctGap}]:[]);
+    const values=[year,...guesses.map(item=>item.year)],low=Math.min(...values),high=Math.max(...values),raw=Math.max(1,(high-low)/6),power=10**Math.floor(Math.log10(raw)),step=([1,2,5,10].find(value=>value*power>=raw)||10)*power;
+    let min=Math.floor((low-step)/step)*step,max=Math.ceil((high+step)/step)*step;if(max<=min)max=min+step*6;
+    const ticks=[];for(let value=min;value<=max&&ticks.length<9;value+=step)ticks.push(value);
+    const markers=[];for(const item of guesses.sort((a,b)=>a.year-b.year)){const left=Math.max(0,Math.min(100,(item.year-min)/(max-min)*100)),group=markers.at(-1),mergeDistance=group?Math.max(3.5,Math.min(22,group.players.length*2.5)):0;if(group&&left-group.left<mergeDistance){group.players.push(item);group.left=(group.left*(group.players.length-1)+left)/group.players.length;}else markers.push({left,players:[item]});}
+    const lanes=[];for(const marker of markers){let lane=lanes.findIndex(last=>marker.left-last>=4.2);if(lane<0)lane=lanes.length;lanes[lane]=marker.left;marker.lane=lane;}
+    const trueLeft=Math.max(0,Math.min(100,(year-min)/(max-min)*100));
+    return `<span class="tv-timeline-axis-label">${language==='en'?'YEAR GUESSES':'ÅRSTALSGÆT'}</span><div class="tv-timeline-axis-line"></div>${ticks.map((value,index)=>`<span class="tv-timeline-axis-tick" style="left:${(value-min)/(max-min)*100}%">${value}</span>`).join('')}<i class="tv-timeline-axis-true" style="left:${trueLeft}%" title="${language==='en'?'Correct year':'Rigtigt år'}: ${year}"></i>${markers.map(({players:group,left,lane})=>`<span class="tv-timeline-axis-pack" style="left:${left}%;--guess-lane:${lane}" title="${group.map(({player,year:guess})=>`${escapeHtml(player.name||'Guest')}: ${guess}`).join(' · ')}">${group.slice(0,8).map(({player,correct})=>`<i class="tv-timeline-axis-guess ${correct?'is-correct':'is-wrong'}" style="--player-color:${playerColor(player)}">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join('')}${group.length>8?`<b>+${group.length-8}</b>`:''}</span>`).join('')}`;
+  }
   function renderTimeline(data,state){
     const language=data.language==='en'?'en':'da';
     els.timelineRules.hidden=true;
@@ -33,47 +43,65 @@
     const round=$('#tv-timeline-round');
     round.textContent=final?(language==='en'?'Final standings':'Endelig stilling'):`${language==='en'?'TIMELINE':'TIDSLINJEN'} · ${language==='en'?'Round':'Runde'} ${state.round||0} ${language==='en'?'of':'af'} ${state.total||10}`;
     $('#tv-timeline-dots').innerHTML=Array.from({length:Number(state.total)||10},(_,index)=>`<i class="${index<(Number(state.round)||0)?'is-active':''}"></i>`).join('');
-    $('#tv-timeline-category').textContent=state.card?.category||'';
+    $('#tv-timeline-category').textContent=state.card?.region==='dk'?(language==='en'?'Denmark':'Danmark'):state.card?.region==='world'?(language==='en'?'World':'Verden'):(state.card?.category||'');
     $('#tv-timeline-event').textContent=timelineText(state.card,language);
     $('#tv-timeline-prompt').textContent=final?(language==='en'?'Game complete':'Spillet er færdigt'):(revealing||landed?'':language==='en'?'When did this happen? Place it on the timeline.':'Hvornår skete det? Placér begivenheden på tidslinjen.');
     const year=$('#tv-timeline-year');
     if(question){year.hidden=true;year.textContent='';}
     else if(revealing||landed){year.hidden=false;if(revealing){year.textContent='0';year.dataset.value='0';}else year.textContent=String(state.card?.year||'');}
-    const full=state.timeline||[];
-    const focusId=question?full[Math.floor(full.length/2)]?.id:state.card?.id;
+    const full=state.timeline||[],prior=state.priorTimeline||full.filter(item=>item.id!==state.card?.id),displayTimeline=revealing?prior:full;
+    const animateInsert=landed&&timelineLandedKey!==displayKey,flipOrigin=animateInsert?$('#tv-timeline-event').getBoundingClientRect():null;
+    const beforeCards=animateInsert?new Map([...$('#tv-timeline-track').querySelectorAll('.tv-timeline-card')].map(element=>[element.dataset.cardId,element.getBoundingClientRect()])):new Map();
+    const focusId=question?displayTimeline[Math.floor(displayTimeline.length/2)]?.id:(revealing?displayTimeline.reduce((nearest,item)=>Math.abs(item.year-state.card.year)<Math.abs(nearest.year-state.card.year)?item:nearest,displayTimeline[0]||{id:''}).id:state.card?.id);
     let focusYear=Number(state.card?.year);
-    if(!Number.isFinite(focusYear)&&full.length)focusYear=full[Math.floor(full.length/2)].year;
-    const windowResult=window.QJTimelineLive?.visibleWindow(full,focusId,13)||{cards:full.slice(0,13),start:0,total:full.length};
-    const shown=windowResult.cards||[],start=windowResult.start||0,total=full.length;
-    const first=full[0]?.year||0,last=full.at(-1)?.year||first;
+    if(!Number.isFinite(focusYear)&&displayTimeline.length)focusYear=displayTimeline[Math.floor(displayTimeline.length/2)].year;
+    const windowResult=window.QJTimelineLive?.visibleWindow(displayTimeline,focusId,13)||{cards:displayTimeline.slice(0,13),start:0,total:displayTimeline.length};
+    const shown=windowResult.cards||[],start=windowResult.start||0,total=displayTimeline.length;
+    const first=displayTimeline[0]?.year||0,last=displayTimeline.at(-1)?.year||first;
     $('#tv-timeline-range-label').textContent=total>13?`${first} — ${last}`:'';
     const rangeWindow=$('#tv-timeline-range-window'),rangeMarker=$('#tv-timeline-range-marker');
     const from=total>1?window.QJTimelineLive.rangePosition(shown[0]?.year||first,first,last):0,to=total>1?window.QJTimelineLive.rangePosition(shown.at(-1)?.year||last,first,last):1;
     rangeWindow.style.left=`${from*100}%`;rangeWindow.style.width=`${Math.max(2,(to-from)*100)}%`;
     rangeMarker.hidden=question;rangeMarker.style.left=`${window.QJTimelineLive.rangePosition(focusYear,first,last)*100}%`;
-    const answers=state.answersByPlayer||{},players=data.players||[],answersForGap=index=>players.filter(player=>answers[player.id]?.gap===index),playerColor=player=>{const index=players.findIndex(item=>item.id===player.id);return playerColors[Math.max(0,index)%playerColors.length];};
-    const items=[],gaps=[];
+    const answers=state.answersByPlayer||{},players=data.players||[],answersForGap=index=>players.filter(player=>{const answer=answers[player.id];if(!Number.isInteger(answer?.gap))return false;if(!landed)return answer.gap===index;if(answer.correctGap)return false;const postGap=answer.gap<=insertedAt?answer.gap:answer.gap+1;return postGap===index;}),playerColor=player=>playerColors[Math.max(0,players.indexOf(player))%playerColors.length];
+    const avatarMarkup=(player,correct)=>`<i class="tv-timeline-vote ${correct?'is-correct':'is-wrong'}" style="--player-color:${playerColor(player)}" title="${escapeHtml(player.name||'Guest')}">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`;
+    const packVotes=list=>`${list.slice(0,8).map(player=>avatarMarkup(player,!!answers[player.id]?.correctGap)).join('')}${list.length>8?`<b class="tv-timeline-vote-more">+${list.length-8}</b>`:''}`;
+    const insertedAt=full.findIndex(item=>item.id===state.card?.id),items=[],gaps=[];
     shown.forEach((card,index)=>{
       const gapIndex=start+index;
-      const votes=revealing?answersForGap(gapIndex).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
-      const correct=revealing&&state.correctGaps?.includes(gapIndex);
-      items.push(`<article class="tv-timeline-card ${(revealing||landed)&&card.id===state.card?.id?'is-new flip-in':''}"><time>${card.year}</time><span>${escapeHtml(timelineText(card,language))}</span></article>`);
-      gaps.push(`<div class="tv-timeline-gap ${correct?'is-correct':''}" style="--gap-position:${(index/(shown.length||1))*100}%"><i>${start+index+1}</i><span class="tv-timeline-votes">${votes}</span></div>`);
+      const gapVotes=revealing?answersForGap(gapIndex):answersForGap(gapIndex),correct=state.correctGaps?.includes(gapIndex),onCard=landed&&card.id===state.card?.id?players.filter(player=>answers[player.id]?.correctGap):[];
+      const classes=`tv-timeline-card${(revealing||landed)&&card.id===state.card?.id?' is-new':''}${onCard.length?' is-hit':''}${landed&&card.id===state.card?.id&&!onCard.length?' is-no-hit':''}`;
+      items.push(`<article class="${classes}" data-card-id="${escapeHtml(card.id)}"><time>${Number(card.year)}</time><span>${escapeHtml(timelineText(card,language))}</span>${onCard.length?`<div class="tv-timeline-card-votes">${packVotes(onCard)}</div>`:''}</article>`);
+      gaps.push(`<div class="tv-timeline-gap ${correct?'is-correct':''}" style="--gap-position:${(index/(shown.length||1))*100}%"><i>${start+index+1}</i><span class="tv-timeline-votes">${revealing?packVotes(gapVotes):landed?packVotes(gapVotes):''}</span></div>`);
     });
     const endGap=start+shown.length;
-    const endVotes=revealing?answersForGap(endGap).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
-    gaps.push(`<div class="tv-timeline-gap ${revealing&&state.correctGaps?.includes(endGap)?'is-correct':''}" style="--gap-position:100%"><i>${endGap+1}</i><span class="tv-timeline-votes">${endVotes}</span></div>`);
+    gaps.push(`<div class="tv-timeline-gap ${state.correctGaps?.includes(endGap)?'is-correct':''}" style="--gap-position:100%"><i>${endGap+1}</i><span class="tv-timeline-votes">${packVotes(answersForGap(endGap))}</span></div>`);
     $('#tv-timeline-track').style.setProperty('--card-count',String(shown.length||1));
     const desiredTrackWidth=shown.length<=7?shown.length*330+(shown.length-1)*12:1776;
     $('#tv-timeline-track').style.width=`${Math.max(0,Math.min(1776,window.innerWidth-144,desiredTrackWidth))}px`;
     $('#tv-timeline-track').innerHTML=`${start>0?'<span class="tv-timeline-ellipsis is-start">…</span>':''}${items.join('')}${start+shown.length<total?'<span class="tv-timeline-ellipsis is-end">…</span>':''}${gaps.join('')}`;
+    const axis=$('#tv-timeline-minimap'),points=$('#tv-timeline-points'),revealVisible=revealing||landed;
+    axis.classList.toggle('is-year-axis',revealVisible);
+    if(revealVisible)axis.innerHTML=timelineYearAxis(answers,players,Number(state.card?.year)||0,language);
+    points.hidden=!revealVisible;points.classList.toggle('many-players',players.length>8);
+    const answeredWithRightGap=players.filter(player=>answers[player.id]?.correctGap).length,noHit=$('#tv-timeline-no-hit');
+    noHit.hidden=!revealVisible||answeredWithRightGap>0;
+    noHit.textContent=language==='en'?'No one placed the event in a correct gap this round. Here is where it belongs.':'Ingen ramte det rigtige hul denne runde. Her kan I se, hvor kortet hører til.';
+    const explanation=$('#tv-timeline-explanation'),source=$('#tv-timeline-source'),explanationText=language==='en'?(state.card?.explanation_en||state.card?.explanation||''):(state.card?.explanation||'');
+    explanation.hidden=!revealVisible||!explanationText;explanation.textContent=explanationText;
+    let sourceLabel='';try{sourceLabel=new URL(state.card?.source_url).hostname.replace(/^www\./,'');}catch{}
+    source.hidden=!revealVisible||!sourceLabel;source.textContent=sourceLabel?`${language==='en'?'Source':'Kilde'}: ${sourceLabel}`:'';
+    const roundPoints=$('#tv-timeline-points');
+    roundPoints.innerHTML=revealVisible?`<h2>${language==='en'?'POINTS THIS ROUND':'POINT I RUNDE'}</h2><div class="tv-timeline-point-list">${players.map(player=>{const answer=answers[player.id],gain=Number(state.gained?.[player.id]??answer?.points)||0;let reason=language==='en'?'No answer':'Intet svar';if(answer){const gap=answer.correctGap?(language==='en'?'Correct gap':'Rigtigt hul'):(language==='en'?'Wrong gap':'Forkert hul');const error=Math.abs(Number(answer.yearError)||0),year=error===0?(language==='en'?'exact year':'præcist årstal'):language==='en'?`${error} years off`:`${error} år fra`;reason=`${gap} · ${year}`;}return `<div class="tv-timeline-point-row"><i style="--player-color:${playerColor(player)}">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i><span><b>${escapeHtml(player.name||'Guest')}</b><small>${reason}</small></span><strong>${gain?`+${gain}`:'0'}</strong></div>`;}).join('')}</div>`:'';
+    const next=$('#tv-timeline-next');next.hidden=!revealVisible;
+    if(revealVisible){const auto=state.nextAt!=null&&Number.isFinite(Number(state.nextAt)),remaining=Math.max(0,Number(state.nextAt)-Date.now()),seconds=Math.ceil(remaining/1000);$('#tv-timeline-next-label').textContent=auto?(language==='en'?`Next card in ${seconds} sec.`:`Næste kort om ${seconds} sek.`):(language==='en'?'Press space for the next card':'Tryk mellemrum for næste kort');$('#tv-timeline-next-progress').style.width=auto?`${Math.max(0,Math.min(100,(1-remaining/7000)*100))}%`:'0%';clearInterval(timelineNextTimer);timelineNextTimer=auto?setInterval(()=>{const left=Math.max(0,Number(state.nextAt)-Date.now()),secs=Math.ceil(left/1000);$('#tv-timeline-next-label').textContent=language==='en'?`Next card in ${secs} sec.`:`Næste kort om ${secs} sek.`;$('#tv-timeline-next-progress').style.width=`${Math.max(0,Math.min(100,(1-left/7000)*100))}%`;if(!left){clearInterval(timelineNextTimer);timelineNextTimer=null;}},200):null;}
     const answered=new Set(state.answeredIds||Object.keys(answers));
     $('#tv-timeline-players').innerHTML=players.map((player,index)=>{const done=answered.has(player.id),color=playerColors[index%playerColors.length],points=state.gained?.[player.id];return `<div class="tv-timeline-player ${done?'is-answered':''}" style="--player-color:${color}"><i>${done?'✓':escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i><b>${escapeHtml(player.name||'Guest')}</b><small>${final||revealing?`${Number(player.score)||0} ${language==='en'?'points':'point'}`:done?(language==='en'?'Answered':'Har svaret'):''}${revealing&&points?` · +${points}`:''}</small></div>`;}).join('');
     const finalPanel=$('#tv-timeline-final');
     finalPanel.hidden=!final;
     if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}<small>${Number(player.yearError)||0} ${language==='en'?'years off':'års afvigelse'} · ${Math.round((Number(player.responseMs)||0)/100)/10}s</small></span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
     if(question){clearTimelineTimers();const duration=Math.max(1,Number(state.remaining)||20_000),deadline=performance.now()+duration;clearInterval(timelineProgressTimer);timelineProgressTimer=setInterval(()=>{const remaining=Math.max(0,deadline-performance.now()),seconds=Math.ceil(remaining/1000),ring=$('#tv-timeline-timer-ring');$('#tv-timeline-timer').textContent=String(seconds);ring.style.strokeDashoffset=String(264*(1-remaining/duration));ring.classList.toggle('is-urgent',seconds<=5);$('#tv-timeline-timebar-fill').style.transform=`scaleX(${remaining/duration})`;if(!seconds){clearInterval(timelineProgressTimer);timelineProgressTimer=null;}},200);}
-    else $('#tv-timeline-timer').textContent='';
+    else {clearInterval(timelineProgressTimer);timelineProgressTimer=null;$('#tv-timeline-timer').textContent='';}
     if(revealing){
       const key=`${state.round}:${state.card?.id}`;
       if(timelineDisplayKey!==key){timelineDisplayKey=key;clearTimelineTimers();timelineFrame++;
@@ -91,7 +119,21 @@
           });
         }, Math.max(0, (answerCount - 1) * 120 + 450)));
       }
-    }else if(landed){timelineDisplayKey=displayKey;timelineLandedKey=displayKey;}
+    }else if(landed){
+      timelineDisplayKey=displayKey;
+      if(animateInsert&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const cards=[...$('#tv-timeline-track').querySelectorAll('.tv-timeline-card')];
+        for(const element of cards){
+          const target=element.getBoundingClientRect(),before=beforeCards.get(element.dataset.cardId);
+          const dx=before?before.left-target.left:(flipOrigin.left+flipOrigin.width/2-(target.left+target.width/2));
+          const dy=before?before.top-target.top:(flipOrigin.top+flipOrigin.height/2-(target.top+target.height/2));
+          element.style.transition='none';element.style.transform=`translate(${dx}px,${dy}px)${before?'':' scale(.72)'}`;
+          if(!before)element.style.zIndex='4';
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{element.style.transition='transform 750ms cubic-bezier(.2,.9,.25,1), width .5s, box-shadow .4s';element.style.transform='';setTimeout(()=>{element.style.zIndex='';element.style.transition='';},800);}));
+        }
+      }
+      timelineLandedKey=displayKey;
+    }
   }
   const pending=[];
   function makeQr(){

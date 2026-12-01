@@ -1512,9 +1512,9 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   async function toggleHostFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast(quizLanguage==='en'?'Fullscreen is not supported in this browser':'Fuld skærm understøttes ikke i denne browser');}}
   function togglePause(){if(st.phase!=='q')return;if(!st.paused){st.remaining=Math.max(0,st.deadline-Date.now());st.paused=true;st.pausedAt=Date.now();clearInterval(tick);}else{const now=Date.now();st.deadline=now+Math.max(0,Number(st.remaining)||0);qStart+=now-(st.pausedAt||now);st.paused=false;delete st.pausedAt;delete st.remaining;clearInterval(tick);const upd=()=>{if(st.paused)return;const left=Math.ceil((st.deadline-Date.now())/1000);if($('#t'))$('#t').textContent=Math.max(0,left);if(left<=0)reveal('timeout');};upd();tick=setInterval(upd,250);}saveHostState();send(stripPrivate(publicState()));if($('#live-pause-toggle')){$('#live-pause-toggle').textContent=st.paused?(quizLanguage==='en'?'Resume (P)':'Fortsæt (P)'):'Pause (P)';$('#live-pause-toggle').disabled=st.phase!=='q';}updateCount();}
   const onHostKey=e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal'].includes(st.phase))return;
+    if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal','timeline-reveal'].includes(st.phase))return;
     const k=e.key.toLowerCase();
-    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();}
+    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();}
     else if(k==='g'){e.preventDefault();setBoardView(({question:'split',split:'graphic',graphic:'question'})[boardView]||'split');}
     else if(k==='v'){const current=localStorage.getItem('quizjagten-board-concept')||'bubbles';setBoardConcept((boardConcepts.indexOf(current)+1)%boardConcepts.length);}
     else if(k==='m')toggleBoardSound();
@@ -1614,7 +1614,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       min: gap === 0 ? floor50 : timeline[gap - 1].year,
       max: gap === timeline.length ? new Date().getFullYear() : timeline[gap].year,
     }));
-    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
+    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, region: card.region, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
     saveHostState();
     const pub = timelinePublic();
     ch.send({ type: 'broadcast', event: 'timeline_round_start', payload: stripPrivate(pub) });
@@ -1683,18 +1683,21 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     }
     if (!restoring) recordTimelineHighlights(answers, card);
     const third = (st.round % 3 === 0) && st.round < st.total;
-    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, explanation: card.explanation, explanation_en: card.explanation_en }, priorTimeline: st.timeline, timeline: nextTimeline, timelineStats, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: window.QJTimelineCore.rankPlayers(players, timelineStats), scoreboard: third };
+    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, category: card.category, region: card.region, explanation: card.explanation, explanation_en: card.explanation_en, source_url: card.source_url }, priorTimeline: st.timeline, timeline: nextTimeline, timelineStats, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: window.QJTimelineCore.rankPlayers(players, timelineStats), scoreboard: third, nextAt: s.autoNext ? Date.now() + 7000 : null };
     saveHostState();
     ch.send({ type: 'broadcast', event: 'timeline_reveal', payload: stripPrivate(st) });
     send(stripPrivate(st));
     render(`<div class="screen wide live-host-screen"><header class="top">${quizLanguage === 'en' ? 'Timeline reveal' : 'Tidslinjen · afsløring'} · ${st.round} / ${st.total}</header><section class="timeline-live-host"><h1>${esc(timelineLabel(st.card))}</h1><h2>${st.card.year}</h2><p>${esc(quizLanguage === 'en' ? st.card.explanation_en || st.card.explanation || '' : st.card.explanation || '')}</p><ol class="board">${st.ranking.map(player => `<li>${esc(player.name)}<span class="p">${player.score}</span></li>`).join('')}</ol><button id="timeline-next" class="btn primary">${st.round === st.total ? (quizLanguage === 'en' ? 'Finish' : 'Afslut spillet') : (quizLanguage === 'en' ? 'Next round' : 'Næste runde')}</button></section></div>`);
     $('#timeline-next').onclick = () => st.round === st.total ? finishTimeline() : timelineRound(st.qi + 1);
+    if (st.nextAt) autoTimer = setTimeout(() => { if (st.phase === 'timeline-reveal' && st.round === st.total) finishTimeline(); else if (st.phase === 'timeline-reveal') timelineRound(st.qi + 1); }, Math.max(0, st.nextAt - Date.now()));
   }
   function showTimelineReveal() {
     render(`<div class="screen wide live-host-screen"><header class="top">${quizLanguage === 'en' ? 'Timeline reveal' : 'Tidslinjen · afsløring'} · ${st.round} / ${st.total}</header><section class="timeline-live-host"><h1>${esc(timelineLabel(st.card))}</h1><h2>${st.card.year}</h2><p>${esc(quizLanguage === 'en' ? st.card.explanation_en || st.card.explanation || '' : st.card.explanation || '')}</p><ol class="board">${st.ranking.map(player => `<li>${esc(player.name)}<span class="p">${player.score}</span></li>`).join('')}</ol><button id="timeline-next" class="btn primary">${st.round === st.total ? (quizLanguage === 'en' ? 'Finish' : 'Afslut spillet') : (quizLanguage === 'en' ? 'Next round' : 'Næste runde')}</button></section></div>`);
     $('#timeline-next').onclick = () => st.round === st.total ? finishTimeline() : timelineRound(st.qi + 1);
+    if (st.nextAt) autoTimer = setTimeout(() => { if (st.phase === 'timeline-reveal' && st.round === st.total) finishTimeline(); else if (st.phase === 'timeline-reveal') timelineRound(st.qi + 1); }, Math.max(0, st.nextAt - Date.now()));
   }
   function finishTimeline(restoring = false) {
+    clearTimeout(autoTimer); autoTimer = null;
     if (!restoring) rememberTimelineDeck(s.timelineAnchors, s.timelineDeck);
     if (!restoring) completeEveningGame();
     st = { gameType: 'timeline', phase: 'end', timelineStats: st.timelineStats || {}, ranking: window.QJTimelineCore.rankPlayers(players, st.timelineStats || {}) };

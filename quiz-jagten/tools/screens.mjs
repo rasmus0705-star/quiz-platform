@@ -16,7 +16,7 @@ catch {
 
 const demos = [
   'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
-  'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
+  'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
 ];
 const viewports = [
   { name: '1920x1080', width: 1920, height: 1080 },
@@ -115,6 +115,21 @@ try {
         if (layout.width > 1776) throw new Error(`${name}: timeline is ${layout.width}px wide (maximum 1776px)`);
         if (layout.cardWidth < 112) throw new Error(`${name}: compact cards are only ${layout.cardWidth}px wide (minimum 112px)`);
         if (layout.textSize < 17) throw new Error(`${name}: compact card text is only ${layout.textSize}px`);
+      }
+      if (name.startsWith('tl-tv-reveal')) {
+        await page.locator('[data-reveal-animation-done="true"]').waitFor({ state: 'attached', timeout: 2_500 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      }
+      if (name.startsWith('tl-tv-reveal') && viewport.width === 1920) {
+        const layout = await page.evaluate(() => {
+          const box = selector => { const rect = document.querySelector(selector)?.getBoundingClientRect(); return rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }; };
+          return { players: Number(document.querySelector('.dm-reveal-track')?.dataset.playerCount), cards: Number(document.querySelector('.dm-reveal-track')?.dataset.cardCount), event: box('.dm-reveal-event'), points: box('.dm-reveal-points'), axis: box('.dm-reveal-axis'), track: box('.dm-reveal-track'), next: box('.dm-reveal-next'), avatars: document.querySelectorAll('.dm-reveal-avatar').length };
+        });
+        const overlaps = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        if (name === 'tl-tv-reveal-12' && layout.players !== 12) throw new Error(`${name}: expected 12 players, got ${layout.players}`);
+        if (!layout.event || !layout.points || !layout.axis || !layout.track || !layout.next || !layout.avatars) throw new Error(`${name}: missing reveal section (${JSON.stringify(layout)})`);
+        for (const [left, right] of [['event','points'],['event','axis'],['points','axis'],['points','track'],['axis','track'],['track','next']]) if (overlaps(layout[left],layout[right])) throw new Error(`${name}: ${left} overlaps ${right} (${JSON.stringify(layout)})`);
+        if (name === 'tl-tv-reveal-miss' && !await page.locator('.dm-no-hit').isVisible()) throw new Error(`${name}: missing kind no-correct-gap message`);
       }
       if (name === 'tl-phone-result') {
         const result = await page.evaluate(() => ({

@@ -1,5 +1,5 @@
 {
-  "view": "tl-tv-reveal", "title": "Tidslinjen · afsløring", "round": 1, "total": 10,
+  "view": "tl-tv-reveal", "title": "Tidslinjen · afsløring", "round": 1, "total": 10, "animateReveal": true, "newCardIndex": 3, "autoNext": true, "nextSeconds": 6, "nextProgress": 34,
   "event": "Cityringen åbner i København", "year": 2019,
   "explanation": "Dronning Margrethe åbnede de 17 nye stationer den 29. september 2019.",
   "sourceLabel": "m.dk",
@@ -10,10 +10,10 @@
     { "year": 2019, "event": "Cityringen åbner i København" }
   ],
   "roundScores": [
-    { "name": "Rasmus", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1000, "answered": true },
-    { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 800, "answered": true },
-    { "name": "Mads", "animal": "bear", "animalLabel": "Bjørn", "emoji": "🐻", "language": "da", "score": 800, "answered": true },
-    { "name": "Ida", "animal": "hare", "animalLabel": "Hare", "emoji": "🐰", "language": "en", "score": 0, "answered": false },
-    { "name": "Jonas", "animal": "wolf", "animalLabel": "Ulv", "emoji": "🐺", "language": "da", "score": 0, "answered": false }
+    { "name": "Rasmus", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1000, "answered": true, "gap": 3, "yearGuess": 2019, "yearError": 0, "correctGap": true, "points": 1000 },
+    { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 800, "answered": true, "gap": 3, "yearGuess": 2017, "yearError": 2, "correctGap": true, "points": 800 },
+    { "name": "Mads", "animal": "bear", "animalLabel": "Bjørn", "emoji": "🐻", "language": "da", "score": 800, "answered": true, "gap": 3, "yearGuess": 2021, "yearError": 2, "correctGap": true, "points": 800 },
+    { "name": "Ida", "animal": "hare", "animalLabel": "Hare", "emoji": "🐰", "language": "en", "score": 0, "answered": true, "gap": 0, "yearGuess": 2014, "yearError": 5, "correctGap": false, "points": 0 },
+    { "name": "Jonas", "animal": "wolf", "animalLabel": "Ulv", "emoji": "🐺", "language": "da", "score": 0, "answered": false, "points": 0 }
   ]
 }

@@ -3,7 +3,7 @@
 
   const demoNames = new Set([
     'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
-    'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
+    'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
   ]);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
@@ -75,8 +75,24 @@
   }
 
   function renderTimelineReveal(state, common) {
-    const cards = timelineCards(state.revealCards);
-    shell(`${topbar(`<span class="dm-chip">Tidslinjen</span> ${progress(state.round, state.total)}`)}<main class="dm-reveal"><section><p class="dm-eyebrow">DANMARK · HISTORIE</p><h1>${escapeHtml(state.event)}</h1><strong class="dm-year num">${state.year}</strong><p>${escapeHtml(state.explanation)}</p><small>Kilde: ${escapeHtml(state.sourceLabel)}</small></section><aside><h2>POINT I RUNDEN</h2><ul>${playersMarkup(state.roundScores)}</ul></aside><div class="dm-reveal-track">${cards}</div></main>`, 'tv timeline-reveal');
+    const players = state.roundScores || common.players, answers = state.playerAnswers || [], axis = state.axis || { min: 1990, max: 2025 };
+    const getAnswer = player => answers.find(answer => answer.name === player.name) || player;
+    const avatarTag = (player, correct) => `<span class="dm-reveal-avatar ${correct ? 'correct' : 'wrong'} ${escapeHtml(player.animal || '')}" title="${escapeHtml(player.name)}">${escapeHtml(player.emoji || '?')}</span>`;
+    const votesFor = gap => { const matches = players.filter(player => { const answer = getAnswer(player); return answer.answered && answer.gap === gap; }); return `${matches.slice(0, 8).map(player => avatarTag(player, !!getAnswer(player).correctGap)).join('')}${matches.length > 8 ? `<b class="dm-reveal-more">+${matches.length - 8}</b>` : ''}`; };
+    const cardVoters = players.filter(player => { const answer = getAnswer(player); return answer.answered && answer.correctGap; });
+    const cards = state.revealCards.map((card, index) => `<article class="dm-reveal-card ${index === state.newCardIndex ? `new ${cardVoters.length ? 'hit' : 'miss'}` : ''}"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span>${index === state.newCardIndex && cardVoters.length ? `<div class="dm-reveal-card-votes">${cardVoters.slice(0, 8).map(player => avatarTag(player, true)).join('')}${cardVoters.length > 8 ? `<b class="dm-reveal-more">+${cardVoters.length - 8}</b>` : ''}</div>` : ''}</article>`).join('');
+    const gaps = Array.from({ length: state.revealCards.length + 1 }, (_, index) => `<div class="dm-reveal-gap ${state.correctGaps?.includes(index) ? 'correct' : ''}" style="--gap-position:${index / state.revealCards.length * 100}%"><i>${index + 1}</i><span>${votesFor(index)}</span></div>`).join('');
+    const ticks = Array.from({ length: 8 }, (_, index) => { const value = axis.min + Math.round((axis.max - axis.min) * index / 7); return `<i class="dm-reveal-tick" style="left:${index / 7 * 100}%">${value}</i>`; }).join('');
+    const guessItems = players.flatMap(player => { const answer = getAnswer(player); if (!answer.answered || !Number.isFinite(Number(answer.yearGuess))) return []; return [{ player, answer, year: Number(answer.yearGuess), left: Math.max(0, Math.min(100, (answer.yearGuess - axis.min) / (axis.max - axis.min) * 100)) }]; }).sort((a,b) => a.year-b.year);
+    const guessGroups = [];
+    for (const item of guessItems) { const group = guessGroups.at(-1), threshold = group ? Math.max(3.5, Math.min(22, group.players.length * 2.5)) : 0; if (group && item.left-group.left < threshold) { group.players.push(item); group.left = (group.left*(group.players.length-1)+item.left)/group.players.length; } else guessGroups.push({ left:item.left, players:[item] }); }
+    const guesses = guessGroups.map(group => `<span class="dm-reveal-guess-pack" style="left:${group.left}%" title="${group.players.map(item => `${escapeHtml(item.player.name)}: ${item.year}`).join(' · ')}">${group.players.slice(0,8).map(({player,answer,year}) => `<i class="dm-reveal-guess ${answer.correctGap?'correct':'wrong'} ${escapeHtml(player.animal||'')}" title="${escapeHtml(player.name)}: ${year}">${escapeHtml((player.name||'?').slice(0,1))}</i>`).join('')}${group.players.length>8?`<b>+${group.players.length-8}</b>`:''}</span>`).join('');
+    const trueLeft = Math.max(0, Math.min(100, (state.year - axis.min) / (axis.max - axis.min) * 100));
+    const pointRows = players.map(player => { const answer = getAnswer(player), error = Math.abs(Number(answer.yearError) || 0); const reason = !answer.answered ? 'Intet svar' : `${answer.correctGap ? 'Rigtigt hul' : 'Forkert hul'} · ${error === 0 ? 'præcist årstal' : `${error} år fra`}`; return `<li>${avatar(player)}<span><b>${escapeHtml(player.name)}</b><small>${reason}</small></span><strong>+${Number(answer.points ?? player.score) || 0}</strong></li>`; }).join('');
+    const noHit = !players.some(player => getAnswer(player).correctGap);
+    const next = state.autoNext ? `<div class="dm-reveal-next">Næste kort om ${state.nextSeconds || 6} sek.<i><b style="width:${state.nextProgress || 34}%"></b></i></div>` : '<div class="dm-reveal-next">Tryk mellemrum for næste kort</div>';
+    shell(`<header class="dm-reveal-top"><strong>Tidslinjen <small>Runde ${state.round} af ${state.total}</small></strong><div class="dm-tl-dots">${Array.from({ length: state.total }, (_, index) => `<i class="${index < state.round ? 'active' : ''}"></i>`).join('')}</div></header><main class="dm-reveal"><section class="dm-reveal-event"><p class="dm-eyebrow">DANMARK · HISTORIE</p><h1>${escapeHtml(state.event)}</h1><strong class="dm-year num">${state.year}</strong>${noHit ? '<p class="dm-no-hit">Ingen ramte det rigtige hul denne runde. Her kan I se, hvor kortet hører til.</p>' : ''}<p class="dm-explanation">${escapeHtml(state.explanation)}</p><small>Kilde: ${escapeHtml(state.sourceLabel)}</small></section><aside class="dm-reveal-points ${players.length > 8 ? 'many' : ''}"><h2>POINT I RUNDE</h2><ul>${pointRows}</ul></aside><section class="dm-reveal-axis"><b>ÅRSTALSGÆT</b><div class="line"></div>${ticks}<i class="true-year" style="left:${trueLeft}%"></i>${guesses}</section><div class="dm-reveal-track" style="--card-count:${state.revealCards.length}" data-player-count="${players.length}" data-card-count="${state.revealCards.length}">${cards}${gaps}</div>${next}</main>`, 'tv timeline-reveal');
+    if (state.animateReveal) setTimeout(() => { const root = document.querySelector('.qj-demo'); root.dataset.revealAnimationDone = 'true'; }, 1400);
   }
 
   function renderTimelinePhone(state) {
@@ -127,7 +143,7 @@
       case 'lobby-tv': renderLobby(state, common); break;
       case 'rules-tl': renderRules(state); break;
       case 'tl-tv-question': case 'tl-tv-question-13': renderTimelineQuestion(state, common); break;
-      case 'tl-tv-reveal': renderTimelineReveal(state, common); break;
+      case 'tl-tv-reveal': case 'tl-tv-reveal-12': case 'tl-tv-reveal-miss': renderTimelineReveal(state, common); break;
       case 'tl-phone-place': renderTimelinePhone(state); break;
       case 'tl-phone-result': renderTimelineResult(state, common); break;
       case 'quiz-tv-question': renderQuizQuestion({ ...state, players: common.players }); break;
