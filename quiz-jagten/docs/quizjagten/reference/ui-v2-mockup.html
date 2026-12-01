@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizjagten · UI v2 – mockup</title>
+<style>
+@font-face{font-family:"Syne";font-weight:800;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --nat:#0d0f14;--tavle:#171a22;--tavle2:#292e39;--papir:#f0eeea;
+  --daemp:rgba(240,238,234,.70);--daemp2:rgba(240,238,234,.48);
+  --guld:#e8c84a;--gold-2:#f0d97a;--ok:#2BC573;--no:#ff727a;
+  --border:rgba(255,255,255,.09);--fog:rgba(232,200,74,.12);
+  --a:#e5484d;--b:#3e8ee8;--c:#f2b632;--d:#2fb67c;
+  --fox:#ff4d6d;--wolf:#b388ff;--owl:#4dabff;--lynx:#ff8c42;--bear:#ffd23f;--eagle:#00e5ff;--hare:#3ddc97;--badger:#ff6ec7;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --disp:"Syne","Inter",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06070a;color:var(--papir);font-family:var(--font);font-size:17px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-family:var(--disp);font-weight:800;letter-spacing:-.02em}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- dokument ---------- */
+.doc{max-width:2040px;margin:0 auto;padding:36px 40px 100px}
+.doc>header .logo{font-size:34px}
+.doc>header p{color:var(--daemp);max-width:980px;margin-top:10px;font-size:15px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{font-size:13px;border:1px solid var(--border);padding:6px 12px;border-radius:999px;background:var(--tavle)}
+section.s{margin-top:64px}
+.s>h2{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--guld)}
+.s>h3{font:700 24px var(--font);margin-top:4px}
+.s>p{color:var(--daemp);font-size:14.5px;max-width:1040px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:22px}
+.lbl{font-size:12px;color:var(--daemp2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.frame{border:1px solid #242835;border-radius:18px;overflow:hidden;background:var(--nat);position:relative}
+.z50{zoom:.5}.z60{zoom:.6}.z86{zoom:.86}
+ul.why{margin:14px 0 0 18px;color:var(--daemp);font-size:14px;max-width:1040px}
+ul.why li{margin:3px 0}
+ul.why b{color:var(--papir)}
+
+/* ---------- fælles komponenter ---------- */
+.logo{font:800 28px/1 var(--disp);color:var(--guld);letter-spacing:-.025em}
+.eyebrow{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--guld)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font:700 16px var(--font);padding:14px 24px;border:1px solid var(--border);background:var(--tavle);color:var(--papir);white-space:nowrap}
+.btn.p{background:var(--guld);border-color:var(--guld);color:var(--nat)}
+.btn.lg{font-size:17px;padding:17px 30px}
+.btn.block{display:flex;width:100%}
+.btn.dis{background:var(--tavle2);border-color:var(--tavle2);color:var(--daemp2)}
+.card{background:var(--tavle);border:1px solid var(--border);border-radius:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font:600 13px var(--font);background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--daemp)}
+.new{display:inline-block;background:var(--guld);color:var(--nat);font:800 10.5px/1 var(--font);letter-spacing:.1em;padding:4px 7px;border-radius:6px;vertical-align:middle}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--fog);color:var(--guld);display:grid;place-items:center;flex:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.22)}
+.fox{background:var(--fox)}.owl{background:var(--owl)}.bear{background:var(--bear)}.hare{background:var(--hare)}.wolf{background:var(--wolf)}.lynx{background:var(--lynx)}.eagle{background:var(--eagle)}.badger{background:var(--badger)}
+.lang{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px;font:700 13px var(--font)}
+.lang b,.lang span{padding:5px 10px;border-radius:999px}
+.lang b{background:var(--tavle2)}
+.lang span{color:var(--daemp2)}
+.codebox{display:flex;gap:10px}
+.codebox i{font-style:normal;flex:1;height:84px;border-radius:14px;background:var(--nat);border:2px solid var(--tavle2);display:grid;place-items:center;font:800 42px var(--font);color:var(--guld)}
+.codebox i.cur{border-color:var(--guld);box-shadow:0 0 0 4px var(--fog)}
+.codebox i.cur::after{content:"";width:3px;height:40px;background:var(--guld);border-radius:2px}
+
+/* ---------- A1 forside desktop ---------- */
+.fd{width:1440px;background:radial-gradient(900px 520px at 72% 0%,rgba(232,200,74,.08),transparent 70%),var(--nat)}
+.fd .wrap{width:1200px;margin:0 auto}
+.topnav{border-bottom:1px solid var(--border)}
+.topnav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.topnav nav{display:flex;align-items:center;gap:30px;font:600 15px var(--font);color:var(--daemp)}
+.hero{display:grid;grid-template-columns:1fr 440px;gap:72px;align-items:center;padding:72px 0 64px}
+.hero h1{font-size:60px;line-height:1.02;margin:16px 0 22px}
+.hero h1 span{color:var(--guld);display:block;font-size:38px;margin-top:10px}
+.hero p{font-size:19px;color:var(--daemp);max-width:560px}
+.hero .cta{display:flex;gap:14px;margin-top:30px}
+.join{padding:28px}
+.join-h b{display:block;font:800 22px var(--font)}
+.join-h span{display:block;color:var(--daemp);font-size:15px;margin:2px 0 18px}
+.join .btn.block{margin-top:14px}
+.or{display:flex;align-items:center;gap:12px;color:var(--daemp2);font-size:13px;margin:16px 0 2px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.sec-h{margin:8px 0 20px;display:flex;align-items:end;justify-content:space-between}
+.sec-h h2{font:800 34px/1.1 var(--disp);letter-spacing:-.02em;margin-top:6px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fcard{overflow:hidden}
+.fart{height:200px;position:relative;border-bottom:1px solid var(--border);overflow:hidden}
+.fbody{padding:24px 26px 26px}
+.fbody h3{font:800 26px var(--font);display:flex;align-items:center;gap:10px}
+.fbody p{color:var(--daemp);margin:6px 0 16px;font-size:16px;max-width:480px}
+.fmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fmeta .btn{margin-left:auto;padding:12px 20px;font-size:15px}
+/* live-illustration */
+.art-live{background:radial-gradient(400px 200px at 30% 40%,rgba(62,142,232,.18),transparent 70%),#12151d}
+.shape{position:absolute;width:86px;height:56px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:24px}
+.bub{position:absolute;border-radius:50%;display:grid;place-items:center;font-size:20px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.2)}
+/* tidslinje-illustration */
+.art-tl{background:radial-gradient(420px 200px at 70% 50%,rgba(232,200,74,.14),transparent 70%),#12151d}
+.mtl{position:absolute;left:36px;right:36px;top:112px;height:3px;background:var(--tavle2);border-radius:2px}
+.mcard{position:absolute;top:70px;width:110px;height:84px;border-radius:12px;background:var(--tavle2);padding:10px 12px;font-size:11.5px;line-height:1.25;color:var(--daemp)}
+.mcard b{display:block;font:800 22px var(--font);color:var(--guld);margin-bottom:2px}
+.mgap{position:absolute;top:84px;width:56px;height:56px;border-radius:50%;border:2px dashed rgba(232,200,74,.55);display:grid;place-items:center;font:800 18px var(--font);color:var(--guld);background:var(--nat)}
+.mgap.on{border-style:solid;border-color:var(--guld);box-shadow:0 0 0 8px var(--fog),0 0 40px rgba(232,200,74,.35)}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px;align-items:start}
+.grp{padding:20px}
+.grp h3{font:700 13px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--daemp2);margin:2px 4px 10px}
+.item{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px}
+.item+.item{border-top:1px solid var(--border);border-radius:0}
+.item b{display:block;font-size:16.5px}
+.item small{display:block;color:var(--daemp);font-size:14px;line-height:1.35}
+.item .go{margin-left:auto;color:var(--daemp2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--guld);margin-right:6px;vertical-align:middle}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:40px 0 44px;margin-top:56px;border-top:1px solid var(--border);color:var(--daemp2);font-size:14px}
+.foot nav{display:flex;gap:22px}
+
+/* ---------- A2 forside mobil ---------- */
+.ph{width:390px;height:844px;position:relative;overflow:hidden;background:var(--nat)}
+.ph.tall{height:auto}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px var(--font)}
+.sb span{font-size:12px;color:var(--daemp)}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.fm{padding:0 18px 30px}
+.fm-top{display:flex;justify-content:space-between;align-items:center;height:52px}
+.fm h1{font-size:30px;line-height:1.05;margin:12px 0 16px}
+.fm h1 span{color:var(--guld)}
+.fm .join{padding:18px;border-radius:18px}
+.fm .codebox i{height:64px;font-size:32px}
+.fm .join-h span{margin-bottom:12px}
+.daily{margin-top:14px;padding:16px;border-radius:18px;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(232,200,74,.16),rgba(232,200,74,.03));border:1px solid rgba(232,200,74,.35)}
+.daily b{display:block;font-size:17px}
+.daily small{display:block;color:var(--daemp);font-size:13.5px}
+.daily .btn{margin-left:auto;padding:10px 18px;font-size:15px}
+.fm .eyebrow{margin:26px 2px 10px;display:block}
+.mfeat{padding:16px;border-radius:18px;display:flex;gap:14px;margin-bottom:10px}
+.mfeat b{font-size:17.5px;display:flex;gap:8px;align-items:center}
+.mfeat small{display:block;color:var(--daemp);font-size:14px;line-height:1.35;margin:2px 0 8px}
+.mfeat .chip{font-size:11.5px;padding:3px 9px}
+.mlist{padding:4px 6px;border-radius:18px}
+.mlist .item{padding:11px 8px}
+.mlist .ic{width:38px;height:38px;border-radius:10px}
+
+/* ---------- TV ---------- */
+.tv{width:1920px;height:1080px;position:relative;overflow:hidden;background:radial-gradient(1500px 900px at 50% 10%,#171b28 0%,var(--nat) 65%)}
+.tvbar{position:absolute;left:0;right:0;top:0;height:128px;padding:0 72px;display:flex;align-items:center;gap:28px}
+.tvbar .logo{font-size:40px}
+.tvbar .r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tchip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:12px 22px;font:600 22px var(--font);background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--daemp)}
+.tib{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--daemp)}
+.tib svg.i{width:28px;height:28px}
+/* lobby */
+.lob{position:absolute;top:128px;left:96px;right:96px;bottom:72px;display:grid;grid-template-columns:600px 1fr;gap:96px}
+.qr{background:#fff;border-radius:32px;padding:30px;width:520px;height:520px}
+.qr svg{width:100%;height:100%;display:block}
+.lj{margin-top:34px}
+.lj .t{font:500 26px var(--font);color:var(--daemp)}
+.lj .u{font:700 38px var(--font);margin:4px 0 6px}
+.lj .code{font:800 150px/1 var(--font);letter-spacing:.12em;color:var(--guld);margin-top:6px}
+.lob-r{display:flex;flex-direction:column}
+.lob-h{display:flex;align-items:baseline;gap:22px;margin-top:6px}
+.lob-h h2{font-size:64px}
+.lob-h .cnt{font:800 64px var(--font);color:var(--guld)}
+.lob-h .sub{font:500 26px var(--font);color:var(--daemp);margin-left:auto}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.pt{display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:24px;background:var(--tavle);border:1px solid var(--border)}
+.pt .av{width:76px;height:76px;font-size:40px}
+.pt b{font:700 30px var(--font)}
+.pt small{display:block;font:600 16px var(--font);color:var(--daemp2);letter-spacing:.06em}
+.pt.newp{border-color:var(--guld);box-shadow:0 0 0 6px var(--fog);transform:scale(1.03)}
+.pt.empty{border:2px dashed rgba(255,255,255,.1);background:transparent;color:var(--daemp2);font:500 24px var(--font);justify-content:center;min-height:118px}
+.lob-foot{margin-top:auto;display:flex;align-items:center;gap:28px}
+.lob-foot .hint{font:500 24px var(--font);color:var(--daemp)}
+kbd{font:700 20px var(--font);border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 10px;color:var(--papir)}
+.btn.xl{font-size:30px;padding:28px 64px;margin-left:auto}
+/* tidslinje tv */
+.tl-name{font-size:40px;color:var(--guld)}
+.rnd{font:600 26px var(--font);color:var(--daemp)}
+.dots{display:flex;gap:10px;margin-left:40px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--tavle2)}
+.dots i.on{background:var(--guld);box-shadow:0 0 0 5px var(--fog)}
+.timer{width:96px;height:96px;position:relative;display:grid;place-items:center;font:800 40px var(--font)}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.tbar{position:absolute;top:128px;left:72px;right:72px;height:8px;border-radius:4px;background:var(--tavle2);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--guld);border-radius:4px}
+.ev{position:absolute;top:196px;left:0;right:0;text-align:center}
+.ev .tchip{font-size:22px;padding:10px 20px}
+.ev h1{font:800 104px/1.04 var(--font);letter-spacing:-.025em;margin:26px auto 18px;max-width:1600px}
+.ev p{font:500 32px var(--font);color:var(--daemp)}
+.tline{position:absolute;left:72px;right:72px;top:640px;height:220px;display:flex;align-items:center;justify-content:center;gap:0}
+.tline::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,transparent,var(--tavle2) 8%,var(--tavle2) 92%,transparent)}
+.tc{position:relative;width:330px;height:168px;border-radius:24px;background:var(--tavle2);border:1px solid rgba(255,255,255,.08);padding:22px 26px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tc b{display:block;font:800 60px/1 var(--font);color:var(--guld);margin-bottom:12px}
+.tc span{display:block;font:600 24px/1.25 var(--font)}
+.tc.hit{border:3px solid var(--ok);box-shadow:0 0 0 10px rgba(43,197,115,.14),0 0 80px rgba(43,197,115,.3);background:#1d3a2c}
+.tc.hit b{color:#fff}
+.tg{position:relative;width:150px;display:grid;place-items:center}
+.tg i{font-style:normal;width:84px;height:84px;border-radius:50%;border:3px dashed rgba(232,200,74,.6);background:var(--nat);display:grid;place-items:center;font:800 36px var(--font);color:var(--guld)}
+.who{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:14px;display:flex;gap:8px}
+.tline.sm .tc{width:300px}
+.who .av{width:52px;height:52px;font-size:26px}
+.ok-ring{box-shadow:0 0 0 4px var(--ok)!important}
+.no-ring{box-shadow:0 0 0 4px var(--no)!important;opacity:.85}
+.ansbar{position:absolute;left:0;right:0;bottom:64px;display:flex;justify-content:center;align-items:center;gap:22px}
+.ansbar .t{font:600 28px var(--font);color:var(--daemp);margin-right:12px}
+.ansbar .t b{color:var(--papir)}
+.ansbar .av{width:64px;height:64px;font-size:32px;position:relative}
+.ansbar .av.wait{opacity:.28;filter:grayscale(.6)}
+.ansbar .av.done::after{content:"✓";position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#06210f;font:900 17px/28px var(--font);text-align:center;border:3px solid var(--nat)}
+/* afsløring */
+.res{position:absolute;top:150px;left:96px;width:1000px}
+.res .tchip{font-size:20px;padding:8px 18px}
+.res h1{font:800 64px/1.06 var(--font);letter-spacing:-.02em;margin:18px 0 6px}
+.res .big{font:800 150px/1 var(--font);color:var(--guld);text-shadow:0 0 60px rgba(232,200,74,.35)}
+.res p{font:500 26px var(--font);color:var(--daemp);margin-top:10px}
+.res p small{font-size:20px;color:var(--daemp2)}
+.pts{position:absolute;top:160px;right:96px;width:620px;padding:26px 30px}
+.pts h4{font:700 18px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--daemp2);margin-bottom:10px}
+.pr{display:flex;align-items:center;gap:16px;padding:11px 0;font:600 26px var(--font)}
+.pr+.pr{border-top:1px solid var(--border)}
+.pr .av{width:48px;height:48px;font-size:24px}
+.pr small{display:block;font:500 17px var(--font);color:var(--daemp2)}
+.pr .p{margin-left:auto;font:800 32px var(--font);color:var(--ok)}
+.pr .p.z{color:var(--daemp2)}
+.axis{position:absolute;left:96px;width:1000px;top:560px;height:70px}
+.axis .ln{position:absolute;left:0;right:0;top:38px;height:3px;background:var(--tavle2)}
+.axis .tk{position:absolute;top:48px;font:600 18px var(--font);color:var(--daemp2);transform:translateX(-50%)}
+.axis .tk::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:8px;background:var(--tavle2)}
+.axis .true{position:absolute;top:0;bottom:-6px;width:4px;background:var(--guld);border-radius:2px;box-shadow:0 0 20px rgba(232,200,74,.6)}
+.axis .gd{position:absolute;top:18px;transform:translateX(-50%)}
+.axis .gd .av{width:42px;height:42px;font-size:21px}
+.axis .lab{position:absolute;left:-2px;top:-30px;font:700 16px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--daemp2)}
+.next{position:absolute;bottom:36px;left:0;right:0;text-align:center;font:600 24px var(--font);color:var(--daemp)}
+.next i{display:block;width:280px;height:6px;border-radius:3px;background:var(--tavle2);margin:12px auto 0;overflow:hidden}
+.next i::after{content:"";display:block;width:40%;height:100%;background:var(--guld)}
+
+/* ---------- telefonskærme ---------- */
+.ptop{display:flex;align-items:center;gap:12px;padding:6px 18px 10px}
+.xb{width:44px;height:44px;border-radius:50%;background:var(--tavle);border:1px solid var(--border);display:grid;place-items:center;color:var(--daemp)}
+.ptop .t{font:700 17px var(--font)}
+.ptop .r{margin-left:auto;font:800 20px var(--font);color:var(--guld)}
+.pbar{height:6px;margin:0 18px;border-radius:3px;background:var(--tavle2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--guld)}
+.pb{padding:12px 18px}
+.plab{font:700 13px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--daemp2);margin:16px 2px 8px}
+.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:1.5px solid var(--border);background:var(--tavle);border-radius:16px;padding:14px 6px 12px;text-align:center;font:700 14.5px var(--font);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--daemp)}
+.tile .ic{width:40px;height:40px}
+.tile.on{border-color:var(--guld);background:var(--fog);color:var(--papir)}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--border);background:var(--tavle);margin-bottom:8px}
+.opt b{display:block;font-size:15.5px}
+.opt small{display:block;color:var(--daemp);font-size:13px;line-height:1.3}
+.opt .rad{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--daemp2);flex:none}
+.opt.on{border-color:var(--guld);background:var(--fog)}
+.opt.on .rad{border:7px solid var(--guld)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--tavle);border:1px solid var(--border);border-radius:14px;padding:4px}
+.seg span{text-align:center;padding:9px 0;border-radius:10px;font:700 15px var(--font);color:var(--daemp)}
+.seg span.on{background:var(--guld);color:var(--nat)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13.5px;color:var(--daemp)}
+.info svg.i{color:var(--ok);width:18px;height:18px}
+.more{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:13px 14px;border-radius:14px;border:1px solid var(--border);font:600 15px var(--font);color:var(--daemp)}
+.pcta{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;background:linear-gradient(transparent,var(--nat) 30%)}
+/* vært-lobby */
+.hl{text-align:center;padding:4px 18px}
+.hl .t{font:500 14px var(--font);color:var(--daemp)}
+.hl .code{font:800 64px/1 var(--font);letter-spacing:.14em;color:var(--guld);margin:4px 0 12px;padding-left:.14em}
+.hl .qr{width:184px;height:184px;padding:12px;border-radius:18px;margin:0 auto}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.hbtns .btn{padding:11px 0;font-size:14.5px}
+.plist .item{padding:9px 4px}
+.plist .av{width:38px;height:38px;font-size:19px}
+.plist b{font-size:16px}
+.tag{font:700 11px var(--font);letter-spacing:.08em;color:var(--guld);background:var(--fog);padding:3px 7px;border-radius:6px;margin-left:6px}
+.note{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--daemp2);margin-top:6px}
+.note svg.i{width:16px;height:16px}
+/* spiller placerer */
+.pev{padding:12px 18px 6px}
+.pev .chip{font-size:12px;padding:3px 10px}
+.pev h2{font:800 24px/1.15 var(--font);margin-top:8px;letter-spacing:-.01em}
+.tlist{padding:6px 18px;display:flex;flex-direction:column;gap:6px}
+.gap{height:36px;border:1.5px dashed rgba(232,200,74,.45);border-radius:11px;display:flex;align-items:center;gap:10px;padding:0 12px;font:600 14px var(--font);color:var(--daemp)}
+.gap .gn{width:22px;height:22px;border-radius:50%;background:var(--fog);color:var(--guld);display:grid;place-items:center;font:800 12px var(--font)}
+.gap.on{height:46px;border:2px solid var(--guld);background:var(--fog);color:var(--papir);font-weight:700}
+.gap.on .gn{background:var(--guld);color:var(--nat)}
+.gap.on svg.i{margin-left:auto;color:var(--guld)}
+.trow{min-height:50px;border-radius:12px;background:var(--tavle2);display:flex;align-items:center;gap:12px;padding:8px 14px}
+.trow b{font:800 18px var(--font);color:var(--guld);width:46px;flex:none}
+.trow span{font:500 14.5px/1.25 var(--font)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#151922;border-top:1px solid var(--border);border-radius:24px 24px 0 0;padding:16px 18px 26px;box-shadow:0 -20px 40px rgba(0,0,0,.45)}
+.sh-h{display:flex;justify-content:space-between;font:600 14px var(--font);color:var(--daemp)}
+.yv{font:800 58px/1 var(--font);color:var(--guld);text-align:center;margin:8px 0 10px}
+.yrow{display:flex;align-items:center;gap:10px}
+.sbtn{width:52px;height:44px;border-radius:12px;background:var(--tavle);border:1px solid var(--border);display:grid;place-items:center;font:800 15px var(--font);flex:none}
+.rng{flex:1;height:44px;position:relative}
+.rng::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--tavle2)}
+.rng .f{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--guld)}
+.rng .th{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--guld);border:4px solid #151922;box-shadow:0 0 0 2px var(--guld)}
+.sheet .btn{margin-top:14px}
+/* resultat */
+.rz{text-align:center;padding:18px 22px}
+.big-ok{width:92px;height:92px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:8px auto 14px;color:#06210f;box-shadow:0 0 0 12px rgba(43,197,115,.16)}
+.big-ok svg.i{width:48px;height:48px;stroke-width:3}
+.rz h2{font-size:30px}
+.rz .lines{margin:18px 0 0;text-align:left;padding:6px 16px}
+.rz .ln{display:flex;justify-content:space-between;padding:11px 0;font:600 16px var(--font)}
+.rz .ln+.ln{border-top:1px solid var(--border)}
+.rz .ln b{color:var(--ok)}
+.rz .tot{font:800 20px var(--font)}
+.rz .tot b{color:var(--guld);font-size:24px}
+.lead{display:inline-flex;margin-top:14px;font:700 15px var(--font);color:var(--guld);background:var(--fog);padding:8px 14px;border-radius:999px}
+.mini{margin-top:12px;text-align:left;padding:4px 14px}
+.mini .item{padding:8px 0}
+.mini .av{width:32px;height:32px;font-size:16px}
+.mini b{font-size:15px}
+.mini .s{margin-left:auto;font:800 16px var(--font)}
+/* én telefon */
+.score{display:flex;gap:8px;padding:8px 18px}
+.score div{flex:1;border-radius:14px;background:var(--tavle);border:1px solid var(--border);padding:8px;text-align:center}
+.score .av{width:34px;height:34px;font-size:17px;margin:0 auto 4px}
+.score b{font:800 18px var(--font)}
+.score small{display:block;font-size:11.5px;color:var(--daemp2)}
+.score .cur{border-color:var(--guld);background:var(--fog)}
+.hand{text-align:center;padding:48px 26px 0}
+.hand .av{width:132px;height:132px;font-size:66px;margin:0 auto 22px;box-shadow:0 0 0 10px rgba(77,171,255,.2)}
+.hand h2{font-size:32px;line-height:1.1}
+.hand p{color:var(--daemp);margin-top:10px;font-size:16px}
+.goal{margin:26px auto 0;display:inline-flex;gap:8px;align-items:center;font:600 14px var(--font);color:var(--daemp);border:1px solid var(--border);border-radius:999px;padding:8px 14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="hour" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M8 3v3.5l4 5.5 4-5.5V3M8 21v-3.5l4-5.5 4 5.5V21"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+  <symbol id="tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="max" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></symbol>
+</svg>
+
+<div class="doc">
+<header>
+  <div class="logo">Quizjagten</div>
+  <p><b>UI v2 – mockup og retning.</b> Statiske skærme, der viser det foreslåede udtryk. De samme farver (<code>--nat</code>, <code>--tavle</code>, <code>--guld</code>, dyrefarver) og fonte (Syne og Inter) som appen bruger nu. Mockuppen er ikke pixel-perfekt. Opgaverne står i <code>UI-REVIEW-01.md</code>.</p>
+  <nav class="toc">
+    <a href="#a">A · Forside</a><a href="#b">B · Lobby på storskærm</a><a href="#c">C · Tidslinjen på storskærm</a><a href="#d">D · Tidslinjen på telefon</a><a href="#e">E · Kun telefoner</a><a href="#f">F · Tidslinjen på én telefon</a>
+  </nav>
+</header>
+
+<!-- ===================== A FORSIDE ===================== -->
+<section class="s" id="a">
+  <h2>A · Forside</h2>
+  <h3>Deltag og start øverst. Spil sammen fremhævet. Resten i korte, lige høje grupper.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">A1 · Desktop 1440 (vist 60 %)</div>
+      <div class="frame z60">
+        <div class="fd">
+          <div class="topnav"><div class="wrap">
+            <span class="logo">Quizjagten</span>
+            <nav><a>Spiltyper</a><a>Sådan spiller du</a><a>Kilder</a><span class="lang"><b>DA</b><span>EN</span></span></nav>
+          </div></div>
+
+          <div class="wrap hero">
+            <div>
+              <div class="eyebrow">1.702 spørgsmål · 9 emner · Tidslinjen</div>
+              <h1 class="disp">Quiz sammen.<br><span>På tv eller telefon.</span></h1>
+              <p>Saml selskabet om en live-quiz, placér begivenheder på tidslinjen, eller tag dagens quiz alene. Gratis og uden login.</p>
+              <div class="cta"><a class="btn p lg">Start et spil for selskabet</a><a class="btn lg"><svg class="i"><use href="#sun"/></svg>Dagens quiz</a></div>
+            </div>
+            <div class="card join">
+              <div class="join-h"><b>Har du en kode?</b><span>Tast de fire bogstaver fra skærmen</span></div>
+              <div class="codebox"><i>A</i><i>R</i><i class="cur"></i><i></i></div>
+              <a class="btn p lg block">Deltag</a>
+              <div class="or">eller</div>
+              <a class="btn block"><svg class="i"><use href="#scan"/></svg>Scan QR-kode</a>
+            </div>
+          </div>
+
+          <div class="wrap">
+            <div class="sec-h"><div><div class="eyebrow">Spil sammen</div><h2>Til fest, familie og fredagsbar</h2></div></div>
+            <div class="feat">
+              <article class="card fcard">
+                <div class="fart art-live">
+                  <div class="shape" style="left:40px;top:40px;background:var(--a)">▲</div>
+                  <div class="shape" style="left:136px;top:40px;background:var(--b)">◆</div>
+                  <div class="shape" style="left:40px;top:106px;background:var(--c);color:#2a1d00">●</div>
+                  <div class="shape" style="left:136px;top:106px;background:var(--d)">■</div>
+                  <div class="bub fox" style="left:330px;top:36px;width:104px;height:104px;font-size:44px">🦊</div>
+                  <div class="bub owl" style="left:432px;top:96px;width:78px;height:78px;font-size:34px">🦉</div>
+                  <div class="bub bear" style="left:300px;top:128px;width:60px;height:60px;font-size:26px">🐻</div>
+                  <div class="bub hare" style="left:478px;top:24px;width:56px;height:56px;font-size:24px">🐇</div>
+                </div>
+                <div class="fbody">
+                  <h3>Live-quiz</h3>
+                  <p>Alle svarer på deres egen telefon. Hurtige svar giver flest point, og grafikken viser kampen live.</p>
+                  <div class="fmeta"><span class="chip">2–30 spillere</span><span class="chip">Storskærm eller kun telefoner</span><a class="btn p">Opret live-quiz</a></div>
+                </div>
+              </article>
+              <article class="card fcard">
+                <div class="fart art-tl">
+                  <div class="mtl"></div>
+                  <div class="mcard" style="left:44px"><b>1849</b>Første grundlov</div>
+                  <div class="mgap" style="left:170px">2</div>
+                  <div class="mcard" style="left:242px"><b>1945</b>Befrielsen</div>
+                  <div class="mcard" style="left:368px"><b>1989</b>Muren falder</div>
+                  <div class="mgap on" style="left:494px">?</div>
+                </div>
+                <div class="fbody">
+                  <h3>Tidslinjen <span class="new">NY</span></h3>
+                  <p>Placér begivenheder i den rigtige rækkefølge, og gæt årstallet. Jo tættere, jo flere point.</p>
+                  <div class="fmeta"><span class="chip">2–30 spillere</span><span class="chip">Også på én telefon</span><a class="btn p">Opret Tidslinjen</a></div>
+                </div>
+              </article>
+            </div>
+
+            <div class="groups">
+              <div class="card grp">
+                <h3>Alene</h3>
+                <div class="item"><span class="ic"><svg class="i"><use href="#sun"/></svg></span><div><b>Dagens quiz</b><small><span class="dot"></span>Ikke spillet i dag</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#target"/></svg></span><div><b>Træning</b><small>Vælg selv emner og sværhedsgrad</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#heart"/></svg></span><div><b>Survival</b><small>Ét forkert svar, og det er slut</small></div></div>
+              </div>
+              <div class="card grp">
+                <h3>To spillere</h3>
+                <div class="item"><span class="ic"><svg class="i"><use href="#swap"/></svg></span><div><b>Duel på én telefon</b><small>Send telefonen frem og tilbage</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#hour"/></svg></span><div><b>Tidslinjen på én telefon <span class="new">NY</span></b><small>Byg hver jeres tidslinje på skift</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#link"/></svg></span><div><b>Udfordr en ven</b><small>Send et link – I får de samme spørgsmål</small></div></div>
+              </div>
+              <div class="card grp">
+                <h3>Lav selv og læs op</h3>
+                <div class="item"><span class="ic"><svg class="i"><use href="#pen"/></svg></span><div><b>Lav din egen quiz</b><small>Til venner, skole eller fest</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#play"/></svg></span><div><b>Spil en quizkode</b><small>Spil en brugerquiz alene</small></div></div>
+                <div class="item"><span class="ic"><svg class="i"><use href="#mic"/></svg></span><div><b>Læs op</b><small>Spørg løs eller quizmaster – ingen skærme</small></div></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="wrap foot">
+            <span class="logo" style="font-size:22px">Quizjagten</span>
+            <nav><a>Kilder og licenser</a><a>Privatliv</a><span class="num">v0.11.0</span></nav>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="lbl">A2 · Mobil 390 (vist 86 %)</div>
+      <div class="frame z86">
+        <div class="ph tall">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="fm">
+            <div class="fm-top"><span class="logo" style="font-size:24px">Quizjagten</span><span class="lang"><b>DA</b><span>EN</span></span></div>
+            <h1 class="disp">Quiz sammen.<br><span>På tv eller telefon.</span></h1>
+            <div class="card join">
+              <div class="join-h"><b>Har du en kode?</b><span>Tast koden fra skærmen</span></div>
+              <div class="codebox"><i>A</i><i>R</i><i class="cur"></i><i></i></div>
+              <a class="btn p block" style="margin-top:12px">Deltag</a>
+              <a class="btn block" style="margin-top:8px;padding:11px"><svg class="i"><use href="#scan"/></svg>Scan QR-kode</a>
+            </div>
+            <div class="daily">
+              <span class="ic"><svg class="i"><use href="#sun"/></svg></span>
+              <div><b>Dagens quiz</b><small>Tirsdag 1. december · 10 spørgsmål</small></div>
+              <a class="btn p">Spil</a>
+            </div>
+
+            <span class="eyebrow">Spil sammen</span>
+            <div class="card mfeat"><span class="ic"><svg class="i"><use href="#tv"/></svg></span><div><b>Live-quiz</b><small>Alle svarer på egen telefon – på storskærm eller kun telefoner.</small><span class="chip">2–30 spillere</span></div></div>
+            <div class="card mfeat"><span class="ic"><svg class="i"><use href="#hour"/></svg></span><div><b>Tidslinjen <span class="new">NY</span></b><small>Placér begivenheder, og gæt årstallet.</small><span class="chip">2–30 spillere</span></div></div>
+
+            <span class="eyebrow">Alene</span>
+            <div class="card mlist">
+              <div class="item"><span class="ic"><svg class="i"><use href="#target"/></svg></span><div><b>Træning</b><small>Vælg emner og sværhedsgrad</small></div><svg class="i go"><use href="#chev"/></svg></div>
+              <div class="item"><span class="ic"><svg class="i"><use href="#heart"/></svg></span><div><b>Survival</b><small>Ét forkert svar, og det er slut</small></div><svg class="i go"><use href="#chev"/></svg></div>
+            </div>
+            <span class="eyebrow">To spillere</span>
+            <div class="card mlist">
+              <div class="item"><span class="ic"><svg class="i"><use href="#swap"/></svg></span><div><b>Duel på én telefon</b><small>Send telefonen frem og tilbage</small></div><svg class="i go"><use href="#chev"/></svg></div>
+              <div class="item"><span class="ic"><svg class="i"><use href="#hour"/></svg></span><div><b>Tidslinjen på én telefon</b><small>Byg hver jeres tidslinje på skift</small></div><svg class="i go"><use href="#chev"/></svg></div>
+              <div class="item"><span class="ic"><svg class="i"><use href="#link"/></svg></span><div><b>Udfordr en ven</b><small>Send et link</small></div><svg class="i go"><use href="#chev"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Deltag-feltet står øverst.</b> I dag ligger "Deltag i live-spil" nederst i tredje kolonne, og på mobil skal man rulle forbi 13 kort for at finde det. Gæster, der taster koden, skal kunne gøre det med det samme.</li>
+    <li><b>"Scan QR-kode" og "Deltag i live-spil" er ikke spil.</b> De er handlinger og hører hjemme i deltag-boksen, ikke som kort.</li>
+    <li><b>To spil fremhæves:</b> live-quiz og Tidslinjen. Det er dem, der sælger appen. De andre kort får lavere vægt, så siden får hierarki i stedet for 14 ens kort.</li>
+    <li><b>Grupperne har samme længde (3 kort hver),</b> så der ikke er tomme kolonner. "Spørg løs" og "Quizmaster" er samlet i <b>Læs op</b>.</li>
+    <li><b>Nogle elementer er fjernet:</b> "Velkommen til" over logoet, den lyse boks bag hero og sektionen "Let at komme i gang" med 01-02-03. Survival viser ikke "Rekord: 0".</li>
+  </ul>
+</section>
+
+<!-- ===================== B LOBBY ===================== -->
+<section class="s" id="b">
+  <h2>B · Lobby på storskærm</h2>
+  <h3>Læsbar fra sofaen: stor QR, kort adresse, kode i Inter, spillere med dyr og farver.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">B1 · 1920×1080 (vist 50 %)</div>
+      <div class="frame z50">
+        <div class="tv">
+          <div class="tvbar">
+            <span class="logo">Quizjagten</span>
+            <div class="r"><span class="tchip"><svg class="i"><use href="#hour"/></svg>Tidslinjen · 10 runder · 20 sek.</span><span class="tib"><svg class="i"><use href="#spk"/></svg></span><span class="tib"><svg class="i"><use href="#max"/></svg></span></div>
+          </div>
+          <div class="lob">
+            <div>
+              <div class="qr"><svg class="qrc"></svg></div>
+              <div class="lj">
+                <div class="t">Scan koden – eller gå ind på</div>
+                <div class="u">rasmus0705-star.github.io</div>
+                <div class="t">og tast</div>
+                <div class="code">ARXP</div>
+              </div>
+            </div>
+            <div class="lob-r">
+              <div class="lob-h"><h2 class="disp">Spillere</h2><span class="cnt num">5</span><span class="sub">Alle er forbundet</span></div>
+              <div class="pgrid">
+                <div class="pt"><span class="av fox">🦊</span><div><b>Rasmus</b><small>DA</small></div></div>
+                <div class="pt"><span class="av owl">🦉</span><div><b>Sofie</b><small>DA</small></div></div>
+                <div class="pt"><span class="av bear">🐻</span><div><b>Mads</b><small>DA</small></div></div>
+                <div class="pt"><span class="av hare">🐇</span><div><b>Ida</b><small>EN</small></div></div>
+                <div class="pt newp"><span class="av wolf">🐺</span><div><b>Jonas</b><small>LIGE KOMMET</small></div></div>
+                <div class="pt empty">Plads til flere …</div>
+              </div>
+              <div class="lob-foot"><span class="hint">Tryk <kbd>Mellemrum</kbd> for at starte</span><a class="btn p xl">Start Tidslinjen</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>QR-koden fylder ca. halvdelen af højden</b> (i dag ca. en femtedel), så den kan scannes fra sofaen. Adressen er kort og i fuld lysstyrke.</li>
+    <li><b>Kort adresse gratis:</b> lav et repo med navnet <code>rasmus0705-star.github.io</code> med én index.html, der sender videre til <code>/quiz-platform/quiz-jagten/</code>.</li>
+    <li><b>Spillerne vises med dyr og farve.</b> Den nyeste får en kort "pop"-animation og en lyd. Overskriften er "Spillere 5" i stedet for "1 tilsluttet · 1 deltagere" (forkert flertal og to tal, der betyder næsten det samme).</li>
+    <li><b>Startknappen er stor og står nederst til højre,</b> og mellemrumstasten starter også spillet. Ikonerne for lyd og fuld skærm står øverst.</li>
+  </ul>
+</section>
+
+<!-- ===================== C TIDSLINJEN TV ===================== -->
+<section class="s" id="c">
+  <h2>C · Tidslinjen på storskærm</h2>
+  <h3>Det skal ligne en tidslinje: én vandret linje, nummererede huller og afsløring på linjen.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">C1 · Spørgsmål (vist 50 %)</div>
+      <div class="frame z50">
+        <div class="tv">
+          <div class="tvbar">
+            <span class="disp tl-name">Tidslinjen</span><span class="rnd num">Runde 1 af 10</span>
+            <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="r"><div class="timer num"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#292e39" stroke-width="8" fill="none"/><circle cx="48" cy="48" r="42" stroke="#e8c84a" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="53"/></svg>16</div></div>
+          </div>
+          <div class="tbar"><i style="width:80%"></i></div>
+          <div class="ev">
+            <span class="tchip">Danmark</span>
+            <h1>Cityringen åbner i København</h1>
+            <p>Vælg hul 1–4 på telefonen – og gæt årstallet</p>
+          </div>
+          <div class="tline">
+            <div class="tg"><i>1</i></div>
+            <div class="tc"><b class="num">1849</b><span>Danmark får sin første grundlov</span></div>
+            <div class="tg"><i>2</i></div>
+            <div class="tc"><b class="num">1945</b><span>Danmark bliver befriet efter besættelsen</span></div>
+            <div class="tg"><i>3</i></div>
+            <div class="tc"><b class="num">1989</b><span>Berlinmuren falder</span></div>
+            <div class="tg"><i>4</i></div>
+          </div>
+          <div class="ansbar">
+            <span class="t"><b class="num">3</b> af <b class="num">5</b> har svaret</span>
+            <span class="av fox done">🦊</span><span class="av owl done">🦉</span><span class="av bear done">🐻</span><span class="av hare wait">🐇</span><span class="av wolf wait">🐺</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">C2 · Afsløring (vist 50 %)</div>
+      <div class="frame z50">
+        <div class="tv">
+          <div class="tvbar">
+            <span class="disp tl-name">Tidslinjen</span><span class="rnd num">Runde 1 af 10</span>
+            <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="res">
+            <span class="tchip">Danmark</span>
+            <h1>Cityringen åbner i København</h1>
+            <div class="big num">2019</div>
+            <p>Dronning Margrethe åbnede de 17 nye stationer 29. september 2019. <small>Kilde: m.dk</small></p>
+          </div>
+          <div class="card pts">
+            <h4>Point i runden</h4>
+            <div class="pr"><span class="av fox">🦊</span><div>Rasmus<small>Rigtigt hul · præcist årstal</small></div><span class="p num">+1000</span></div>
+            <div class="pr"><span class="av owl">🦉</span><div>Sofie<small>Rigtigt hul · 2 år fra</small></div><span class="p num">+800</span></div>
+            <div class="pr"><span class="av bear">🐻</span><div>Mads<small>Rigtigt hul · 2 år fra</small></div><span class="p num">+800</span></div>
+            <div class="pr"><span class="av hare">🐇</span><div>Ida<small>Forkert hul</small></div><span class="p z num">0</span></div>
+            <div class="pr"><span class="av wolf">🐺</span><div>Jonas<small>Intet svar</small></div><span class="p z num">0</span></div>
+          </div>
+          <div class="axis">
+            <span class="lab">Årstalsgæt</span>
+            <div class="ln"></div>
+            <span class="tk" style="left:0%">1990</span><span class="tk" style="left:13.9%">1995</span><span class="tk" style="left:27.8%">2000</span><span class="tk" style="left:41.7%">2005</span><span class="tk" style="left:55.6%">2010</span><span class="tk" style="left:69.4%">2015</span><span class="tk" style="left:83.3%">2020</span><span class="tk" style="left:97.2%">2025</span>
+            <span class="true" style="left:80.5%"></span>
+            <span class="gd" style="left:75%"><span class="av bear">🐻</span></span>
+            <span class="gd" style="left:80.6%;top:-4px"><span class="av fox ok-ring">🦊</span></span>
+            <span class="gd" style="left:86.1%"><span class="av owl">🦉</span></span>
+          </div>
+          <div class="tline sm" style="top:690px">
+            <div class="tg"><i>1</i></div>
+            <div class="tc"><b class="num">1849</b><span>Danmark får sin første grundlov</span></div>
+            <div class="tg"><i>2</i></div>
+            <div class="tc"><b class="num">1945</b><span>Danmark bliver befriet efter besættelsen</span></div>
+            <div class="tg"><i>3</i><div class="who"><span class="av hare no-ring">🐇</span></div></div>
+            <div class="tc"><b class="num">1989</b><span>Berlinmuren falder</span></div>
+            <div class="tg" style="width:60px"></div>
+            <div class="tc hit"><b class="num">2019</b><span>Cityringen åbner i København</span><div class="who"><span class="av fox ok-ring">🦊</span><span class="av owl ok-ring">🦉</span><span class="av bear ok-ring">🐻</span></div></div>
+          </div>
+          <div class="next">Næste kort om 6 sek.<i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Pilene (←) er fjernet.</b> I dag peger de mod venstre mellem kort, der står i rækkefølge fra venstre mod højre. En vandret linje med <b>nummererede huller</b> gør det til en tidslinje, og telefonerne bruger de samme numre.</li>
+    <li><b>Timeren er stor:</b> en ring øverst til højre og en bjælke under topbaren. Ringen bliver rød de sidste 5 sekunder. I dag står den som "16s" med lille tekst i hjørnet.</li>
+    <li><b>"Hvem har svaret" vises som avatarer</b> og ikke kun som tallet "0 / 1 har svaret". Svarene røbes ikke, før tiden er gået.</li>
+    <li><b>Afsløringen er seriens højdepunkt.</b> Kortet flyver ind på sin plads (FLIP), avatarerne står over det hul, de valgte, og årstalsgættene ses på en akse. Det er præcis den oplevelse, Hitster har. Se <code>reference/tidslinjen-prototype.html</code>.</li>
+    <li><b>Kilden vises ved afsløringen</b> og giver troværdighed, fordi kortene nu har <code>source_url</code>.</li>
+  </ul>
+</section>
+
+<!-- ===================== D TIDSLINJEN TELEFON ===================== -->
+<section class="s" id="d">
+  <h2>D · Tidslinjen på telefon</h2>
+  <h3>Ét tryk på et hul, derefter justerer man årstallet. Ingen indre scroll og ingen start på år 1000.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">D1 · Placér og gæt</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="t num">1 / 10</span><span class="r num">12 s</span></div>
+          <div class="pbar"><i style="width:60%"></i></div>
+          <div class="pev"><span class="chip">Danmark</span><h2>Cityringen åbner i København</h2></div>
+          <div class="tlist">
+            <div class="gap"><span class="gn">1</span>Før 1849</div>
+            <div class="trow"><b class="num">1849</b><span>Danmark får sin første grundlov</span></div>
+            <div class="gap"><span class="gn">2</span>1849–1945</div>
+            <div class="trow"><b class="num">1945</b><span>Danmark bliver befriet efter besættelsen</span></div>
+            <div class="gap"><span class="gn">3</span>1945–1989</div>
+            <div class="trow"><b class="num">1989</b><span>Berlinmuren falder</span></div>
+            <div class="gap on"><span class="gn">4</span>Efter 1989<svg class="i"><use href="#check"/></svg></div>
+          </div>
+          <div class="sheet">
+            <div class="sh-h"><span>Dit årstal</span><span class="num">1989–2026</span></div>
+            <div class="yv num">2019</div>
+            <div class="yrow">
+              <span class="sbtn">−1</span>
+              <div class="rng"><span class="f" style="width:81%"></span><span class="th" style="left:81%"></span></div>
+              <span class="sbtn">+1</span>
+            </div>
+            <a class="btn p block lg"><svg class="i"><use href="#check"/></svg>Lås svar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">D2 · Resultat på telefonen</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="t num">1 / 10</span></div>
+          <div class="rz">
+            <div class="big-ok"><svg class="i"><use href="#check"/></svg></div>
+            <h2 class="disp">Ramt plet!</h2>
+            <div class="card lines">
+              <div class="ln"><span>Rigtigt hul</span><b class="num">+500</b></div>
+              <div class="ln"><span>Årstal 2019 – præcist</span><b class="num">+500</b></div>
+              <div class="ln tot"><span>I alt</span><b class="num">+1000</b></div>
+            </div>
+            <span class="lead">Du fører · 1. af 5</span>
+            <div class="card mini">
+              <div class="item"><span class="av fox">🦊</span><b>Rasmus (dig)</b><span class="s num">1000</span></div>
+              <div class="item"><span class="av owl">🦉</span><b>Sofie</b><span class="s num">800</span></div>
+              <div class="item"><span class="av bear">🐻</span><b>Mads</b><span class="s num">800</span></div>
+            </div>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Hullerne er smalle linjer (36 px)</b> mellem kortene og ikke store stiplede kasser. Kortene viser årstallet til venstre, så listen læses som en tidslinje. Hele siden ruller, og der er ingen scroll inde i en boks, hvor hul 4 bliver skåret af.</li>
+    <li><b>Årstalsvælgeren åbner først, når man har valgt et hul,</b> og den er låst til hullets spænd (her 1989–2026). Midten af spændet er udgangspunktet. Den viser aldrig "1000".</li>
+    <li><b>Knapperne ±1 giver præcision</b>, som en slider alene ikke kan give på en telefon. Slideren får guld-stil i stedet for browserens blå.</li>
+    <li><b>Hullerne har samme numre som på tv'et</b> og viser spændet ("1945–1989"), så man ikke skal regne.</li>
+    <li><b>Resultatskærmen fortæller, hvad pointene kom af,</b> og hvor man står. Det er den, der får folk til at råbe.</li>
+  </ul>
+</section>
+
+<!-- ===================== E KUN TELEFONER ===================== -->
+<section class="s" id="e">
+  <h2>E · Spil uden storskærm ("Kun telefoner")</h2>
+  <h3>Værten opretter rummet på sin telefon og spiller selv med. Det er samme motor som live, bare uden tv.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">E1 · Nyt spil</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="disp" style="font-size:24px">Nyt spil</span></div>
+          <div class="pb" style="padding-top:0">
+            <div class="plab">Hvad vil I spille?</div>
+            <div class="tiles3">
+              <div class="tile"><span class="ic"><svg class="i"><use href="#q"/></svg></span>Quiz</div>
+              <div class="tile on"><span class="ic"><svg class="i"><use href="#hour"/></svg></span>Tidslinjen</div>
+              <div class="tile"><span class="ic"><svg class="i"><use href="#pen"/></svg></span>Egen quiz</div>
+            </div>
+            <div class="plab">Hvor vises spillet?</div>
+            <div class="opt"><span class="ic"><svg class="i"><use href="#tv"/></svg></span><div><b>Storskærm + telefoner</b><small>Tv eller computer viser spillet</small></div><span class="rad"></span></div>
+            <div class="opt on"><span class="ic"><svg class="i"><use href="#phone"/></svg></span><div><b>Kun telefoner</b><small>Alle spiller på egen telefon – også dig</small></div><span class="rad"></span></div>
+            <div class="two">
+              <div><div class="plab">Runder</div><div class="seg"><span>5</span><span class="on">10</span><span>15</span></div></div>
+              <div><div class="plab">Sek. pr. kort</div><div class="seg"><span>15</span><span class="on">20</span><span>30</span></div></div>
+            </div>
+            <div class="info"><svg class="i"><use href="#check"/></svg>40 kort klar · Danmark og verden</div>
+            <div class="more">Flere indstillinger<svg class="i"><use href="#down"/></svg></div>
+          </div>
+          <div class="pcta"><a class="btn p block lg">Opret rum</a></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">E2 · Værtens lobby</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="t">Tidslinjen · kun telefoner</span></div>
+          <div class="hl">
+            <div class="t">Bed de andre om at scanne eller taste</div>
+            <div class="code">ARXP</div>
+            <div class="qr"><svg class="qrc"></svg></div>
+            <div class="hbtns"><a class="btn"><svg class="i"><use href="#share"/></svg>Del link</a><a class="btn"><svg class="i"><use href="#max"/></svg>Vis stort</a></div>
+          </div>
+          <div class="pb" style="padding-top:2px">
+            <div class="plab" style="margin-top:6px">Spillere · 4</div>
+            <div class="card mlist plist">
+              <div class="item"><span class="av fox">🦊</span><b>Rasmus<span class="tag">DIG · VÆRT</span></b></div>
+              <div class="item"><span class="av owl">🦉</span><b>Sofie</b></div>
+              <div class="item"><span class="av bear">🐻</span><b>Mads</b></div>
+            </div>
+          </div>
+          <div class="pcta"><a class="btn p block lg">Start Tidslinjen</a><div class="note" style="justify-content:center"><svg class="i"><use href="#bulb"/></svg>Skærmen holdes tændt, mens du er vært</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">E3 · Værten efter en runde</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="t num">1 / 10</span><span class="r" style="font-size:13px;color:var(--daemp2);font-weight:600">VÆRT</span></div>
+          <div class="rz" style="padding-top:6px">
+            <div class="big-ok" style="width:72px;height:72px;margin-top:0"><svg class="i" style="width:38px;height:38px"><use href="#check"/></svg></div>
+            <h2 class="disp" style="font-size:26px">Ramt plet!</h2>
+            <div class="card lines" style="margin-top:12px">
+              <div class="ln"><span>Cityringen åbner</span><b class="num" style="color:var(--guld)">2019</b></div>
+              <div class="ln tot"><span>Dine point</span><b class="num">+1000</b></div>
+            </div>
+            <div class="card mini">
+              <div class="item"><span class="av fox">🦊</span><b>Rasmus (dig)</b><span class="s num">1000</span></div>
+              <div class="item"><span class="av owl">🦉</span><b>Sofie</b><span class="s num">800</span></div>
+              <div class="item"><span class="av bear">🐻</span><b>Mads</b><span class="s num">800</span></div>
+            </div>
+          </div>
+          <div class="pcta"><a class="btn p block lg">Næste kort</a><div class="note" style="justify-content:center">eller automatisk om 6 sek.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Samme rum, samme realtime-kanal, samme pointregler.</b> Den eneste forskel er, at værtens enhed både kører spillets tilstand og er spiller. Afsløring og stilling vises på alle telefoner.</li>
+    <li><b>Wake Lock holder værtens skærm tændt.</b> Hvis værten alligevel skifter app, genoptages spillet med den gemte værtstilstand (<code>qj-host-&lt;kode&gt;</code>).</li>
+    <li><b>Skærmen "Vis stort"</b> viser kode og QR i fuld skærm, så man kan holde telefonen op for de andre.</li>
+    <li><b>"Gå automatisk videre" er slået til som standard</b> i denne tilstand. Værten kan også trykke "Næste kort".</li>
+  </ul>
+</section>
+
+<!-- ===================== F ÉN TELEFON ===================== -->
+<section class="s" id="f">
+  <h2>F · Tidslinjen på én telefon</h2>
+  <h3>Telefonen går på omgang ligesom i Duel. Hver spiller bygger sin egen tidslinje. Kræver ingen server og virker offline.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">F1 · Giv telefonen videre</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="xb"><svg class="i"><use href="#x"/></svg></span><span class="t">Tidslinjen på én telefon</span></div>
+          <div class="score">
+            <div><span class="av fox">🦊</span><b class="num">4</b><small>Rasmus</small></div>
+            <div class="cur"><span class="av owl">🦉</span><b class="num">3</b><small>Sofie</small></div>
+            <div><span class="av bear">🐻</span><b class="num">5</b><small>Mads</small></div>
+          </div>
+          <div class="hand">
+            <span class="av owl">🦉</span>
+            <h2 class="disp">Giv telefonen til Sofie</h2>
+            <p>Næste kort er skjult, til hun er klar.</p>
+            <span class="goal"><svg class="i" style="width:18px;height:18px"><use href="#hour"/></svg>Først til 8 kort vinder</span>
+          </div>
+          <div class="pcta"><a class="btn p block lg">Jeg er klar</a></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">F2 · Sofies tur (genbruger D1)</div>
+      <div class="frame">
+        <div class="ph">
+          <div class="sb">20.09<span>5G ▮▮▮ 81</span></div>
+          <div class="ptop"><span class="av owl" style="width:36px;height:36px;font-size:18px">🦉</span><span class="t">Sofies tidslinje · 3 kort</span><span class="r num">18 s</span></div>
+          <div class="pbar"><i style="width:90%"></i></div>
+          <div class="pev"><span class="chip">Verden</span><h2>Den første iPhone bliver præsenteret</h2></div>
+          <div class="tlist">
+            <div class="gap"><span class="gn">1</span>Før 1928</div>
+            <div class="trow"><b class="num">1928</b><span>Alexander Fleming opdager penicillin</span></div>
+            <div class="gap"><span class="gn">2</span>1928–1969</div>
+            <div class="trow"><b class="num">1969</b><span>Det første menneske går på Månen</span></div>
+            <div class="gap"><span class="gn">3</span>1969–2000</div>
+            <div class="trow"><b class="num">2000</b><span>Brødrene Olsen vinder Eurovision</span></div>
+            <div class="gap"><span class="gn">4</span>Efter 2000</div>
+          </div>
+          <div class="sheet" style="padding-bottom:22px">
+            <div class="sh-h"><span>Rigtigt hul = kortet bliver i din tidslinje</span></div>
+            <div class="note" style="margin-top:8px">Årstallet tæller kun ved uafgjort</div>
+            <a class="btn dis block lg">Vælg først et hul</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Reglerne ligger tæt på Hitster:</b> rigtigt placeret betyder, at kortet bliver i ens tidslinje, og forkert betyder, at det ryger ud. Først til 8 kort vinder. Årstalsgættet bruges kun, hvis det står lige.</li>
+    <li><b>Skærmen "Giv telefonen til …"</b> skjuler kortet, så den næste ikke ser det for tidligt. Det er samme mønster som i Duel på én telefon.</li>
+    <li><b>Komponenten fra D1 genbruges:</b> samme huller og samme årstalsvælger. Ingen Supabase, så det koster intet og virker i bilen og på ferie.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+function qr(svg,n,seed){let s=seed;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;let h='';
+  const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(inF(x,y))continue;if(r()<.47)h+=`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`;}
+  const fin=(x,y)=>{h+=`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;};
+  fin(0,0);fin(n-7,0);fin(0,n-7);
+  svg.setAttribute('viewBox',`0 0 ${n} ${n}`);svg.setAttribute('fill','#0d0f14');svg.setAttribute('shape-rendering','crispEdges');svg.innerHTML=h;}
+document.querySelectorAll('svg.qrc').forEach((s,i)=>qr(s,29,11+i*7));
+</script>
+</body>
+</html>

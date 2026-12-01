@@ -1,0 +1,14 @@
+{
+  "players": [
+    { "name": "Rasmus", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1800, "answered": true },
+    { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 1450, "answered": true },
+    { "name": "Mads", "animal": "bear", "animalLabel": "Bjørn", "emoji": "🐻", "language": "da", "score": 1300, "answered": true },
+    { "name": "Ida", "animal": "hare", "animalLabel": "Hare", "emoji": "🐰", "language": "en", "score": 900, "answered": false },
+    { "name": "Jonas", "animal": "wolf", "animalLabel": "Ulv", "emoji": "🐺", "language": "da", "score": 650, "answered": false }
+  ],
+  "startCards": [
+    { "year": 1849, "event": "Danmark får sin første grundlov" },
+    { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },
+    { "year": 1989, "event": "Berlinmuren falder" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "view": "tl-phone-result", "title": "Tidslinjen · resultat på telefon", "round": 1, "total": 10,
+  "guess": 2019, "points": 1000, "place": 1,
+  "standings": [
+    { "name": "Rasmus (dig)", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1000, "answered": true },
+    { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 800, "answered": true },
+    { "name": "Mads", "animal": "bear", "animalLabel": "Bjørn", "emoji": "🐻", "language": "da", "score": 800, "answered": true }
+  ]
+}

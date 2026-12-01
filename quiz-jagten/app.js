@@ -2626,6 +2626,12 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function init() {
+  const demoParams = new URLSearchParams(location.search);
+  const demoName = demoParams.get('demo');
+  const demoAllowedHost = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+  if (demoName && (demoAllowedHost || demoParams.get('dev') === '1') && window.QJDemoMode) {
+    return window.QJDemoMode.start(demoName);
+  }
   window.QJAnalytics?.configure({ url: CFG.SUPABASE_URL, key: CFG.SUPABASE_ANON_KEY, version: CFG.APP_VERSION || 'v0.9.0', enabled: CFG.LOG_ANONYM_STATISTIK !== false, errors: CFG.LOG_CLIENT_ERRORS !== false });
   cleanPrivateStorage();
   setInterval(cleanPrivateStorage, 60 * 1000);

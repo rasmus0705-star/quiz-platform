@@ -1,0 +1,124 @@
+(() => {
+  'use strict';
+
+  const demoNames = new Set([
+    'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-reveal',
+    'tl-phone-place', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
+  ]);
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+  function shell(content, modifier = '') {
+    const root = document.querySelector('#app');
+    root.innerHTML = `<div class="qj-demo ${modifier}" data-demo-ready="true">${content}</div>`;
+    document.documentElement.dataset.demo = new URLSearchParams(location.search).get('demo') || '';
+  }
+
+  function topbar(right = '') {
+    return `<header class="dm-top"><a class="dm-logo" href="?demo=home">Quizjagten</a><span>${right}</span></header>`;
+  }
+
+  function avatar(player) {
+    return `<span class="dm-avatar ${escapeHtml(player.animal)}" aria-hidden="true">${escapeHtml(player.emoji)}</span>`;
+  }
+
+  function playersMarkup(players, compact = false) {
+    return players.map(player => `<li class="dm-player ${compact ? 'compact' : ''}">${avatar(player)}<span><b>${escapeHtml(player.name)}</b><small>${escapeHtml(player.animalLabel)} · ${player.language === 'en' ? 'EN' : 'DA'}</small></span><strong class="dm-score num">${Number(player.score).toLocaleString('da-DK')}</strong>${player.answered ? '<i class="dm-check" aria-label="Har svaret">✓</i>' : ''}</li>`).join('');
+  }
+
+  function timelineCards(cards) {
+    return cards.map(card => `<article class="dm-event"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('');
+  }
+
+  function progress(round, total) {
+    return `<div class="dm-progress"><b>Runde ${round} af ${total}</b><div><i style="width:${Math.max(8, round / total * 100)}%"></i></div></div>`;
+  }
+
+  function qrPattern() {
+    return Array.from({ length: 225 }, (_, index) => {
+      const x = index % 15, y = Math.floor(index / 15);
+      const finder = (x < 5 && y < 5) || (x > 9 && y < 5) || (x < 5 && y > 9);
+      const fx = x < 5 ? x : x > 9 ? x - 10 : 0, fy = y < 5 ? y : y > 9 ? y - 10 : 0;
+      const marked = finder ? fx === 0 || fx === 4 || fy === 0 || fy === 4 || (fx === 2 && fy === 2) : ((x * 7 + y * 11 + x * y) % 5 < 2);
+      return `<i class="${marked ? 'on' : ''}"></i>`;
+    }).join('');
+  }
+
+  function renderHome(state, common) {
+    shell(`${topbar('<span>Spiltyper</span><span>Sådan spiller du</span><span>Kilder</span>')}
+      <main class="dm-home"><section class="dm-hero"><div><p class="dm-eyebrow">${state.questionCount} spørgsmål · 9 emner · Tidslinjen</p><h1>Quiz sammen.<em>På tv eller telefon.</em></h1><p>Vælg en hurtig quiz, spil en fælles tidslinje eller saml vennerne om storskærmen.</p><button class="dm-button">Start et spil for selskabet</button></div><aside class="dm-join"><h2>Har du en kode?</h2><p>Tast de fire bogstaver fra skærmen</p><div class="dm-code">${state.joinCode.split('').map((letter, i) => `<b class="${i === 2 ? 'current' : ''}">${escapeHtml(letter)}</b>`).join('')}</div><button class="dm-button">Deltag</button><button class="dm-button secondary">⌗ &nbsp; Scan QR-kode</button></aside></section>
+      <section class="dm-home-games"><div><h2>Spil sammen</h2><div class="dm-game-grid"><article class="dm-game"><span>▣</span><h3>Live-quiz</h3><p>Alle svarer på deres egen telefon, og grafikken viser kampen live.</p></article><article class="dm-game"><span>⌛</span><h3>Tidslinjen <i>NY</i></h3><p>Placér begivenheder i den rigtige rækkefølge og gæt årstallet.</p></article></div></div><div><h2>Alene og to spillere</h2><div class="dm-game-list"><span>Dagens quiz</span><span>Træning</span><span>Survival</span><span>Duel på én telefon</span><span>Udfordr en ven</span></div></div></section></main>`, 'home');
+  }
+
+  function renderSetup(state) {
+    shell(`${topbar()}<main class="dm-setup"><button class="dm-close">×</button><p class="dm-eyebrow">STORSKÆRM + TELEFONER</p><h1>Opret et live-spil</h1><p class="dm-muted">Vælg spillet, og vis derefter rumkoden på storskærmen.</p><section class="dm-card"><label>Spiltype</label><div class="dm-choice selected">⌛ <b>Tidslinjen</b><span>10 runder · fælles tidslinje</span><i>✓</i></div><label>Spillere</label><p>2–30 spillere</p><label>Spørgsmålstid</label><div class="dm-segment"><b>10 sek.</b><b class="selected">20 sek.</b><b>30 sek.</b></div><div class="dm-ready">✓ &nbsp;${state.readyCards} tidslinjekort klar</div><button class="dm-button wide">Opret rum</button></section></main>`, 'setup');
+  }
+
+  function renderLobby(state, common) {
+    shell(`${topbar('<span class="dm-chip">⌛ Tidslinjen · 10 runder</span>')}<main class="dm-lobby"><section class="dm-lobby-join"><div class="dm-qr" aria-label="Dekorativ QR-kode">${qrPattern()}</div><p>Scan koden eller gå ind på</p><b class="dm-address">rasmus0705-star.github.io/quiz-platform/quiz-jagten/</b><p>og tast koden</p><strong class="dm-room-code num">${state.roomCode}</strong><small>Hold telefonen åben, mens du venter</small></section><section class="dm-lobby-players"><p class="dm-eyebrow">ALLE ER FORBUNDET</p><h1>Spillere <em>${common.players.length}</em></h1><ul>${playersMarkup(common.players, true)}</ul><button class="dm-button wide">Start Tidslinjen</button><p class="dm-muted center">Tryk mellemrum for at starte</p></section></main>`, 'tv lobby');
+  }
+
+  function renderRules(state) {
+    shell(`${topbar()}<main class="dm-rules"><p class="dm-eyebrow">TIDSLINJEN · 10 RUNDER</p><h1>Sådan spiller I</h1><section class="dm-rule-grid"><article><b>1</b><h2>Placér begivenheden</h2><p>Vælg det hul på tidslinjen, hvor begivenheden hører hjemme.</p></article><article><b>2</b><h2>Gæt årstallet</h2><p>Jo tættere dit gæt er, desto flere point får du.</p></article><article><b>3</b><h2>Spil sammen</h2><p>Alle svarer på telefonen. Se afsløringen og stillingen på tv’et.</p></article></section><button class="dm-button">Start runde 1</button></main>`, 'tv rules');
+  }
+
+  function renderTimelineQuestion(state, common) {
+    const track = `${state.startCards.map((card, index) => `${index ? `<b class="dm-hole">${index + 1}</b>` : '<b class="dm-hole">1</b>'}<article class="dm-event"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('')}<b class="dm-hole">${state.startCards.length + 1}</b>`;
+    shell(`${topbar(`<span class="dm-chip">Tidslinjen</span> ${progress(state.round, state.total)}<b class="dm-timer num">${state.seconds}</b>`)}<main class="dm-tv-question"><p class="dm-eyebrow">DANMARK · HISTORIE</p><h1>${escapeHtml(state.event)}</h1><p class="dm-subtitle">Vælg et hul på telefonen – og gæt årstallet</p><div class="dm-track">${track}</div><footer class="dm-tv-footer"><span><b>${state.answered}</b> af ${common.players.length} har svaret</span><div class="dm-player-dots">${common.players.map(player => `${avatar(player)}${player.answered ? '<i>✓</i>' : ''}`).join('')}</div></footer></main>`, 'tv timeline-question');
+  }
+
+  function renderTimelineReveal(state, common) {
+    const cards = timelineCards(state.revealCards);
+    shell(`${topbar(`<span class="dm-chip">Tidslinjen</span> ${progress(state.round, state.total)}`)}<main class="dm-reveal"><section><p class="dm-eyebrow">DANMARK · HISTORIE</p><h1>${escapeHtml(state.event)}</h1><strong class="dm-year num">${state.year}</strong><p>${escapeHtml(state.explanation)}</p><small>Kilde: ${escapeHtml(state.sourceLabel)}</small></section><aside><h2>POINT I RUNDEN</h2><ul>${playersMarkup(state.roundScores)}</ul></aside><div class="dm-reveal-track">${cards}</div></main>`, 'tv timeline-reveal');
+  }
+
+  function renderTimelinePhone(state) {
+    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>${state.seconds} s</strong></header>${progress(state.round, state.total)}<main class="dm-phone-place"><p class="dm-eyebrow">DANMARK</p><h1>${escapeHtml(state.event)}</h1><p>Vælg et hul, og gæt derefter årstallet.</p><div class="dm-phone-track">${state.startCards.map((card, i) => `<button class="dm-phone-gap ${state.selectedGap === i ? 'selected' : ''}">${i + 1} &nbsp; ${i === 0 ? `Før ${card.year}` : `${state.startCards[i - 1].year}–${card.year}`}</button><article class="dm-phone-card"><b>${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('')}<button class="dm-phone-gap ${state.selectedGap === state.startCards.length ? 'selected' : ''}">${state.startCards.length + 1} &nbsp; Efter ${state.startCards.at(-1).year}</button></div><section class="dm-year-picker"><label>Dit årstal</label><output class="num">${state.guess}</output><div class="dm-slider"><button>−1</button><input type="range" min="${state.yearRange[0]}" max="${state.yearRange[1]}" value="${state.guess}"><button>+1</button></div><button class="dm-button wide">Lås svar</button></section></main>`, 'phone timeline-phone');
+  }
+
+  function renderTimelineResult(state, common) {
+    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>0 p</strong></header><main class="dm-phone-result"><div class="dm-success">✓</div><h1>Ramt plet!</h1><section class="dm-card"><p>Rigtigt hul <b>+500</b></p><p>Årstal ${state.guess} – præcist <b>+500</b></p><hr><h2>I alt <b>+${state.points}</b></h2></section><p class="dm-rank">Du fører · ${state.place}. af ${common.players.length}</p><ol>${playersMarkup(state.standings)}</ol><button class="dm-button wide">Næste kort</button></main>`, 'phone timeline-result');
+  }
+
+  function renderQuizQuestion(state) {
+    shell(`${topbar(`<span>Spørgsmål ${state.round} af ${state.total}</span><b class="dm-timer">${state.seconds}</b>`)}<main class="dm-quiz"><p class="dm-eyebrow">${escapeHtml(state.category)} · LET</p><h1>${escapeHtml(state.question)}</h1><div class="dm-answer-grid">${state.answers.map((answer, i) => `<article class="dm-answer a${i + 1}"><i>${['▲', '◆', '●', '■'][i]}</i>${escapeHtml(answer)}</article>`).join('')}</div><footer><span>${state.answered} af ${state.playerCount} har svaret</span><div class="dm-player-dots">${state.players.map(avatar).join('')}</div></footer></main>`, 'tv quiz-question');
+  }
+
+  function renderQuizReveal(state) {
+    shell(`${topbar(`<span>Spørgsmål ${state.round} af ${state.total}</span><span>Afsløring</span>`)}<main class="dm-quiz"><p class="dm-eyebrow">${escapeHtml(state.category)} · LET</p><h1>${escapeHtml(state.question)}</h1><div class="dm-answer-grid">${state.answers.map((answer, i) => `<article class="dm-answer a${i + 1} ${i === state.correctIndex ? 'correct' : 'muted'}"><i>${['▲', '◆', '●', '■'][i]}</i>${escapeHtml(answer)}${i === state.correctIndex ? '<b>✓ Rigtigt svar</b>' : ''}</article>`).join('')}</div><section class="dm-reveal-quiz-summary"><b>Hurtigst: Sofie · 2,4 sek.</b><span>4 af 5 svarede rigtigt</span><button class="dm-button">Næste spørgsmål</button></section></main>`, 'tv quiz-reveal');
+  }
+
+  async function start(name) {
+    if (!demoNames.has(name)) {
+      document.querySelector('#app').innerHTML = `<div class="screen"><h1 class="title">Ukendt demo</h1><p class="lead">Demoen “${escapeHtml(name)}” findes ikke.</p></div>`;
+      return;
+    }
+    const allowed = ['localhost', '127.0.0.1', '::1'].includes(location.hostname) || new URLSearchParams(location.search).get('dev') === '1';
+    if (!allowed) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = 'tools/demo.css'; document.head.append(link);
+    const [stateResponse, commonResponse] = await Promise.all([
+      fetch(`tools/fixtures/${name}.json`, { cache: 'no-store' }),
+      fetch('tools/fixtures/common.json', { cache: 'no-store' })
+    ]);
+    if (!stateResponse.ok || !commonResponse.ok) throw new Error(`Demo fixture “${name}” could not be loaded.`);
+    const [state, common] = await Promise.all([stateResponse.json(), commonResponse.json()]);
+    document.title = `Demo · ${state.title} · Quizjagten`;
+    document.documentElement.lang = 'da';
+    document.body.classList.add('qj-demo-body');
+    switch (state.view) {
+      case 'home': renderHome(state, common); break;
+      case 'setup-tl': renderSetup(state); break;
+      case 'lobby-tv': renderLobby(state, common); break;
+      case 'rules-tl': renderRules(state); break;
+      case 'tl-tv-question': renderTimelineQuestion(state, common); break;
+      case 'tl-tv-reveal': renderTimelineReveal(state, common); break;
+      case 'tl-phone-place': renderTimelinePhone(state); break;
+      case 'tl-phone-result': renderTimelineResult(state, common); break;
+      case 'quiz-tv-question': renderQuizQuestion({ ...state, players: common.players }); break;
+      case 'quiz-tv-reveal': renderQuizReveal(state); break;
+      default: throw new Error(`Unsupported demo view “${state.view}”.`);
+    }
+  }
+
+  window.QJDemoMode = { start, names: [...demoNames] };
+})();

@@ -1,0 +1,5 @@
+{
+  "view": "quiz-tv-reveal", "title": "Quiz · afsløring", "round": 3, "total": 15,
+  "category": "Historie", "question": "Hvilket år blev Danmark besat af Tyskland under Anden Verdenskrig?",
+  "answers": ["1939", "1940", "1943", "1941"], "correctIndex": 1
+}

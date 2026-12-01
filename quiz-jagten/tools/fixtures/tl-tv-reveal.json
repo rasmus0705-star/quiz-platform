@@ -1,0 +1,19 @@
+{
+  "view": "tl-tv-reveal", "title": "Tidslinjen · afsløring", "round": 1, "total": 10,
+  "event": "Cityringen åbner i København", "year": 2019,
+  "explanation": "Dronning Margrethe åbnede de 17 nye stationer den 29. september 2019.",
+  "sourceLabel": "m.dk",
+  "revealCards": [
+    { "year": 1849, "event": "Danmark får sin første grundlov" },
+    { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },
+    { "year": 1989, "event": "Berlinmuren falder" },
+    { "year": 2019, "event": "Cityringen åbner i København" }
+  ],
+  "roundScores": [
+    { "name": "Rasmus", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1000, "answered": true },
+    { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 800, "answered": true },
+    { "name": "Mads", "animal": "bear", "animalLabel": "Bjørn", "emoji": "🐻", "language": "da", "score": 800, "answered": true },
+    { "name": "Ida", "animal": "hare", "animalLabel": "Hare", "emoji": "🐰", "language": "en", "score": 0, "answered": false },
+    { "name": "Jonas", "animal": "wolf", "animalLabel": "Ulv", "emoji": "🐺", "language": "da", "score": 0, "answered": false }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "view": "tl-phone-place", "title": "Tidslinjen · telefon", "round": 1, "total": 10,
+  "seconds": 12, "event": "Cityringen åbner i København", "selectedGap": 2,
+  "guess": 2019, "yearRange": [1989, 2026],
+  "startCards": [
+    { "year": 1849, "event": "Danmark får sin første grundlov" },
+    { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },
+    { "year": 1989, "event": "Berlinmuren falder" }
+  ]
+}
