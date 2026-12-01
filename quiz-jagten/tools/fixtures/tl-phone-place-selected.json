@@ -1,0 +1,20 @@
+{
+  "view": "tl-phone-place", "title": "Tidslinjen · valgt hul på telefon", "round": 4, "total": 10,
+  "seconds": 12, "event": "Danmark får sit første folketing", "selectedGap": 7,
+  "guess": 1961, "yearRange": [1953, 1969],
+  "startCards": [
+    { "year": 1791, "event": "Den første danske avis udkommer dagligt" },
+    { "year": 1814, "event": "Norge skilles fra Danmark efter Kielerfreden" },
+    { "year": 1849, "event": "Danmark får sin første grundlov" },
+    { "year": 1864, "event": "Danmark taber krigen mod Preussen og Østrig" },
+    { "year": 1901, "event": "Systemskiftet indfører parlamentarisme" },
+    { "year": 1915, "event": "Kvinder får stemmeret i Danmark" },
+    { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },
+    { "year": 1953, "event": "Danmark får en ny grundlov" },
+    { "year": 1969, "event": "Mennesket lander på Månen" },
+    { "year": 1989, "event": "Berlinmuren falder" },
+    { "year": 2000, "event": "Øresundsbroen åbner" },
+    { "year": 2007, "event": "Danmark gennemfører kommunalreformen" },
+    { "year": 2019, "event": "Cityringen åbner i København" }
+  ]
+}

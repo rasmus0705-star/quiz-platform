@@ -1590,14 +1590,16 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       finally { button.disabled = false; }
     };
   }
-  const timelinePublic = () => ({ ...st, remaining: Math.max(0, (st.deadline || Date.now()) - Date.now()), answeredIds: Object.keys(answers) });
+  const timelinePublic = () => ({ ...st, endsAt: st.deadline, remaining: Math.max(0, (st.deadline || Date.now()) - Date.now()), answeredIds: Object.keys(answers) });
   function timelineRound(index) {
     const card = s.timelineDeck?.[index];
     if (!card) return finishTimeline();
     clearInterval(tick); clearTimeout(autoTimer); answers = {}; qStart = Date.now();
     const timeline = [...(st.gameType === 'timeline' && Array.isArray(st.timeline) ? st.timeline : s.timelineAnchors)].sort((a, b) => a.year - b.year);
+    const gameYears = [...(s.timelineAnchors || []), ...(s.timelineDeck || [])].map(item => item.year).filter(Number.isInteger);
+    const floor50 = gameYears.length ? Math.floor(Math.min(...gameYears) / 50) * 50 : 1000;
     const gapRanges = Array.from({ length: timeline.length + 1 }, (_, gap) => ({
-      min: gap === 0 ? 1000 : timeline[gap - 1].year,
+      min: gap === 0 ? floor50 : timeline[gap - 1].year,
       max: gap === timeline.length ? new Date().getFullYear() : timeline[gap].year,
     }));
     st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
@@ -2402,7 +2404,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     goHome();
   };
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
-  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0, timelineDrafts = {};
+  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0, timelineDrafts = {}, timelineVibratedFor = null;
   let lastPosition = null;
   let phoneAudio=null;
   const preparePhoneAudio=()=>{try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!phoneAudio&&AudioContext)phoneAudio=new AudioContext();if(phoneAudio?.state==='suspended')phoneAudio.resume();}catch{}};
@@ -2557,20 +2559,37 @@ async function livePlayer(code, name, language = quizLanguage) {
       let selected = Number.isInteger(timelineDrafts[s.qi]?.gap) ? timelineDrafts[s.qi].gap : -1;
       const initialRange = s.gapRanges[selected] || s.gapRanges[0];
       const draftYear = Number(timelineDrafts[s.qi]?.year);
-      const initialYear = selected < 0 || !Number.isFinite(draftYear) ? initialRange.min : Math.max(initialRange.min, Math.min(initialRange.max, draftYear));
+      const initialYear = selected < 0 ? 0 : Number.isFinite(draftYear) ? Math.max(initialRange.min, Math.min(initialRange.max, draftYear)) : Math.round((initialRange.min + initialRange.max) / 2);
       const remaining = Math.max(0, Number(s.remaining) || 20000);
-      const gapButton = (index, label) => `<button class="timeline-gap ${index === selected ? 'selected' : ''}" data-gap="${index}" type="button" aria-label="${label}" aria-pressed="${index === selected}">${index === selected ? (language === 'en' ? 'Your card here' : 'Dit kort her') : (language === 'en' ? 'Here?' : 'Her?')}</button>`;
-      const cards = gapButton(0, language === 'en' ? 'Place before first card' : 'Placér før første kort') + s.timeline.map((card, index) => `<span class="timeline-phone-card">${esc(language === 'en' ? card.event_en || card.event : card.event)}<b>${card.year}</b></span>${gapButton(index + 1, language === 'en' ? `Place after ${card.year}` : `Placér efter ${card.year}`)}`).join('');
-      render(`<div class="screen live-phone-question timeline-phone">${topbar(`${s.round} / ${s.total}`, '<span id="timeline-phone-timer"></span>')}<p class="hint">${esc(s.card.category || '')}</p><h1 class="question">${esc(eventText)}</h1><p>${language === 'en' ? 'When did this happen? Choose a gap, then guess the year.' : 'Hvornår skete det? Vælg et hul, og gæt derefter årstallet.'}</p><div class="timeline-phone-track">${cards}</div><label for="timeline-year">${language === 'en' ? 'Your year guess' : 'Dit årstal'}</label><input id="timeline-year" type="range" min="${initialRange.min}" max="${initialRange.max}" value="${initialYear}"/><output id="timeline-year-output">${initialYear}</output><button class="btn primary" id="timeline-submit" disabled>${language === 'en' ? 'Choose a gap first' : 'Vælg først et hul'}</button></div>`);
+      const gapLabel = index => index === 0
+        ? (language === 'en' ? `Before ${s.timeline[0]?.year ?? ''}` : `Før ${s.timeline[0]?.year ?? ''}`)
+        : index === s.timeline.length
+          ? (language === 'en' ? `After ${s.timeline.at(-1)?.year ?? ''}` : `Efter ${s.timeline.at(-1)?.year ?? ''}`)
+          : `${s.timeline[index - 1].year}–${s.timeline[index].year}`;
+      const gapButton = index => `<button class="timeline-gap ${index === selected ? 'selected' : ''}" data-gap="${index}" type="button" aria-label="${language === 'en' ? `Place in ${gapLabel(index)}` : `Placér ${gapLabel(index)}`}" aria-pressed="${index === selected}">${index === selected ? '✓ ' : ''}${index + 1} · ${esc(gapLabel(index))}</button>`;
+      const cards = gapButton(0) + s.timeline.map((card, index) => `<article class="timeline-phone-card"><b class="num">${card.year}</b><span>${esc(language === 'en' ? card.event_en || card.event : card.event)}</span></article>${gapButton(index + 1)}`).join('');
+      render(`<div class="screen live-phone-question timeline-phone">${topbar(`${s.round} / ${s.total}`, '<span id="timeline-phone-timer"></span>')}<div class="timeline-timebar" role="progressbar" aria-label="${language === 'en' ? 'Time remaining' : 'Tid tilbage'}" aria-valuemin="0" aria-valuemax="100"><i id="timeline-timebar-fill"></i></div><p class="hint">${esc(s.card.category || '')}</p><h1 class="question">${esc(eventText)}</h1><p>${language === 'en' ? 'Choose a gap, then guess the year.' : 'Vælg et hul, og gæt derefter årstallet.'}</p><div class="timeline-phone-track">${cards}</div><section class="timeline-year-picker" id="timeline-year-picker" ${selected < 0 ? 'hidden' : ''}><label for="timeline-year">${language === 'en' ? 'Your year guess' : 'Dit årstal'}</label><output class="num" id="timeline-year-output" aria-live="polite">${initialYear || '–'}</output><div class="timeline-year-control"><button type="button" data-year-step="-1" aria-label="${language === 'en' ? 'Decrease year by one' : 'Sæt årstallet 1 år ned'}" ${selected < 0 ? 'disabled' : ''}>−1</button><input id="timeline-year" type="range" min="${initialRange.min}" max="${initialRange.max}" value="${initialYear || initialRange.min}" aria-valuetext="${initialYear || ''}" aria-label="${language === 'en' ? 'Year guess' : 'Gæt årstal'}" ${selected < 0 ? 'disabled' : ''}/><button type="button" data-year-step="1" aria-label="${language === 'en' ? 'Increase year by one' : 'Sæt årstallet 1 år op'}" ${selected < 0 ? 'disabled' : ''}>+1</button></div><button class="btn primary" id="timeline-submit" ${selected < 0 ? 'disabled' : ''}>${selected < 0 ? (language === 'en' ? 'Choose a gap first' : 'Vælg først et hul') : (language === 'en' ? 'Lock answer' : 'Lås svar')}</button></section></div>`);
       const range = $('#timeline-year'), output = $('#timeline-year-output'), submit = $('#timeline-submit');
-      if (selected >= 0) { submit.disabled = false; submit.textContent = language === 'en' ? 'Lock answer' : 'Lås svar'; }
-      $$('.timeline-gap').forEach(button => button.onclick = () => { selected = Number(button.dataset.gap); $$('.timeline-gap').forEach(item => item.classList.toggle('selected', item === button)); range.min = s.gapRanges[selected].min; range.max = s.gapRanges[selected].max; range.value = range.min; output.value = range.value; timelineDrafts[s.qi] = { gap: selected, year: Number(range.value) }; submit.disabled = false; submit.textContent = language === 'en' ? 'Lock answer' : 'Lås svar'; });
-      $$('.timeline-gap').forEach(button => { const choose=button.onclick; button.onclick=()=>{choose();$$('.timeline-gap').forEach(item=>{const active=Number(item.dataset.gap)===selected;item.setAttribute('aria-pressed',String(active));item.textContent=active?(language==='en'?'Your card here':'Dit kort her'):(language==='en'?'Here?':'Her?');});}; });
-      range.oninput = () => { output.value = range.value; if (selected >= 0) timelineDrafts[s.qi] = { gap: selected, year: Number(range.value) }; };
+      const yearPicker = $('#timeline-year-picker');
+      const syncYear = () => { output.value = range.value; output.textContent = Number(range.value).toLocaleString(language === 'en' ? 'en-GB' : 'da-DK'); range.setAttribute('aria-valuetext', String(range.value)); if (selected >= 0) timelineDrafts[s.qi] = { gap: selected, year: Number(range.value) }; };
+      const revealPicker = () => { requestAnimationFrame(() => { const panelTop = window.innerHeight - yearPicker.getBoundingClientRect().height; const rect = document.querySelector(`.timeline-gap[data-gap="${selected}"]`).getBoundingClientRect(); if (rect.bottom > panelTop - 8) window.scrollBy({ top: rect.bottom - panelTop + 16, behavior: 'smooth' }); }); };
+      const setGap = button => { selected = Number(button.dataset.gap); const bounds = s.gapRanges[selected]; yearPicker.hidden = false; range.disabled = false; range.min = bounds.min; range.max = bounds.max; range.value = Number.isFinite(timelineDrafts[s.qi]?.year) && timelineDrafts[s.qi].gap === selected ? Math.max(bounds.min, Math.min(bounds.max, timelineDrafts[s.qi].year)) : Math.round((bounds.min + bounds.max) / 2); $$('.timeline-gap').forEach(item => { const active = Number(item.dataset.gap) === selected; item.classList.toggle('selected', active); item.setAttribute('aria-pressed', String(active)); item.textContent = `${active ? '✓ ' : ''}${Number(item.dataset.gap) + 1} · ${gapLabel(Number(item.dataset.gap))}`; }); submit.disabled = false; submit.textContent = language === 'en' ? 'Lock answer' : 'Lås svar'; syncYear(); revealPicker(); };
+      $$('.timeline-gap').forEach(button => button.onclick = () => setGap(button));
+      range.oninput = syncYear;
+      $$('[data-year-step]').forEach(button => {
+        let delay = null, repeat = null;
+        const step = () => { range.value = String(Math.max(Number(range.min), Math.min(Number(range.max), Number(range.value) + Number(button.dataset.yearStep)))); syncYear(); };
+        const stop = () => { clearTimeout(delay); clearInterval(repeat); delay = repeat = null; };
+        button.onpointerdown = event => { event.preventDefault(); step(); delay = setTimeout(() => { repeat = setInterval(step, 80); }, 400); };
+        for (const eventName of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) button.addEventListener(eventName, stop);
+        button.onclick = event => { if (event.detail === 0) step(); };
+      });
+      if (selected >= 0) { syncYear(); revealPicker(); }
       submit.onclick = () => { delete timelineDrafts[s.qi]; myChoice[`timeline-${s.qi}`] = true; ch.send({ type: 'broadcast', event: 'timeline_answer', payload: { id, round: s.qi, gap: selected, year: Number(range.value) } }); wait(language === 'en' ? 'Answer locked' : 'Svar låst', language === 'en' ? 'Waiting for the other players…' : 'Venter på de andre spillere…', 'answer-locked'); };
-      const deadline = Date.now() + remaining;
-      const update = () => { const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); if ($('#timeline-phone-timer')) $('#timeline-phone-timer').textContent = `${left}s`; if (!left) { clearInterval(tick); submit.disabled = true; range.disabled = true; document.querySelectorAll('.timeline-gap').forEach(button => button.disabled = true); } };
-      update(); tick = setInterval(update, 250); return;
+      const deadline = Number(s.endsAt) || Date.now() + remaining;
+      const vibrationKey = `${s.gameId || code}:${s.qi}`;
+      const update = () => { const ms = Math.max(0, deadline - Date.now()); const left = Math.ceil(ms / 1000); if ($('#timeline-phone-timer')) $('#timeline-phone-timer').textContent = `${left}s`; const fill = $('#timeline-timebar-fill'); if (fill) { fill.style.width = `${Math.max(0, Math.min(100, ms / 20000 * 100))}%`; fill.classList.toggle('urgent', left <= 5); } if (left === 5 && timelineVibratedFor !== vibrationKey) { timelineVibratedFor = vibrationKey; navigator.vibrate?.(30); } if (!left) { clearInterval(tick); submit.disabled = true; range.disabled = true; document.querySelectorAll('.timeline-gap').forEach(button => button.disabled = true); } };
+      update(); tick = setInterval(update, 100); return;
     }
     if (s.phase === 'timeline-reveal') {
       const mine = s.answersByPlayer?.[id];

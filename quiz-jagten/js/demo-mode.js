@@ -3,7 +3,7 @@
 
   const demoNames = new Set([
     'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-reveal',
-    'tl-phone-place', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
+    'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
   ]);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
@@ -75,7 +75,12 @@
   }
 
   function renderTimelinePhone(state) {
-    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>${state.seconds} s</strong></header>${progress(state.round, state.total)}<main class="dm-phone-place"><p class="dm-eyebrow">DANMARK</p><h1>${escapeHtml(state.event)}</h1><p>Vælg et hul, og gæt derefter årstallet.</p><div class="dm-phone-track">${state.startCards.map((card, i) => `<button class="dm-phone-gap ${state.selectedGap === i ? 'selected' : ''}">${i + 1} &nbsp; ${i === 0 ? `Før ${card.year}` : `${state.startCards[i - 1].year}–${card.year}`}</button><article class="dm-phone-card"><b>${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('')}<button class="dm-phone-gap ${state.selectedGap === state.startCards.length ? 'selected' : ''}">${state.startCards.length + 1} &nbsp; Efter ${state.startCards.at(-1).year}</button></div><section class="dm-year-picker"><label>Dit årstal</label><output class="num">${state.guess}</output><div class="dm-slider"><button>−1</button><input type="range" min="${state.yearRange[0]}" max="${state.yearRange[1]}" value="${state.guess}"><button>+1</button></div><button class="dm-button wide">Lås svar</button></section></main>`, 'phone timeline-phone');
+    const selected = Number.isInteger(state.selectedGap) ? state.selectedGap : -1;
+    const gapLabel = index => index === 0 ? `Før ${state.startCards[0].year}` : index === state.startCards.length ? `Efter ${state.startCards.at(-1).year}` : `${state.startCards[index - 1].year}–${state.startCards[index].year}`;
+    const gap = index => `<button class="dm-phone-gap ${selected === index ? 'selected' : ''}" aria-pressed="${selected === index}">${selected === index ? '✓ ' : ''}${index + 1} · ${gapLabel(index)}</button>`;
+    const rows = gap(0) + state.startCards.map((card, index) => `<article class="dm-phone-card"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span></article>${gap(index + 1)}`).join('');
+    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>${state.seconds} s</strong></header>${progress(state.round, state.total)}<div class="dm-timebar"><i style="width:${state.seconds / 20 * 100}%"></i></div><main class="dm-phone-place"><p class="dm-eyebrow">DANMARK</p><h1>${escapeHtml(state.event)}</h1><p>Vælg et hul, og gæt derefter årstallet.</p><div class="dm-phone-track">${rows}</div>${selected >= 0 ? `<section class="dm-year-picker"><label>Dit årstal</label><output class="num">${state.guess}</output><div class="dm-slider"><button>−1</button><input type="range" min="${state.yearRange[0]}" max="${state.yearRange[1]}" value="${state.guess}" aria-valuetext="${state.guess}"><button>+1</button></div><button class="dm-button wide">Lås svar</button></section>` : ''}</main>`, 'phone timeline-phone');
+    if (selected >= 0) requestAnimationFrame(() => { const root = document.querySelector('.qj-demo'), chosen = document.querySelectorAll('.dm-phone-gap')[selected], panel = document.querySelector('.dm-year-picker'); if (chosen && panel) { root.scrollTop = Math.max(0, root.scrollTop + chosen.getBoundingClientRect().top - root.getBoundingClientRect().top - root.clientHeight * .32); const overlap = chosen.getBoundingClientRect().bottom - (innerHeight - panel.getBoundingClientRect().height) + 12; if (overlap > 0) root.scrollTop = Math.min(root.scrollHeight, root.scrollTop + overlap); } root.dataset.phoneReady = 'true'; });
   }
 
   function renderTimelineResult(state, common) {

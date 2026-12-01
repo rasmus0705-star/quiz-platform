@@ -626,6 +626,30 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .timeline-phone output { display: block; flex: 0 0 auto; color: var(--gold, #edce49); font-size: 1.4rem; font-weight: 700; line-height: 1.1; text-align: center; }
 #timeline-submit { min-height: 52px; flex: 0 0 auto; margin-top: .15rem; }
 
+/* UI-REVIEW-01 U2: the document scrolls; only the answer controls stick to the viewport. */
+.screen.timeline-phone { width: min(100%, 560px); max-width: 560px; min-height: 100dvh; height: auto; max-height: none; overflow: visible; gap: .45rem; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+.timeline-phone-track { flex: 0 0 auto; min-height: 0; max-height: none; overflow: visible; overscroll-behavior: auto; gap: 4px; padding: 4px 0 12px; }
+.timeline-phone-card { min-height: 50px; display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 10px; padding: 7px 10px; font-size: 14px; line-height: 1.25; }
+.timeline-phone-card b { color: var(--gold, #edce49); font: 800 18px/1.1 var(--font); font-variant-numeric: tabular-nums; }
+.timeline-phone-card span { min-width: 0; }
+.timeline-gap { min-height: 36px; display: flex; align-items: center; justify-content: flex-start; padding: 5px 10px; border-width: 1px; border-color: rgba(232,200,74,.62); border-radius: 9px; font-size: 13px; }
+.timeline-gap.selected { min-height: 46px; border: 2px solid var(--gold, #edce49); background: var(--fog, rgba(232,200,74,.12)); }
+.timeline-timebar { height: 5px; flex: 0 0 auto; overflow: hidden; border-radius: 999px; background: var(--tavle2); }
+.timeline-timebar i { display: block; width: 100%; height: 100%; background: var(--gold, #edce49); transition: width .1s linear, background .15s; }
+.timeline-timebar i.urgent { background: var(--no); }
+.timeline-year-picker { position: fixed; z-index: 20; left: 50%; bottom: 0; transform: translateX(-50%); display: grid; gap: 6px; width: min(560px, 100vw); box-sizing: border-box; max-height: 40dvh; margin: 0; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--tavle); box-shadow: 0 -12px 30px rgba(0,0,0,.32); }
+.timeline-year-picker[hidden] { display: none !important; }
+.timeline-year-picker label { margin: 0; font-size: 14px; }
+.timeline-year-picker output { font: 800 clamp(2.4rem, 12vw, 3.625rem)/1 var(--font); font-variant-numeric: tabular-nums; }
+.timeline-year-control { display: grid; grid-template-columns: 54px minmax(0,1fr) 54px; align-items: center; gap: 8px; }
+.timeline-year-control button { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--tavle2); color: var(--papir); font: 750 16px var(--font); touch-action: none; }
+.timeline-year-control input[type="range"] { height: 44px; min-height: 44px; padding: 0; accent-color: var(--gold, #edce49); }
+.timeline-year-control input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--tavle2); }
+.timeline-year-control input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--gold, #edce49); appearance: none; }
+.timeline-year-control input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--tavle2); }
+.timeline-year-control input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--gold, #edce49); }
+.timeline-year-picker #timeline-submit { min-height: 46px; margin: 0; }
+
 .tv-timeline { position: absolute; z-index: 2; inset: 0; display: grid; grid-template-rows: 7% 25% 6% 1fr 16%; gap: 1%; padding: 1.4% 3% 1.8%; overflow: hidden; color: var(--txt, #f2f3f7); background: radial-gradient(ellipse at 50% 24%, #1d2040, #090b15 76%); }
 .tv-timeline[hidden], .tv-timeline-final[hidden] { display: none; }
 .tv-timeline-top { display: flex; align-items: center; justify-content: space-between; color: var(--mut, #8b91a3); font-size: clamp(1rem, 1.5vw, 1.8rem); }

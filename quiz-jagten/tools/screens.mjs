@@ -16,7 +16,7 @@ catch {
 
 const demos = [
   'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-reveal',
-  'tl-phone-place', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
+  'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
 ];
 const viewports = [
   { name: '1920x1080', width: 1920, height: 1080 },
@@ -78,6 +78,10 @@ try {
       const response = await page.goto(`${origin}/?demo=${encodeURIComponent(name)}`, { waitUntil: 'domcontentloaded' });
       if (!response?.ok()) throw new Error(`${name}: app page returned ${response?.status() ?? 'no response'}`);
       await page.locator('[data-demo-ready="true"]').waitFor({ state: 'visible', timeout: 10_000 });
+      if (name === 'tl-phone-place-selected') {
+        await page.locator('[data-phone-ready="true"]').waitFor({ state: 'attached', timeout: 2_000 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      }
       await page.evaluate(() => document.fonts.ready);
       const badNumericHeadings = await page.locator('.qj-demo :is(h1,h2,h3).has-number').evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).fontFamily.toLowerCase().includes('syne')).map(node => node.textContent.trim()));
       if (badNumericHeadings.length) throw new Error(`${name}: Syne used for numeric heading: ${badNumericHeadings.join(' / ')}`);
@@ -85,6 +89,20 @@ try {
         await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
         const contrast = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }));
         if (contrast.violations.length) throw new Error(`${name}: axe-core color contrast failures: ${contrast.violations.map(item => `${item.id} (${item.nodes.length})`).join(', ')}`);
+      }
+      if (name.startsWith('tl-phone-place')) {
+        const layout = await page.evaluate(() => ({
+          nestedScroll: ['auto', 'scroll'].includes(getComputedStyle(document.querySelector('.dm-phone-track')).overflowY),
+          cards: document.querySelectorAll('.dm-phone-card').length,
+          panelHeight: document.querySelector('.dm-year-picker')?.getBoundingClientRect().height || 0,
+          viewportHeight: innerHeight,
+          chosenBottom: document.querySelector('.dm-phone-gap[aria-pressed="true"]')?.getBoundingClientRect().bottom ?? null,
+          panelTop: document.querySelector('.dm-year-picker')?.getBoundingClientRect().top ?? innerHeight
+          ,rootScrollTop: document.querySelector('.qj-demo').scrollTop, rootScrollHeight: document.querySelector('.qj-demo').scrollHeight, rootClientHeight: document.querySelector('.qj-demo').clientHeight
+        }));
+        if (layout.nestedScroll) throw new Error(`${name}: timeline cards use a nested scroll area`);
+        if (name === 'tl-phone-place-13' && layout.cards !== 13) throw new Error(`${name}: expected 13 timeline cards, got ${layout.cards}`);
+        if (name === 'tl-phone-place-selected' && viewport.width === 390 && (layout.panelHeight > layout.viewportHeight * .4 || layout.chosenBottom > layout.panelTop)) throw new Error(`${name}: selected gap/picker check failed (${JSON.stringify(layout)})`);
       }
       const target = path.join(outputDir, `${name}-${viewport.name}.png`);
       await page.screenshot({ path: target, animations: 'disabled' });

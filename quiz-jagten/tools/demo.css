@@ -5,3 +5,16 @@
 .qj-demo .num,.qj-demo .has-number{font-family:Inter,'Segoe UI',sans-serif!important;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
 .qj-demo :is(h1,h2,h3).has-number{font-family:Inter,'Segoe UI',sans-serif!important}
 @media(min-width:1000px){.qj-demo{--mut:rgba(240,238,234,.78)}}
+.qj-demo.phone.timeline-phone{min-height:100vh;height:auto;max-height:none;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto}
+.qj-demo.phone.timeline-phone .dm-phone-track{padding-bottom:12px;overflow:visible}
+.qj-demo.phone.timeline-phone .dm-phone-card{min-height:50px;display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px;padding:7px 10px;font-size:14px;line-height:1.25}
+.qj-demo.phone.timeline-phone .dm-phone-card b{font:800 18px/1.1 Inter,sans-serif;color:var(--g);font-variant-numeric:tabular-nums}
+.qj-demo.phone.timeline-phone .dm-phone-gap{width:100%;height:auto;min-height:36px;justify-content:flex-start;padding:5px 10px;border:1px dashed rgba(232,200,74,.62);border-radius:9px;font-size:13px}
+.qj-demo.phone.timeline-phone .dm-phone-gap.selected{min-height:46px;border:2px solid var(--g);background:rgba(232,200,74,.12);color:var(--g)}
+.qj-demo.phone.timeline-phone .dm-timebar{height:5px;margin:0 22px;overflow:hidden;border-radius:99px;background:#292e39}
+.qj-demo.phone.timeline-phone .dm-timebar i{display:block;height:100%;background:var(--g)}
+.qj-demo.phone.timeline-phone .dm-year-picker{position:fixed;z-index:20;isolation:isolate;left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(540px,100vw);max-height:40dvh;margin:0;padding:10px 17px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0;background:#171a22;box-shadow:0 -12px 30px #0005}
+.qj-demo.phone.timeline-phone .dm-year-picker output{font-size:58px}
+.qj-demo.phone.timeline-phone .dm-slider input{height:44px;min-height:44px;accent-color:var(--g)}
+.qj-demo.phone.timeline-phone .dm-slider input::-webkit-slider-thumb{width:28px;height:28px}
+@media(max-width:700px){.qj-demo.phone.timeline-phone .dm-phone-place{padding-bottom:24px}.qj-demo.phone.timeline-phone .dm-phone-head{position:sticky;top:0;z-index:3;background:rgba(13,15,20,.96)}}
