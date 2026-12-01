@@ -84,7 +84,10 @@
   }
 
   function renderTimelineResult(state, common) {
-    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>0 p</strong></header><main class="dm-phone-result"><div class="dm-success">✓</div><h1>Ramt plet!</h1><section class="dm-card"><p>Rigtigt hul <b>+500</b></p><p>Årstal ${state.guess} – præcist <b>+500</b></p><hr><h2>I alt <b>+${state.points}</b></h2></section><p class="dm-rank">Du fører · ${state.place}. af ${common.players.length}</p><ol>${playersMarkup(state.standings)}</ol><button class="dm-button wide">Næste kort</button></main>`, 'phone timeline-result');
+    const verdict = !state.answered ? 'Intet svar' : state.correctGap && state.yearError === 0 ? 'Ramt plet!' : state.correctGap || state.yearError <= 5 ? 'Tæt på!' : 'Forkert hul';
+    const status = !state.answered ? 'no-answer' : state.correctGap && state.yearError === 0 ? 'perfect' : state.correctGap || state.yearError <= 5 ? 'near' : 'wrong';
+    const yearLine = state.yearError === 0 ? `Årstal ${state.guess} · præcist` : `Årstal ${state.guess} · ${state.yearError} år fra`;
+    shell(`<header class="dm-phone-head"><button class="dm-close">×</button><b>${state.round} / ${state.total}</b><strong>${state.points} p</strong></header><main class="dm-phone-result ${status}"><p class="dm-eyebrow">TIDSLINJEN · RUNDERESULTAT</p><h1 class="dm-result-verdict">${verdict}</h1><p class="dm-result-event">${escapeHtml(state.event)} <b>· ${state.actualYear}</b></p><section class="dm-card dm-result-points"><p><span>${state.correctGap ? 'Rigtigt hul' : 'Forkert hul'}</span><b>+${state.gapPoints}</b></p><p><span>${yearLine}</span><b>+${state.yearPoints}</b></p><p><strong>I alt</strong><b>+${state.points}</b></p></section><p class="dm-rank">${state.place === 1 ? `Du fører · ${state.place}. af ${common.players.length}` : `${state.place}. af ${common.players.length}`}</p><h2 class="dm-top-three-title">Top 3</h2><ol>${playersMarkup(state.standings)}</ol></main>`, 'phone timeline-result');
   }
 
   function renderQuizQuestion(state) {

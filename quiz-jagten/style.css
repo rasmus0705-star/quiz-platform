@@ -15,6 +15,7 @@
   --fog: rgba(232,200,74,.12);
   --gold-2: #f0d97a;
   --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --qj-ease-out-cubic: cubic-bezier(.33,1,.68,1);
   /* Quizjagten design tokens: answer and player colors, plus shared motion timings. */
   --answer-a: #e5484d;
   --answer-b: #3e8ee8;
@@ -649,6 +650,31 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .timeline-year-control input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--tavle2); }
 .timeline-year-control input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--gold, #edce49); }
 .timeline-year-picker #timeline-submit { min-height: 46px; margin: 0; }
+
+/* UI-REVIEW-01 U3: give the round result a clear verdict, point breakdown and live ranking. */
+.timeline-result-content { width: min(100%, 520px); margin: auto; padding: 14px 0 24px; }
+.timeline-result-screen .top { align-self: stretch; }
+.timeline-result-screen .home-kicker { margin: 0 0 6px; color: var(--daemp); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.timeline-result-verdict { margin: 0; color: var(--ok); font: 800 clamp(2.1rem, 9vw, 3.2rem)/1.05 var(--font); letter-spacing: -.03em; }
+.timeline-result-screen.near .timeline-result-verdict { color: var(--guld); }
+.timeline-result-screen.wrong .timeline-result-verdict, .timeline-result-screen.no-answer .timeline-result-verdict { color: var(--no); }
+.timeline-result-event { margin: 10px 0 18px; color: var(--daemp); font-size: 1rem; }
+.timeline-result-event span { color: var(--papir); font-weight: 800; }
+.timeline-result-points { padding: 6px 15px; border: 1px solid var(--border); border-radius: 16px; background: var(--tavle); }
+.timeline-result-points p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.timeline-result-points p:last-child { border-bottom: 0; }
+.timeline-result-points p span { color: var(--daemp); }
+.timeline-result-points strong { color: var(--ok); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.timeline-result-points .timeline-result-total { font-weight: 800; }
+.timeline-result-points .timeline-result-total span, .timeline-result-points .timeline-result-total strong { color: var(--guld); }
+.timeline-result-place { margin: 14px 0 8px; color: var(--guld); font-size: 1.05rem; font-weight: 800; }
+.timeline-result-standing h2 { margin: 0 0 6px; font-size: .9rem; color: var(--daemp); }
+.timeline-result-standing ol { margin: 0; padding: 0; list-style: none; }
+.timeline-result-standing li { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.timeline-result-standing li.is-me { border-radius: 9px; background: var(--fog); }
+.timeline-result-rank { color: var(--daemp); font-weight: 800; }
+.timeline-result-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline-result-standing li strong { color: var(--guld); font-variant-numeric: tabular-nums; }
 
 .tv-timeline { position: absolute; z-index: 2; inset: 0; display: grid; grid-template-rows: 7% 25% 6% 1fr 16%; gap: 1%; padding: 1.4% 3% 1.8%; overflow: hidden; color: var(--txt, #f2f3f7); background: radial-gradient(ellipse at 50% 24%, #1d2040, #090b15 76%); }
 .tv-timeline[hidden], .tv-timeline-final[hidden] { display: none; }

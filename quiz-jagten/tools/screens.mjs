@@ -104,6 +104,15 @@ try {
         if (name === 'tl-phone-place-13' && layout.cards !== 13) throw new Error(`${name}: expected 13 timeline cards, got ${layout.cards}`);
         if (name === 'tl-phone-place-selected' && viewport.width === 390 && (layout.panelHeight > layout.viewportHeight * .4 || layout.chosenBottom > layout.panelTop)) throw new Error(`${name}: selected gap/picker check failed (${JSON.stringify(layout)})`);
       }
+      if (name === 'tl-phone-result') {
+        const result = await page.evaluate(() => ({
+          verdict: document.querySelector('.dm-result-verdict')?.textContent.trim(),
+          pointLines: document.querySelectorAll('.dm-result-points p').length,
+          topThree: document.querySelectorAll('.dm-phone-result .dm-player').length,
+          place: document.querySelector('.dm-rank')?.textContent.trim()
+        }));
+        if (!result.verdict || result.pointLines !== 3 || result.topThree !== 3 || !result.place) throw new Error(`${name}: incomplete result screen (${JSON.stringify(result)})`);
+      }
       const target = path.join(outputDir, `${name}-${viewport.name}.png`);
       await page.screenshot({ path: target, animations: 'disabled' });
       if (externalRequests.length) throw new Error(`${name}: demo attempted to contact Supabase: ${externalRequests.join(', ')}`);

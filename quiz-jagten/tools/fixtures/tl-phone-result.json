@@ -1,6 +1,7 @@
 {
   "view": "tl-phone-result", "title": "Tidslinjen · resultat på telefon", "round": 1, "total": 10,
-  "guess": 2019, "points": 1000, "place": 1,
+  "guess": 2019, "actualYear": 2019, "yearError": 0, "gapPoints": 500, "yearPoints": 500,
+  "points": 1000, "place": 1, "correctGap": true, "answered": true, "event": "Cityringen åbner i København",
   "standings": [
     { "name": "Rasmus (dig)", "animal": "fox", "animalLabel": "Ræv", "emoji": "🦊", "language": "da", "score": 1000, "answered": true },
     { "name": "Sofie", "animal": "owl", "animalLabel": "Ugle", "emoji": "🦉", "language": "da", "score": 800, "answered": true },

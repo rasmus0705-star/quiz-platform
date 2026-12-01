@@ -322,6 +322,18 @@ const numberLocale = () => quizLanguage === 'en' ? 'en-GB' : 'da-DK';
 function plural(count, singular, pluralForm) {
   return Number(count) === 1 ? singular : pluralForm;
 }
+function animateTimelineCounters(root) {
+  const counters = root.querySelectorAll('[data-count-to]');
+  for (const element of counters) {
+    const target = Number(element.dataset.countTo) || 0;
+    const show = value => { element.textContent = `${element.dataset.prefix || ''}${Math.round(value).toLocaleString(numberLocale())}${element.dataset.suffix || ''}`; };
+    if (reducedMotion() || !Number.isFinite(target)) { show(target); continue; }
+    const started = performance.now(), duration = 800;
+    element.animate?.([{ transform: 'translateY(5px)', opacity: .65 }, { transform: 'translateY(0)', opacity: 1 }], { duration, easing: getComputedStyle(root).getPropertyValue('--qj-ease-out-cubic').trim() || 'cubic-bezier(.33,1,.68,1)' });
+    const frame = now => { const progress = Math.min(1, (now - started) / duration), eased = 1 - Math.pow(1 - progress, 3); show(target * eased); if (progress < 1) requestAnimationFrame(frame); };
+    show(0); requestAnimationFrame(frame);
+  }
+}
 function timelineRecentIds() {
   const saved = store.get('qj-tl-recent', store.get('quizjagten-timeline-recent', []));
   return Array.isArray(saved) ? saved.flatMap(item => typeof item === 'string' ? [item] : Array.isArray(item) ? item.map(card => typeof card === 'string' ? card : card?.id).filter(Boolean) : Array.isArray(item?.ids) ? item.ids : []) : [];
@@ -1661,7 +1673,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       players[id].score += result.points; gained[id] = result.points;
     }
     const nextTimeline = [...st.timeline, card].sort((a, b) => a.year - b.year);
-    const answersByPlayer = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, { gap: answer.gap, year: answer.year, points: answer.points || 0, correctGap: !!answer.correctGap, yearError: answer.yearError }]));
+    const answersByPlayer = Object.fromEntries(Object.entries(answers).map(([id, answer]) => [id, { gap: answer.gap, year: answer.year, points: answer.points || 0, gapPoints: answer.gapPoints || 0, yearPoints: answer.yearPoints || 0, correctGap: !!answer.correctGap, yearError: answer.yearError }]));
     const timelineStats = { ...(st.timelineStats || {}) };
     const maxErrorForMiss = Math.max(Math.abs(1000 - card.year), Math.abs(new Date().getFullYear() - card.year));
     for (const id of Object.keys(players)) {
@@ -2594,8 +2606,17 @@ async function livePlayer(code, name, language = quizLanguage) {
     if (s.phase === 'timeline-reveal') {
       const mine = s.answersByPlayer?.[id];
       const cardText = language === 'en' ? (s.card.event_en || s.card.event) : s.card.event;
-      const points = mine?.points || 0;
-      return render(`<div class="screen live-phone-reveal ${mine?.correctGap ? 'ok' : ''}">${topbar(esc(name), `${s.ranking.find(player => player.id === id)?.score || 0} p`)}<div class="wait"><h1 class="verdict">${mine ? `+${points} ${language === 'en' ? 'points' : 'point'}` : (language === 'en' ? 'No answer' : 'Intet svar')}</h1><p>${esc(cardText)} · <strong>${s.card.year}</strong></p><p>${mine ? (mine.correctGap ? (language === 'en' ? 'Correct position' : 'Rigtigt placeret') : (language === 'en' ? 'Wrong position' : 'Forkert placeret')) : ''}</p><p>${esc(language === 'en' ? s.card.explanation_en || s.card.explanation || '' : s.card.explanation || '')}</p></div></div>`);
+      const points = mine?.points || 0, gapPoints = mine?.gapPoints ?? (mine?.correctGap ? 500 : 0), yearPoints = mine?.yearPoints ?? Math.max(0, points - gapPoints);
+      const yearError = Number.isFinite(mine?.yearError) ? mine.yearError : null;
+      const verdict = !mine ? (language === 'en' ? 'No answer' : 'Intet svar') : mine.correctGap && yearError === 0 ? (language === 'en' ? 'Bullseye!' : 'Ramt plet!') : mine.correctGap || yearError <= 5 ? (language === 'en' ? 'Close!' : 'Tæt på!') : (language === 'en' ? 'Wrong gap' : 'Forkert hul');
+      const verdictClass = !mine ? 'no-answer' : mine.correctGap && yearError === 0 ? 'perfect' : mine.correctGap || yearError <= 5 ? 'near' : 'wrong';
+      const ranking = Array.isArray(s.ranking) ? s.ranking : [], rank = ranking.findIndex(player => player.id === id) + 1, totalPlayers = ranking.length;
+      const placeText = language === 'en' ? (rank === 1 ? `You lead · 1st of ${totalPlayers}` : `${rank || '–'}${rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th'} of ${totalPlayers}`) : (rank === 1 ? `Du fører · 1. af ${totalPlayers}` : `${rank || '–'}. af ${totalPlayers}`);
+      const topThree = ranking.slice(0, 3).map((player, index) => `<li class="${player.id === id ? 'is-me' : ''}"><span class="timeline-result-rank">${index + 1}</span><span class="timeline-result-name">${esc(player.name)}</span><strong><span class="num" data-count-to="${Number(player.score) || 0}">0</span> p</strong></li>`).join('');
+      const yearLine = mine ? (yearError === 0 ? (language === 'en' ? `Year ${mine.year} · exact` : `Årstal ${mine.year} · præcist`) : (language === 'en' ? `Year ${mine.year} · ${yearError} ${yearError === 1 ? 'year' : 'years'} off` : `Årstal ${mine.year} · ${yearError} ${yearError === 1 ? 'år' : 'år'} fra`)) : (language === 'en' ? 'No year guess' : 'Intet årstal gættet');
+      render(`<div class="screen live-phone-reveal timeline-result-screen ${verdictClass}">${topbar(esc(name), `<span class="num" data-count-to="${Number(ranking[rank - 1]?.score) || 0}">0</span> p`)}<main class="timeline-result-content"><p class="home-kicker">${language === 'en' ? 'TIMELINE · ROUND RESULT' : 'TIDSLINJEN · RUNDERESULTAT'}</p><h1 class="timeline-result-verdict">${verdict}</h1><p class="timeline-result-event">${esc(cardText)} <span>· ${s.card.year}</span></p><section class="timeline-result-points" aria-label="${language === 'en' ? 'Round points' : 'Point i runden'}"><p><span>${mine?.correctGap ? (language === 'en' ? 'Correct gap' : 'Rigtigt hul') : (language === 'en' ? 'Wrong gap' : 'Forkert hul')}</span><strong class="num" data-count-to="${gapPoints}" data-prefix="+">+0</strong></p><p><span>${esc(yearLine)}</span><strong class="num" data-count-to="${yearPoints}" data-prefix="+">+0</strong></p><p class="timeline-result-total"><span>${language === 'en' ? 'Total' : 'I alt'}</span><strong class="num" data-count-to="${points}" data-prefix="+">+0</strong></p></section><p class="timeline-result-place">${placeText}</p><section class="timeline-result-standing"><h2>${language === 'en' ? 'Top 3' : 'Top 3'}</h2><ol>${topThree}</ol></section></main></div>`);
+      animateTimelineCounters(app);
+      return;
     }
     if (s.phase === 'q') {
       if (pendingAnswer?.qi === s.qi) return wait('Sender svar…', 'Venter på bekræftelse fra værten.');
