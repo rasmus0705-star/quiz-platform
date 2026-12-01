@@ -15,7 +15,7 @@ catch {
 }
 
 const demos = [
-  'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-reveal',
+  'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
   'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
 ];
 const viewports = [
@@ -103,6 +103,18 @@ try {
         if (layout.nestedScroll) throw new Error(`${name}: timeline cards use a nested scroll area`);
         if (name === 'tl-phone-place-13' && layout.cards !== 13) throw new Error(`${name}: expected 13 timeline cards, got ${layout.cards}`);
         if (name === 'tl-phone-place-selected' && viewport.width === 390 && (layout.panelHeight > layout.viewportHeight * .4 || layout.chosenBottom > layout.panelTop)) throw new Error(`${name}: selected gap/picker check failed (${JSON.stringify(layout)})`);
+      }
+      if (name === 'tl-tv-question-13' && viewport.width === 1920) {
+        const layout = await page.locator('.dm-track').evaluate(track => ({
+          cards: track.querySelectorAll('.dm-event').length,
+          width: track.getBoundingClientRect().width,
+          cardWidth: track.querySelector('.dm-event')?.getBoundingClientRect().width,
+          textSize: parseFloat(getComputedStyle(track.querySelector('.dm-event span')).fontSize)
+        }));
+        if (layout.cards !== 13) throw new Error(`${name}: expected 13 cards, got ${layout.cards}`);
+        if (layout.width > 1776) throw new Error(`${name}: timeline is ${layout.width}px wide (maximum 1776px)`);
+        if (layout.cardWidth < 112) throw new Error(`${name}: compact cards are only ${layout.cardWidth}px wide (minimum 112px)`);
+        if (layout.textSize < 17) throw new Error(`${name}: compact card text is only ${layout.textSize}px`);
       }
       if (name === 'tl-phone-result') {
         const result = await page.evaluate(() => ({

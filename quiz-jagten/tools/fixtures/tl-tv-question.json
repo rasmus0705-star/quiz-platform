@@ -1,6 +1,6 @@
 {
   "view": "tl-tv-question", "title": "Tidslinjen · spørgsmål", "round": 1, "total": 10,
-  "seconds": 16, "event": "Cityringen åbner i København", "answered": 3,
+  "seconds": 16, "event": "Cityringen åbner i København", "category": "Historie", "answered": 3,
   "startCards": [
     { "year": 1849, "event": "Danmark får sin første grundlov" },
     { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },

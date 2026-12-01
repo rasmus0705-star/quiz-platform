@@ -1,0 +1,25 @@
+{
+  "view": "tl-tv-question-13",
+  "title": "Tidslinjen · spørgsmål med 13 kort",
+  "round": 6,
+  "total": 10,
+  "seconds": 16,
+  "event": "Danmark får sin første grundlov",
+  "category": "Historie",
+  "answered": 3,
+  "lineCards": [
+    { "year": 1066, "event": "Slaget ved Hastings ændrer Englands historie" },
+    { "year": 1215, "event": "Magna Carta begrænser den engelske kongemagt" },
+    { "year": 1492, "event": "Columbus når frem til Caribien" },
+    { "year": 1517, "event": "Martin Luther indleder reformationen" },
+    { "year": 1600, "event": "Det britiske Ostindiske Kompagni stiftes" },
+    { "year": 1648, "event": "Den Westfalske Fred afslutter Trediveårskrigen" },
+    { "year": 1776, "event": "USA erklærer sig uafhængigt" },
+    { "year": 1789, "event": "Den franske revolution begynder" },
+    { "year": 1815, "event": "Napoleon taber slaget ved Waterloo" },
+    { "year": 1848, "event": "Europæiske revolutioner spreder sig" },
+    { "year": 1861, "event": "Den amerikanske borgerkrig begynder" },
+    { "year": 1903, "event": "Wright-brødrene gennemfører en motorflyvning" },
+    { "year": 1969, "event": "Mennesker går for første gang på Månen" }
+  ]
+}

@@ -2,7 +2,7 @@
   'use strict';
 
   const demoNames = new Set([
-    'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-reveal',
+    'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
     'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'quiz-tv-question', 'quiz-tv-reveal'
   ]);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -65,8 +65,13 @@
   }
 
   function renderTimelineQuestion(state, common) {
-    const track = `${state.startCards.map((card, index) => `${index ? `<b class="dm-hole">${index + 1}</b>` : '<b class="dm-hole">1</b>'}<article class="dm-event"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('')}<b class="dm-hole">${state.startCards.length + 1}</b>`;
-    shell(`${topbar(`<span class="dm-chip">Tidslinjen</span> ${progress(state.round, state.total)}<b class="dm-timer num">${state.seconds}</b>`)}<main class="dm-tv-question"><p class="dm-eyebrow">DANMARK · HISTORIE</p><h1>${escapeHtml(state.event)}</h1><p class="dm-subtitle">Vælg et hul på telefonen – og gæt årstallet</p><div class="dm-track">${track}</div><footer class="dm-tv-footer"><span><b>${state.answered}</b> af ${common.players.length} har svaret</span><div class="dm-player-dots">${common.players.map(player => `${avatar(player)}${player.answered ? '<i>✓</i>' : ''}`).join('')}</div></footer></main>`, 'tv timeline-question');
+    const cards = state.lineCards || state.startCards;
+    const gaps = Array.from({ length: cards.length + 1 }, (_, index) => `<b class="dm-tv-hole" style="--gap-position:${index / cards.length * 100}%"><i>${index + 1}</i></b>`).join('');
+    const track = cards.map(card => `<article class="dm-event"><b class="num">${card.year}</b><span>${escapeHtml(card.event)}</span></article>`).join('');
+    const dots = Array.from({ length: state.total }, (_, index) => `<i class="${index < state.round ? 'active' : ''}"></i>`).join('');
+    const progressWidth = Math.max(0, Math.min(100, state.seconds / 20 * 100));
+    const players = common.players.map(player => `<div class="dm-tv-player ${player.answered ? 'answered' : ''}">${avatar(player)}<b>${escapeHtml(player.name)}</b><i>${player.answered ? '✓' : ''}</i></div>`).join('');
+    shell(`<header class="dm-tl-top"><strong>Tidslinjen <small>Runde ${state.round} af ${state.total}</small></strong><div class="dm-tl-dots">${dots}</div><span class="dm-tl-timer"><svg viewBox="0 0 96 96"><circle class="ring-bg" cx="48" cy="48" r="42"/><circle class="ring-progress" cx="48" cy="48" r="42" style="stroke-dashoffset:${264 - progressWidth * 2.64}px"/></svg><b class="num">${state.seconds}</b></span></header><div class="dm-tl-timebar"><i style="width:${progressWidth}%"></i></div><main class="dm-tv-question"><p class="dm-eyebrow">DANMARK · ${escapeHtml(state.category || 'HISTORIE')}</p><h1>${escapeHtml(state.event)}</h1><p class="dm-subtitle">Vælg hul 1–${cards.length + 1} på telefonen – og gæt årstallet</p><div class="dm-track ${cards.length > 7 ? 'compact' : ''}" style="--card-count:${cards.length}" data-card-count="${cards.length}">${track}${gaps}</div><footer class="dm-tv-footer"><span><b>${state.answered}</b> af <b>${common.players.length}</b> har svaret</span><div class="dm-tv-players">${players}</div></footer></main>`, 'tv timeline-question');
   }
 
   function renderTimelineReveal(state, common) {
@@ -121,7 +126,7 @@
       case 'setup-tl': renderSetup(state); break;
       case 'lobby-tv': renderLobby(state, common); break;
       case 'rules-tl': renderRules(state); break;
-      case 'tl-tv-question': renderTimelineQuestion(state, common); break;
+      case 'tl-tv-question': case 'tl-tv-question-13': renderTimelineQuestion(state, common); break;
       case 'tl-tv-reveal': renderTimelineReveal(state, common); break;
       case 'tl-phone-place': renderTimelinePhone(state); break;
       case 'tl-phone-result': renderTimelineResult(state, common); break;

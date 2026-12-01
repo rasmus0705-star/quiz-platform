@@ -31,7 +31,8 @@
     els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;
     els.timeline.dataset.phase=revealing||landed?'reveal':question?'question':'final';
     const round=$('#tv-timeline-round');
-    round.textContent=final?(language==='en'?'Final standings':'Endelig stilling'):`${language==='en'?'TIMELINE':'TIDSLINJEN'} · ${state.round||0} / ${state.total||10}`;
+    round.textContent=final?(language==='en'?'Final standings':'Endelig stilling'):`${language==='en'?'TIMELINE':'TIDSLINJEN'} · ${language==='en'?'Round':'Runde'} ${state.round||0} ${language==='en'?'of':'af'} ${state.total||10}`;
+    $('#tv-timeline-dots').innerHTML=Array.from({length:Number(state.total)||10},(_,index)=>`<i class="${index<(Number(state.round)||0)?'is-active':''}"></i>`).join('');
     $('#tv-timeline-category').textContent=state.card?.category||'';
     $('#tv-timeline-event').textContent=timelineText(state.card,language);
     $('#tv-timeline-prompt').textContent=final?(language==='en'?'Game complete':'Spillet er færdigt'):(revealing||landed?'':language==='en'?'When did this happen? Place it on the timeline.':'Hvornår skete det? Placér begivenheden på tidslinjen.');
@@ -51,26 +52,27 @@
     rangeWindow.style.left=`${from*100}%`;rangeWindow.style.width=`${Math.max(2,(to-from)*100)}%`;
     rangeMarker.hidden=question;rangeMarker.style.left=`${window.QJTimelineLive.rangePosition(focusYear,first,last)*100}%`;
     const answers=state.answersByPlayer||{},players=data.players||[],answersForGap=index=>players.filter(player=>answers[player.id]?.gap===index),playerColor=player=>{const index=players.findIndex(item=>item.id===player.id);return playerColors[Math.max(0,index)%playerColors.length];};
-    const items=[];
+    const items=[],gaps=[];
     shown.forEach((card,index)=>{
       const gapIndex=start+index;
       const votes=revealing?answersForGap(gapIndex).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
       const correct=revealing&&state.correctGaps?.includes(gapIndex);
-      items.push(`<div class="tv-timeline-gap ${correct?'is-correct':''}"><span class="tv-timeline-votes">${votes}</span></div>`);
       items.push(`<article class="tv-timeline-card ${(revealing||landed)&&card.id===state.card?.id?'is-new flip-in':''}"><time>${card.year}</time><span>${escapeHtml(timelineText(card,language))}</span></article>`);
+      gaps.push(`<div class="tv-timeline-gap ${correct?'is-correct':''}" style="--gap-position:${(index/(shown.length||1))*100}%"><i>${start+index+1}</i><span class="tv-timeline-votes">${votes}</span></div>`);
     });
     const endGap=start+shown.length;
     const endVotes=revealing?answersForGap(endGap).map((player,voteIndex)=>`<i class="tv-timeline-vote" style="--player-color:${playerColor(player)};animation-delay:${voteIndex*120}ms">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`).join(''):'';
-    items.push(`<div class="tv-timeline-gap ${revealing&&state.correctGaps?.includes(endGap)?'is-correct':''}"><span class="tv-timeline-votes">${endVotes}</span></div>`);
-    if(start>0)items.unshift(`<span class="tv-timeline-ellipsis">…</span>`);
-    if(start+shown.length<total)items.push(`<span class="tv-timeline-ellipsis">…</span>`);
-    $('#tv-timeline-track').innerHTML=items.join('');
+    gaps.push(`<div class="tv-timeline-gap ${revealing&&state.correctGaps?.includes(endGap)?'is-correct':''}" style="--gap-position:100%"><i>${endGap+1}</i><span class="tv-timeline-votes">${endVotes}</span></div>`);
+    $('#tv-timeline-track').style.setProperty('--card-count',String(shown.length||1));
+    const desiredTrackWidth=shown.length<=7?shown.length*330+(shown.length-1)*12:1776;
+    $('#tv-timeline-track').style.width=`${Math.max(0,Math.min(1776,window.innerWidth-144,desiredTrackWidth))}px`;
+    $('#tv-timeline-track').innerHTML=`${start>0?'<span class="tv-timeline-ellipsis is-start">…</span>':''}${items.join('')}${start+shown.length<total?'<span class="tv-timeline-ellipsis is-end">…</span>':''}${gaps.join('')}`;
     const answered=new Set(state.answeredIds||Object.keys(answers));
     $('#tv-timeline-players').innerHTML=players.map((player,index)=>{const done=answered.has(player.id),color=playerColors[index%playerColors.length],points=state.gained?.[player.id];return `<div class="tv-timeline-player ${done?'is-answered':''}" style="--player-color:${color}"><i>${done?'✓':escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i><b>${escapeHtml(player.name||'Guest')}</b><small>${final||revealing?`${Number(player.score)||0} ${language==='en'?'points':'point'}`:done?(language==='en'?'Answered':'Har svaret'):''}${revealing&&points?` · +${points}`:''}</small></div>`;}).join('');
     const finalPanel=$('#tv-timeline-final');
     finalPanel.hidden=!final;
     if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}<small>${Number(player.yearError)||0} ${language==='en'?'years off':'års afvigelse'} · ${Math.round((Number(player.responseMs)||0)/100)/10}s</small></span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
-    if(question){clearTimelineTimers();const deadline=performance.now()+Math.max(0,Number(state.remaining)||20_000);clearInterval(timelineProgressTimer);timelineProgressTimer=setInterval(()=>{const seconds=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('#tv-timeline-timer').textContent=`${seconds}s`;if(!seconds){clearInterval(timelineProgressTimer);timelineProgressTimer=null;}},200);}
+    if(question){clearTimelineTimers();const duration=Math.max(1,Number(state.remaining)||20_000),deadline=performance.now()+duration;clearInterval(timelineProgressTimer);timelineProgressTimer=setInterval(()=>{const remaining=Math.max(0,deadline-performance.now()),seconds=Math.ceil(remaining/1000),ring=$('#tv-timeline-timer-ring');$('#tv-timeline-timer').textContent=String(seconds);ring.style.strokeDashoffset=String(264*(1-remaining/duration));ring.classList.toggle('is-urgent',seconds<=5);$('#tv-timeline-timebar-fill').style.transform=`scaleX(${remaining/duration})`;if(!seconds){clearInterval(timelineProgressTimer);timelineProgressTimer=null;}},200);}
     else $('#tv-timeline-timer').textContent='';
     if(revealing){
       const key=`${state.round}:${state.card?.id}`;
