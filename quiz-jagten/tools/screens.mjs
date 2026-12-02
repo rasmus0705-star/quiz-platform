@@ -95,6 +95,10 @@ try {
         if (layout.top < 0 || layout.bottom > layout.viewport) throw new Error(`${name}: join code is not visible without scrolling (${JSON.stringify(layout)})`);
       }
       if (name.startsWith('tl-phone-place')) {
+        if (name === 'tl-phone-place') {
+          const timed = await page.locator('.dm-phone-timer, .dm-timebar').count();
+          if (timed) throw new Error(`${name}: Timeline answer screen must not show a timer`);
+        }
         const layout = await page.evaluate(() => ({
           nestedScroll: ['auto', 'scroll'].includes(getComputedStyle(document.querySelector('.dm-phone-track')).overflowY),
           cards: document.querySelectorAll('.dm-phone-card').length,
@@ -109,6 +113,9 @@ try {
         if (name === 'tl-phone-place-selected' && viewport.width === 390 && (layout.panelHeight > layout.viewportHeight * .4 || layout.chosenBottom > layout.panelTop)) throw new Error(`${name}: selected gap/picker check failed (${JSON.stringify(layout)})`);
       }
       if (name === 'tl-tv-question-13' && viewport.width === 1920) {
+        const timerCount = await page.locator('.dm-tl-timer, .dm-tl-timebar').count();
+        if (timerCount) throw new Error(`${name}: Timeline TV question must not show a timer`);
+        if (!(await page.getByRole('button', { name: 'Vis svar nu' }).count())) throw new Error(`${name}: host advance control is missing`);
         const layout = await page.locator('.dm-track').evaluate(track => ({
           cards: track.querySelectorAll('.dm-event').length,
           width: track.getBoundingClientRect().width,

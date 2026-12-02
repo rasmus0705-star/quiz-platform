@@ -1303,6 +1303,9 @@ function liveHostSetup(pairCode = null, selectedGameType = 'quiz') {
     $('#go').disabled = false;
     $('#n').closest('.field')?.toggleAttribute('hidden', timelineMode);
     $('#board-frequency').closest('.field')?.toggleAttribute('hidden', timelineMode);
+    $('#sek').closest('.field')?.toggleAttribute('hidden', timelineMode);
+    $('#phone-question-text').closest('.auto-next')?.toggleAttribute('hidden', timelineMode);
+    $('#auto-next').closest('.auto-next')?.toggleAttribute('hidden', timelineMode);
   };
   $('#game-night-enabled').onchange = () => { $('#game-night-options').hidden = !$('#game-night-enabled').checked; };
   $('#live-game-type').onchange = updateGameType;
@@ -1437,9 +1440,9 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   async function toggleHostFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast(quizLanguage==='en'?'Fullscreen is not supported in this browser':'Fuld skærm understøttes ikke i denne browser');}}
   function togglePause(){if(st.phase!=='q')return;if(!st.paused){st.remaining=Math.max(0,st.deadline-Date.now());st.paused=true;st.pausedAt=Date.now();clearInterval(tick);}else{const now=Date.now();st.deadline=now+Math.max(0,Number(st.remaining)||0);qStart+=now-(st.pausedAt||now);st.paused=false;delete st.pausedAt;delete st.remaining;clearInterval(tick);const upd=()=>{if(st.paused)return;const left=Math.ceil((st.deadline-Date.now())/1000);if($('#t'))$('#t').textContent=Math.max(0,left);if(left<=0)reveal('timeout');};upd();tick=setInterval(upd,250);}saveHostState();send(stripPrivate(publicState()));if($('#live-pause-toggle')){$('#live-pause-toggle').textContent=st.paused?(quizLanguage==='en'?'Resume (P)':'Fortsæt (P)'):'Pause (P)';$('#live-pause-toggle').disabled=st.phase!=='q';}updateCount();}
   const onHostKey=e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal','timeline-reveal'].includes(st.phase))return;
+    if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal','timeline-question','timeline-reveal'].includes(st.phase))return;
     const k=e.key.toLowerCase();
-    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();else if(st.phase==='timeline-rules')$('#timeline-rules-start')?.click();}
+    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();else if(st.phase==='timeline-question')revealTimeline();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();else if(st.phase==='timeline-rules')$('#timeline-rules-start')?.click();}
     else if(k==='g'){e.preventDefault();setBoardView(({question:'split',split:'graphic',graphic:'question'})[boardView]||'split');}
     else if(k==='v'){const current=localStorage.getItem('quizjagten-board-concept')||'bubbles';setBoardConcept((boardConcepts.indexOf(current)+1)%boardConcepts.length);}
     else if(k==='m')toggleBoardSound();
@@ -1527,7 +1530,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       finally { button.disabled = false; }
     };
   }
-  const timelinePublic = () => ({ ...st, endsAt: st.deadline, remaining: Math.max(0, (st.deadline || Date.now()) - Date.now()), answeredIds: Object.keys(answers) });
+  const timelinePublic = () => ({ ...st, answeredIds: Object.keys(answers) });
   function timelineRound(index) {
     const card = s.timelineDeck?.[index];
     if (!card) return finishTimeline();
@@ -1539,25 +1542,19 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       min: gap === 0 ? floor50 : timeline[gap - 1].year,
       max: gap === timeline.length ? new Date().getFullYear() : timeline[gap].year,
     }));
-    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, region: card.region, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart, deadline: qStart + 20000 };
+    st = { gameType: 'timeline', phase: 'timeline-question', qi: index, round: index + 1, total: s.timelineDeck.length, card: { id: card.id, event: card.event, event_en: card.event_en, category: card.category, region: card.region, difficulty: card.difficulty }, timeline, timelineStats: st.timelineStats || {}, gapRanges, startsAt: qStart };
     saveHostState();
     const pub = timelinePublic();
     ch.send({ type: 'broadcast', event: 'timeline_round_start', payload: stripPrivate(pub) });
     send(stripPrivate(pub));
     renderTimelineHost();
-    const update = () => {
-      if (st.phase !== 'timeline-question') return;
-      const left = Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000));
-      if ($('#timeline-timer')) $('#timeline-timer').textContent = `${left}s`;
-      const connected = online();
-      if (left <= 0 || (connected.length && connected.every(([id]) => answers[id]))) revealTimeline();
-    };
-    update(); tick = setInterval(update, 250); scheduleTimelineBots();
+    scheduleTimelineBots();
   }
   function renderTimelineHost() {
     const card = s.timelineDeck[st.qi];
     const cards = st.timeline.map(item => `<span class="timeline-live-card">${esc(timelineLabel(item))}<b>${item.year}</b></span>`).join('<span aria-hidden="true">←</span>');
-    render(`<div class="screen wide live-host-screen"><header class="top"><span>${quizLanguage === 'en' ? 'Timeline' : 'Tidslinjen'} · ${st.round} / ${st.total}</span><span id="timeline-timer">20s</span></header><section class="timeline-live-host"><p>${esc(card.category || '')}</p><h1>${esc(timelineLabel(card))}</h1><p>${quizLanguage === 'en' ? 'When did this happen?' : 'Hvornår skete det?'}</p><div class="timeline-live-track">${cards}</div><p id="timeline-count">0 / ${online().length} ${quizLanguage === 'en' ? 'answered' : 'har svaret'}</p></section></div>`);
+    render(`<div class="screen wide live-host-screen"><header class="top"><span>${quizLanguage === 'en' ? 'Timeline' : 'Tidslinjen'} · ${st.round} / ${st.total}</span><span>${quizLanguage === 'en' ? 'No time limit' : 'Uden tidsgrænse'}</span></header><section class="timeline-live-host"><p>${esc(card.category || '')}</p><h1>${esc(timelineLabel(card))}</h1><p>${quizLanguage === 'en' ? 'When did this happen?' : 'Hvornår skete det?'}</p><div class="timeline-live-track">${cards}</div><p id="timeline-count">0 / ${online().length} ${quizLanguage === 'en' ? 'answered' : 'har svaret'}</p><button id="timeline-reveal-now" class="btn primary">${quizLanguage === 'en' ? 'Reveal answers and continue' : 'Vis svar og gå videre'}</button></section></div>`);
+    $('#timeline-reveal-now').onclick = revealTimeline;
     broadcastDisplayState(stripPrivate(publicState()));
   }
   function scheduleTimelineBots() {
@@ -1577,7 +1574,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   function acceptTimelineAnswer(answer) {
     if (st.phase !== 'timeline-question' || !answer || !Number.isInteger(answer.round) || answer.round !== st.qi || !Number.isInteger(answer.gap) || !Number.isInteger(answer.year) || answers[answer.id]) return;
     const player = players[answer.id];
-    if (!player?.online || Date.now() >= st.deadline || answer.gap < 0 || answer.gap >= st.gapRanges.length) return;
+    if (!player?.online || answer.gap < 0 || answer.gap >= st.gapRanges.length) return;
     const bounds = st.gapRanges[answer.gap];
     if (answer.year < bounds.min || answer.year > bounds.max) return;
     const card = s.timelineDeck[st.qi];
@@ -1586,6 +1583,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     saveHostState();
     if ($('#timeline-count')) $('#timeline-count').textContent = `${Object.keys(answers).length} / ${online().length} ${quizLanguage === 'en' ? 'answered' : 'har svaret'}`;
     const update = timelinePublic(); send(stripPrivate(update));
+    const connected = online();
+    if (connected.length && connected.every(([id]) => answers[id])) revealTimeline();
   }
   function revealTimeline(restoring = false) {
     if (st.phase !== 'timeline-question') return;
@@ -1608,7 +1607,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     }
     if (!restoring) recordTimelineHighlights(answers, card);
     const third = (st.round % 3 === 0) && st.round < st.total;
-    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, category: card.category, region: card.region, explanation: card.explanation, explanation_en: card.explanation_en, source_url: card.source_url }, priorTimeline: st.timeline, timeline: nextTimeline, timelineStats, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: window.QJTimelineCore.rankPlayers(players, timelineStats), scoreboard: third, nextAt: s.autoNext ? Date.now() + 7000 : null };
+    st = { ...st, phase: 'timeline-reveal', card: { id: card.id, event: card.event, event_en: card.event_en, year: card.year, category: card.category, region: card.region, explanation: card.explanation, explanation_en: card.explanation_en, source_url: card.source_url }, priorTimeline: st.timeline, timeline: nextTimeline, timelineStats, answersByPlayer, correctGaps: window.QJTimelineCore.correctGaps(card.year, nextTimeline.filter(item => item.id !== card.id)), gained, ranking: window.QJTimelineCore.rankPlayers(players, timelineStats), scoreboard: third, nextAt: Date.now() + 7000 };
     saveHostState();
     ch.send({ type: 'broadcast', event: 'timeline_reveal', payload: stripPrivate(st) });
     send(stripPrivate(st));
@@ -1699,6 +1698,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
   const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),players:Object.entries(players).filter(([id])=>!removedPlayers.has(id)).map(([id,p])=>({id,name:p.name,score:p.score||0,language:p.language||'da',online:!!p.online})),language:quizLanguage,settings:{gameType:s.gameType,rounds:s.gameType==='timeline'?10:s.qs.length,seconds:s.sek,autoNext:!!s.autoNext}}});
   ch.on('broadcast',{event:'display-start-request'},()=>{if(st.phase==='timeline-rules'){timelineRound(0);return;}if(st.phase!=='lobby'||!online().length||s.timelineNotReady)return;if(s.gameNight&&!s.gameNight.startedAt){s.gameNight=window.QJGameNightPlan.start(s.gameNight);saveHostState();}if(s.gameType==='timeline')showTimelineRules();else startIntro(0);});
+  ch.on('broadcast',{event:'display-timeline-advance-request'},()=>{if(st.phase==='timeline-question')revealTimeline();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();});
   ch.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(st.phase==='lobby'&&payload?.id)removePlayer(payload.id);});
   ch.on('broadcast',{event:'display-hello'},()=>{broadcastDisplayState();for(const message of scoreboardSnapshot)ch.send({type:'broadcast',event:'display',payload:message});});
   const rejectFullPlayer = id => {
@@ -1876,7 +1876,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
           ${debugEnabled ? `<details class="debug-test-players"><summary>${quizLanguage === 'en' ? 'Testing tools' : 'Testværktøjer'}</summary><button class="btn" id="add-test-players" type="button">${quizLanguage === 'en' ? 'Add 8 test players' : 'Tilføj 8 testspillere'}</button></details>` : ''}
           <button class="btn primary" id="start" disabled>${s.gameType === 'timeline' ? (quizLanguage === 'en' ? 'Start timeline' : 'Start Tidslinjen') : 'Start quizzen'}</button>
           ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs at least 13 published cards, including 3 start cards.' : 'Rummet er åbent til test, men Tidslinjen kræver mindst 13 udgivne kort, herunder 3 startkort.'}</p>` : ''}
-          <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · 20 seconds per answer" : "10 runder · 20 sekunder pr. svar") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
+      <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · no time limit" : "10 runder · uden tidsgrænse") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
       const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.textContent=joinAddress;address.href=joinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 500, height: 500, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => {
@@ -2123,7 +2123,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     else if (st.phase === 'timeline-rules') showTimelineRules();
     else if (st.phase === 'next-game') showNextGameMenu();
     else if (st.phase === 'evening-summary') showEveningSummary();
-    else if (st.phase === 'timeline-question') { renderTimelineHost(); const update=()=>{if(st.phase!=='timeline-question')return;const left=Math.max(0,Math.ceil((st.deadline-Date.now())/1000));if($('#timeline-timer'))$('#timeline-timer').textContent=`${left}s`;const connected=online();if(left<=0||(connected.length&&connected.every(([id])=>answers[id])))revealTimeline();};update();tick=setInterval(update,250);scheduleTimelineBots(); }
+    else if (st.phase === 'timeline-question') { renderTimelineHost(); scheduleTimelineBots(); }
     else if (st.phase === 'timeline-reveal') showTimelineReveal();
     const snapshot = stripPrivate(publicState());
     if (st.phase === 'q') snapshot.answeredIds = Object.keys(answers);
@@ -2506,7 +2506,6 @@ async function livePlayer(code, name, language = quizLanguage) {
       const initialRange = s.gapRanges[selected] || s.gapRanges[0];
       const draftYear = Number(timelineDrafts[s.qi]?.year);
       const initialYear = selected < 0 ? 0 : Number.isFinite(draftYear) ? Math.max(initialRange.min, Math.min(initialRange.max, draftYear)) : Math.round((initialRange.min + initialRange.max) / 2);
-      const remaining = Math.max(0, Number(s.remaining) || 20000);
       const gapLabel = index => index === 0
         ? (language === 'en' ? `Before ${s.timeline[0]?.year ?? ''}` : `Før ${s.timeline[0]?.year ?? ''}`)
         : index === s.timeline.length
@@ -2514,7 +2513,7 @@ async function livePlayer(code, name, language = quizLanguage) {
           : `${s.timeline[index - 1].year}–${s.timeline[index].year}`;
       const gapButton = index => `<button class="timeline-gap ${index === selected ? 'selected' : ''}" data-gap="${index}" type="button" aria-label="${language === 'en' ? `Place in ${gapLabel(index)}` : `Placér ${gapLabel(index)}`}" aria-pressed="${index === selected}">${index === selected ? '✓ ' : ''}${index + 1} · ${esc(gapLabel(index))}</button>`;
       const cards = gapButton(0) + s.timeline.map((card, index) => `<article class="timeline-phone-card"><b class="num">${card.year}</b><span>${esc(language === 'en' ? card.event_en || card.event : card.event)}</span></article>${gapButton(index + 1)}`).join('');
-      render(`<div class="screen live-phone-question timeline-phone">${topbar(`${s.round} / ${s.total}`, '<span id="timeline-phone-timer"></span>')}<div class="timeline-timebar" role="progressbar" aria-label="${language === 'en' ? 'Time remaining' : 'Tid tilbage'}" aria-valuemin="0" aria-valuemax="100"><i id="timeline-timebar-fill"></i></div><p class="hint">${esc(s.card.category || '')}</p><h1 class="question">${esc(eventText)}</h1><p>${language === 'en' ? 'Choose a gap, then guess the year.' : 'Vælg et hul, og gæt derefter årstallet.'}</p><div class="timeline-phone-track">${cards}</div><section class="timeline-year-picker" id="timeline-year-picker" ${selected < 0 ? 'hidden' : ''}><label for="timeline-year">${language === 'en' ? 'Your year guess' : 'Dit årstal'}</label><output class="num" id="timeline-year-output" aria-live="polite">${initialYear || '–'}</output><div class="timeline-year-control"><button type="button" data-year-step="-1" aria-label="${language === 'en' ? 'Decrease year by one' : 'Sæt årstallet 1 år ned'}" ${selected < 0 ? 'disabled' : ''}>−1</button><input id="timeline-year" type="range" min="${initialRange.min}" max="${initialRange.max}" value="${initialYear || initialRange.min}" aria-valuetext="${initialYear || ''}" aria-label="${language === 'en' ? 'Year guess' : 'Gæt årstal'}" ${selected < 0 ? 'disabled' : ''}/><button type="button" data-year-step="1" aria-label="${language === 'en' ? 'Increase year by one' : 'Sæt årstallet 1 år op'}" ${selected < 0 ? 'disabled' : ''}>+1</button></div><button class="btn primary" id="timeline-submit" ${selected < 0 ? 'disabled' : ''}>${selected < 0 ? (language === 'en' ? 'Choose a gap first' : 'Vælg først et hul') : (language === 'en' ? 'Lock answer' : 'Lås svar')}</button></section></div>`);
+      render(`<div class="screen live-phone-question timeline-phone">${topbar(`${s.round} / ${s.total}`)}<p class="hint">${esc(s.card.category || '')}</p><h1 class="question">${esc(eventText)}</h1><p>${language === 'en' ? 'Choose a gap, then guess the year.' : 'Vælg et hul, og gæt derefter årstallet.'}</p><div class="timeline-phone-track">${cards}</div><section class="timeline-year-picker" id="timeline-year-picker" ${selected < 0 ? 'hidden' : ''}><label for="timeline-year">${language === 'en' ? 'Your year guess' : 'Dit årstal'}</label><output class="num" id="timeline-year-output" aria-live="polite">${initialYear || '–'}</output><div class="timeline-year-control"><button type="button" data-year-step="-1" aria-label="${language === 'en' ? 'Decrease year by one' : 'Sæt årstallet 1 år ned'}" ${selected < 0 ? 'disabled' : ''}>−1</button><input id="timeline-year" type="range" min="${initialRange.min}" max="${initialRange.max}" value="${initialYear || initialRange.min}" aria-valuetext="${initialYear || ''}" aria-label="${language === 'en' ? 'Year guess' : 'Gæt årstal'}" ${selected < 0 ? 'disabled' : ''}/><button type="button" data-year-step="1" aria-label="${language === 'en' ? 'Increase year by one' : 'Sæt årstallet 1 år op'}" ${selected < 0 ? 'disabled' : ''}>+1</button></div><button class="btn primary" id="timeline-submit" ${selected < 0 ? 'disabled' : ''}>${selected < 0 ? (language === 'en' ? 'Choose a gap first' : 'Vælg først et hul') : (language === 'en' ? 'Lock answer' : 'Lås svar')}</button></section></div>`);
       const range = $('#timeline-year'), output = $('#timeline-year-output'), submit = $('#timeline-submit');
       const yearPicker = $('#timeline-year-picker');
       const syncYear = () => { output.value = range.value; output.textContent = Number(range.value).toLocaleString(language === 'en' ? 'en-GB' : 'da-DK'); range.setAttribute('aria-valuetext', String(range.value)); if (selected >= 0) timelineDrafts[s.qi] = { gap: selected, year: Number(range.value) }; };
@@ -2532,10 +2531,7 @@ async function livePlayer(code, name, language = quizLanguage) {
       });
       if (selected >= 0) { syncYear(); revealPicker(); }
       submit.onclick = () => { delete timelineDrafts[s.qi]; myChoice[`timeline-${s.qi}`] = true; ch.send({ type: 'broadcast', event: 'timeline_answer', payload: { id, round: s.qi, gap: selected, year: Number(range.value) } }); wait(language === 'en' ? 'Answer locked' : 'Svar låst', language === 'en' ? 'Waiting for the other players…' : 'Venter på de andre spillere…', 'answer-locked'); };
-      const deadline = Number(s.endsAt) || Date.now() + remaining;
-      const vibrationKey = `${s.gameId || code}:${s.qi}`;
-      const update = () => { const ms = Math.max(0, deadline - Date.now()); const left = Math.ceil(ms / 1000); if ($('#timeline-phone-timer')) $('#timeline-phone-timer').textContent = `${left}s`; const fill = $('#timeline-timebar-fill'); if (fill) { fill.style.width = `${Math.max(0, Math.min(100, ms / 20000 * 100))}%`; fill.classList.toggle('urgent', left <= 5); } if (left === 5 && timelineVibratedFor !== vibrationKey) { timelineVibratedFor = vibrationKey; navigator.vibrate?.(30); } if (!left) { clearInterval(tick); submit.disabled = true; range.disabled = true; document.querySelectorAll('.timeline-gap').forEach(button => button.disabled = true); } };
-      update(); tick = setInterval(update, 100); return;
+      return;
     }
     if (s.phase === 'timeline-reveal') {
       const mine = s.answersByPlayer?.[id];

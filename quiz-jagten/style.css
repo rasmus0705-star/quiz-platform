@@ -864,6 +864,9 @@ input[type=text]:focus, select:focus { border-color: var(--guld); }
 .tv-timeline-next[hidden] { display: none; }
 .tv-timeline-next > i { width: 280px; height: 6px; overflow: hidden; border-radius: 99px; background: #303544; }
 .tv-timeline-next > i > b { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent, #f2c94c); }
+.tv-timeline[data-phase="question"] .tv-timeline-timer,.tv-timeline[data-phase="question"] .tv-timeline-timebar { display: none; }
+.tv-timeline-next > button { border: 0; border-radius: 999px; padding: 10px 24px; background: var(--accent, #f2c94c); color: #14151b; font: 800 18px Inter,sans-serif; cursor: pointer; }
+.tv-timeline-next > button[hidden] { display: none; }
 @media (max-width: 1000px) {
   .tv-timeline[data-phase="reveal"] .tv-timeline-top { inset: 12px 20px auto; height: 64px; }
   .tv-timeline[data-phase="reveal"] .tv-timeline-top > strong { font-size: 22px; }
