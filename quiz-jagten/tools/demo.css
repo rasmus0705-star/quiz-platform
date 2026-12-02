@@ -15,6 +15,9 @@
 .qj-demo.phone.timeline-phone .dm-timebar i{display:block;height:100%;background:var(--g)}
 .qj-demo.phone.timeline-phone .dm-year-picker{position:fixed;z-index:20;isolation:isolate;left:50%;right:auto;bottom:0;transform:translateX(-50%);width:min(540px,100vw);max-height:40dvh;margin:0;padding:10px 17px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0;background:#171a22;box-shadow:0 -12px 30px #0005}
 .qj-demo.phone.timeline-phone .dm-year-picker output{font-size:58px}
+.dm-placement-status,.dm-result-placement{margin:0;padding:9px 11px;border:1px solid rgba(232,200,74,.35);border-radius:10px;background:rgba(232,200,74,.09);color:var(--g);font-size:14px;font-weight:700;line-height:1.35}
+.dm-result-placement{display:grid;gap:5px;margin:12px 0 16px;color:#f0eeea}
+.dm-result-placement small{color:var(--mut);font-size:12px;font-weight:400}
 .qj-demo.phone.timeline-phone .dm-slider input{height:44px;min-height:44px;accent-color:var(--g)}
 .qj-demo.phone.timeline-phone .dm-slider input::-webkit-slider-thumb{width:28px;height:28px}
 @media(max-width:700px){.qj-demo.phone.timeline-phone .dm-phone-place{padding-bottom:24px}.qj-demo.phone.timeline-phone .dm-phone-head{position:sticky;top:0;z-index:3;background:rgba(13,15,20,.96)}}

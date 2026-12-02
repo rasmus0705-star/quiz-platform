@@ -111,7 +111,9 @@ try {
         if (layout.nestedScroll) throw new Error(`${name}: timeline cards use a nested scroll area`);
         if (name === 'tl-phone-place-13' && layout.cards !== 13) throw new Error(`${name}: expected 13 timeline cards, got ${layout.cards}`);
         if (name === 'tl-phone-place-selected' && viewport.width === 390 && (layout.panelHeight > layout.viewportHeight * .4 || layout.chosenBottom > layout.panelTop)) throw new Error(`${name}: selected gap/picker check failed (${JSON.stringify(layout)})`);
+        if (name === 'tl-phone-place-selected' && !await page.locator('.dm-placement-status').textContent()) throw new Error(`${name}: selected placement is not summarized in the year picker`);
       }
+      if (name === 'tl-phone-result' && !await page.locator('.dm-result-placement').count()) throw new Error(`${name}: result must explain the chosen and correct shared-timeline placements`);
       if (name === 'tl-tv-question-13' && viewport.width === 1920) {
         const timerCount = await page.locator('.dm-tl-timer, .dm-tl-timebar').count();
         if (timerCount) throw new Error(`${name}: Timeline TV question must not show a timer`);
