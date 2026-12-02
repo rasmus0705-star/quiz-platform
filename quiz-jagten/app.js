@@ -611,106 +611,31 @@ function scheduleInstallPopup() {
 
 /* ---------- Forside ---------- */
 function home() {
-  const debug = new URLSearchParams(location.search).get('debug') === '1' ? '?debug=1' : '';
-  history.replaceState(null, '', location.pathname + debug);
-  const live = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
-  const mode = (m, ic, cls, title, desc, disabled = false) =>
-    `<button class="mode" data-m="${m}" ${disabled ? 'disabled' : ''}><span class="ic ${cls}" aria-hidden="true">${ic}</span><strong>${title}</strong><span class="d">${desc}</span></button>`;
-  const dag = store.get('dag-' + today());
-  render(`<div class="home-shell">
-    <nav class="home-nav" aria-label="Hovedmenu">
-      <a class="home-logo" href="#" aria-label="Quizjagten forsiden">Quizjagten</a>
-      <div class="home-nav-links">
-        ${BANK_EN ? `<label class="language-picker"><span>Sprog / Language</span><select id="quiz-language" aria-label="Vælg quizsprog"><option value="da" ${quizLanguage === 'da' ? 'selected' : ''}>Dansk</option><option value="en" ${quizLanguage === 'en' ? 'selected' : ''}>English</option></select></label>` : ''}
-        <a href="#spiltyper">Spiltyper</a>
-        <a href="#saadan">S&aring;dan spiller du</a>
-        <a href="#kilder">Kilder</a>
-        <button class="home-install" id="install" hidden>Hent app</button>
-      </div>
-    </nav>
-    <section class="home-hero">
-      <div class="hero-eyebrow"><span></span> Almen viden &middot; 9 emner &middot; solo og selskab</div>
-      <h1 class="home-title"><span class="line-dim">Velkommen til</span><span class="line-gold">Quizjagten</span></h1>
-      <p class="home-sub">Spil alene eller sammen med vennerne. V&aelig;lg blandt ${BANK.length.toLocaleString(numberLocale())} sp&oslash;rgsm&aring;l i 9 emner.</p>
-      <div class="home-actions">
-        <button class="home-primary hero-cta">Spil dagens quiz <span aria-hidden="true">&rarr;</span></button>
-        <a class="home-ghost" href="#spiltyper">V&aelig;lg spiltyper</a>
-      </div>
-      <div class="home-proof"><span>${BANK.length.toLocaleString(numberLocale())} sp&oslash;rgsm&aring;l</span><i></i><span>9 emner</span><i></i><span>Alene eller sammen</span></div>
-    </section>
-    <section class="home-content" id="spiltyper">
-      <div class="home-section-heading">
-        <p class="home-kicker">Hvad vil du spille?</p><h2>En quiz til enhver anledning</h2>
-        <p>V&aelig;lg en spiltype, og kom i gang med det samme.</p>
-      </div>
-      ${BANK.length ? '' : '<p class="explain">Der er ingen godkendte sp&oslash;rgsm&aring;l endnu. S&aelig;t status til "godkendt" i questions.json, eller sl&aring; VIS_KLADDER til i config.js.</p>'}
-      <div class="home-groups">
-        <section class="group"><h2>Alene</h2><div class="modes">
-          ${mode('dag', '&#9728;', 'a3', 'Dagens quiz', dag ? 'Klaret i dag: ' + dag.ok + ' af ' + dag.n + ' rigtige' : (quizLanguage === 'en' ? 'A fresh daily challenge' : 'En ny udfordring hver dag'))}
-          ${mode('traen', '&#9673;', 'a1', 'Tr&aelig;ning', 'V&aelig;lg selv emner og sv&aelig;rhedsgrad')}
-          ${mode('surv', '&#9829;', 'a0', 'Survival', '&Eacute;t forkert svar, og det er slut. Rekord: ' + store.get('surv-best', 0))}
-        </div></section>
-        <section class="group"><h2>To spillere</h2><div class="modes">
-          ${mode('spoerg', '?', 'a3', 'Sp&oslash;rg l&oslash;s', 'L&aelig;s op og svar frit &ndash; med eller uden point og tur')}
-          ${mode('duel', '&#8644;', 'a2', 'Duel p&aring; &eacute;n telefon', 'Send telefonen frem og tilbage')}
-          ${mode('udfordr', '&#9993;', 'a1', 'Udfordr en ven', 'Send et link &ndash; I f&aring;r de samme sp&oslash;rgsm&aring;l')}
-        </div></section>
-        <section class="group"><h2>Selskab</h2><div class="modes">
-          ${mode('timeline', '&#8987;', 'a3', 'Tidslinjen', 'Placér begivenheder sammen på en fælles tidslinje', !live)}
-          ${mode('custom-play', '&#9654;', 'a1', quizLanguage === 'en' ? 'Play a quiz by code' : 'Spil med en quizkode', quizLanguage === 'en' ? 'Play a community quiz solo' : 'Spil en brugerquiz alene')}
-          ${mode('builder', '&#9998;', 'a2', quizLanguage === 'en' ? 'Create your own quiz' : 'Lav din egen quiz', quizLanguage === 'en' ? 'Build a quiz for your group' : 'Lav en quiz til venner, skole eller fest')}
-          ${mode('host', '&#9635;', 'a3', 'Live p&aring; storsk&aelig;rm', live ? 'Alle svarer p&aring; deres egen telefon' : 'Kr&aelig;ver Supabase-n&oslash;gler i config.js', !live)}
-          ${mode('scan', '&#9646;', 'a1', quizLanguage === 'en' ? 'Scan QR code' : 'Scan QR-kode', quizLanguage === 'en' ? 'Scan directly here' : 'Scan koden direkte her', !live)}
-          ${mode('join', '#', 'a2', 'Deltag i live-spil', 'Har du f&aring;et en kode?', !live)}
-          ${mode('qm', '&#9835;', 'a0', 'Quizmaster', '&Eacute;n l&aelig;ser op &ndash; ingen andre sk&aelig;rme')}
-        </div></section>
-      </div>
-    </section>
-    <section class="home-how" id="saadan">
-      <div class="home-how-copy">
-        <p class="home-kicker">Let at komme i gang</p><h2>V&aelig;lg et spil.<br>Find jeres svar.</h2>
-        <p>Spil en hurtig quiz alene, send en udfordring til en ven, eller lav en quiz for hele selskabet. I kan v&aelig;lge emner og sv&aelig;rhedsgrad, n&aring;r spiltypen giver mulighed for det.</p>
-      </div>
-      <div class="home-steps">
-        <div><span>01</span><p><strong>V&aelig;lg spiltype</strong><small>Dagens quiz, duel, survival og meget mere.</small></p></div>
-        <div><span>02</span><p><strong>Svar p&aring; sp&oslash;rgsm&aring;l</strong><small>F&aring; point for hvert rigtigt svar.</small></p></div>
-        <div><span>03</span><p><strong>Spil igen eller del</strong><small>Udfordr vennerne, eller forts&aelig;t sammen.</small></p></div>
-      </div>
-    </section>
-    <footer class="home-footer" id="kilder">
-      <a class="home-logo" href="#">Quizjagten</a><div>
-        <p>Nogle sp&oslash;rgsm&aring;l er oversat og bearbejdet fra <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>. Overs&aelig;ttelserne er redigeret.</p>
-        <p><a href="https://psch.dk/?v=quiz" target="_blank" rel="noopener noreferrer">Sp&oslash;rgsm&aring;l er hentet fra psch.dk - Trivia Quizdatabase</a>.</p>
-        <p class="privacy-note">Vi bruger ingen annoncecookies eller annoncetrackere. Spillernavne gemmes kun lokalt i op til 12 timer. Aggregeret statistik og tekniske fejl sendes til Supabase, som også behandler almindelige forbindelsesmetadata.</p>
-        <small class="app-version">Quizjagten ${esc(CFG.APP_VERSION || 'v0.9.0')}</small>
-      </div>
-    </footer>
-  </div>`);
-  const routes = { 'custom-play': () => window.QJCustomQuizPlay.entry({ language: quizLanguage }), builder: () => { location.href = 'builder.html'; }, dag: dagens, traen: traening, surv: survival, spoerg: spoergSetup, duel: duelSetup, udfordr: udfordrSetup, host: liveHostSetup, timeline: () => liveHostSetup(null, 'timeline'), scan: scanLiveQr, join: () => liveJoin(), qm: quizmasterSetup };
-  $('#quiz-language')?.addEventListener('change', event => {
-    quizLanguage = event.target.value;
-    document.documentElement.lang = quizLanguage;
-    store.set('quizjagten-language', quizLanguage);
-    ALL = quizLanguage === 'en' ? BANK_EN : BANK_DA;
-    BANK = ALL.filter(q => isPlayableStatus(q.status));
-    BANK_MC = BANK.filter(q => q.type !== 'fri');
-    home();
-  });
-  $$('.mode').forEach(b => b.onclick = () => {
-    if (!(BANK.length || ['join'].includes(b.dataset.m))) return toast('Der er ingen sp\u00f8rgsm\u00e5l endnu');
-    window.QJAnalytics?.start(b.dataset.m);
-    routes[b.dataset.m]();
-  });
-  $('.hero-cta').onclick = () => { window.QJAnalytics?.start('dag'); routes.dag(); };
-  const installBtn = $('#install');
-  if (!isStandalone()) {
-    installBtn.hidden = false;
-    installBtn.onclick = showInstallPopup;
-    scheduleInstallPopup();
-  }
+  const en=quizLanguage==='en',live=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY),daily=store.get('dag-'+today()),best=Number(store.get('surv-best',0))||0;
+  const joinParams=new URLSearchParams(location.search),hashCode=location.hash.slice(1).match(/^[A-Za-z0-9]{4}$/)?.[0]||'',prefill=(joinParams.get('kode')||hashCode||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  const tx=(da,english)=>en?english:da;
+  const mode=(m,icon,heading,description,disabled=false)=>`<button class="home-mode" data-m="${m}" ${disabled?'disabled':''}><span class="home-mode-icon" aria-hidden="true">${icon}</span><span class="home-mode-copy"><b>${heading}</b><small>${description}</small></span><span class="home-mode-arrow" aria-hidden="true">›</span></button>`;
+  const dailyStatus=daily?(en?`Played · ${daily.ok}/${daily.n}`:`Spillet · ${daily.ok}/${daily.n}`):(en?'Not played today':'Ikke spillet i dag');
+  render(`<div class="home-shell home-v2"><nav class="home-nav" aria-label="${tx('Hovedmenu','Main menu')}"><a class="home-logo" href="#" aria-label="Quizjagten">Quizjagten</a><div class="home-nav-links"><div class="home-language" role="group" aria-label="Language"><button type="button" data-lang="da" aria-pressed="${!en}">DA</button><button type="button" data-lang="en" aria-pressed="${en}">EN</button></div><a href="#spiltyper">${tx('Spiltyper','Game modes')}</a><a href="#saadan">${tx('Sådan spiller du','How to play')}</a><a href="#kilder">${tx('Kilder','Sources')}</a><button class="home-install" id="install" hidden>${tx('Hent app','Install app')}</button></div></nav>
+    <main class="home-v2-main"><section class="home-v2-hero"><div class="home-v2-pitch"><p class="home-kicker">${tx('Spil sammen','Play together')} · ${BANK.length.toLocaleString(numberLocale())} ${tx('spørgsmål','questions')}</p><h1>${tx('Quiz sammen.','Quiz together.')}</h1><p class="home-v2-tagline">${tx('På tv eller telefon.','On TV or phone.')}</p><p>${tx('Vælg en hurtig quiz, udfordr en ven eller saml alle om Tidslinjen.','Play a quick quiz, challenge a friend, or bring everyone together for the Timeline.')}</p><div class="home-v2-actions"><button class="home-primary home-v2-primary" data-m="host">${tx('Start et spil for selskabet','Start a group game')} <span>→</span></button><button class="home-ghost" data-m="dag">${tx('Dagens quiz','Daily quiz')}</button></div></div>
+      <form class="home-join" id="home-join-form"><div><p class="home-kicker">${tx('Deltag i et spil','Join a game')}</p><h2>${tx('Har du en kode?','Have a code?')}</h2><p>${tx('Skriv de fire tegn fra storskærmen','Enter the four characters shown on screen')}</p></div><label class="visually-hidden" for="home-join-code">${tx('Spilkode','Game code')}</label><input id="home-join-code" name="kode" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" inputmode="text" pattern="[A-Za-z0-9]{4}" value="${prefill}" placeholder="ABCD" aria-describedby="home-join-error"><div class="home-join-actions"><button class="home-primary" type="submit">${tx('Deltag','Join')}</button><button class="home-ghost" type="button" id="home-scan">${tx('Scan QR-kode','Scan QR code')}</button></div><p id="home-join-error" class="home-join-error" role="alert" hidden></p></form></section>
+    <section class="home-daily-card"><span class="home-daily-icon" aria-hidden="true">☀</span><div><b>${tx('Dagens quiz','Daily quiz')}</b><small>${dailyStatus}</small></div><button class="home-primary" data-m="dag">${tx('Spil','Play')} →</button></section>
+    <section class="home-together" id="spiltyper"><header><p class="home-kicker">${tx('Spil sammen','Play together')}</p><h2>${tx('Selskabsspil med plads til alle','Group games everyone can join')}</h2></header><div class="home-feature-grid"><button class="home-feature home-feature-live" data-m="host"><span class="home-art home-art-live" aria-hidden="true"><i></i><i></i><i></i></span><b>${tx('Live-quiz','Live quiz')}</b><small>${tx('Alle svarer på deres egen telefon – på storskærm.','Everyone answers on their phone, with the game on the big screen.')}</small></button><button class="home-feature home-feature-timeline" data-m="timeline" ${!live?'disabled':''}><span class="home-art home-art-timeline" aria-hidden="true"><i>1849</i><b>→</b><i>1945</i><b>→</b><i>1989</i></span><b>${tx('Tidslinjen','The Timeline')} <em>${tx('NY','NEW')}</em></b><small>${tx('Placér begivenheder sammen, og gæt årstallet.','Place events together and guess the year.')}</small></button></div></section>
+    <section class="home-groups home-v2-groups"><article class="home-group"><h2>${tx('Alene','Solo')}</h2><div class="home-mode-list"><button class="home-mode home-mode-daily" data-m="dag"><span class="home-mode-icon">☀</span><span class="home-mode-copy"><b>${tx('Dagens quiz','Daily quiz')}</b><small>${dailyStatus}</small></span><span class="home-mode-arrow">›</span></button>${mode('traen','◉',tx('Træning','Practice'),tx('Vælg emner og sværhedsgrad','Choose topics and difficulty'))}${mode('surv','♥','Survival',best?tx(`Personlig rekord: ${best}`,`Personal best: ${best}`):tx('Ét forkert svar, og spillet er slut','One wrong answer ends the run'))}</div></article>
+      <article class="home-group"><h2>${tx('To spillere','Two players')}</h2><div class="home-mode-list">${mode('duel','⇄',tx('Duel på én telefon','Pass-and-play duel'),tx('Send telefonen frem og tilbage','Pass the phone back and forth'))}${mode('udfordr','✉',tx('Udfordr en ven','Challenge a friend'),tx('Send et link – spil de samme spørgsmål','Send a link and play the same questions'))}${mode('timeline-phone','⌛',tx('Tidslinjen på én telefon','Timeline on one phone'),tx('Byg hver jeres tidslinje på skift','Take turns building your timelines'),true)}</div></article>
+      <article class="home-group"><h2>${tx('Lav selv og læs op','Create and read aloud')}</h2><div class="home-mode-list">${mode('builder','✎',tx('Lav din egen quiz','Create your own quiz'),tx('Til venner, skole eller fest','For friends, school, or a party'))}${mode('custom-play','▶',tx('Spil en quizkode','Play a quiz code'),tx('Spil en brugerquiz alene','Play a community quiz solo'))}<button class="home-mode" id="home-read-aloud"><span class="home-mode-icon">♫</span><span class="home-mode-copy"><b>${tx('Læs op','Read aloud')}</b><small>${tx('Spørg løs eller Quizmaster – ingen ekstra skærme','Read aloud or host a Quizmaster game')}</small></span><span class="home-mode-arrow">›</span></button></div></article></section>
+    <section class="home-how home-v2-how" id="saadan"><div class="home-how-copy"><p class="home-kicker">${tx('Sådan spiller du','How to play')}</p><h2>${tx('Nemt at komme i gang.','Easy to get started.')}</h2><p>${tx('Vælg et spil, del koden eller QR-koden, og lad alle være med fra deres egen telefon.','Choose a game, share the code or QR, and let everyone join from their phone.')}</p></div><div class="home-steps"><div><span>01</span><p><strong>${tx('Vælg spiltype','Choose a game')}</strong><small>${tx('Quiz, Tidslinjen eller et spil alene.','Quiz, Timeline, or a solo game.')}</small></p></div><div><span>02</span><p><strong>${tx('Deltag med kode eller QR','Join with a code or QR')}</strong><small>${tx('Alle kan spille på deres eget sprog.','Everyone can play in their own language.')}</small></p></div><div><span>03</span><p><strong>${tx('Spil sammen','Play together')}</strong><small>${tx('Svar, følg stillingen og spil igen.','Answer, follow the scores, and play again.')}</small></p></div></div></section></main>
+    <footer class="home-footer" id="kilder"><a class="home-logo" href="#">Quizjagten</a><div><p>${tx('Nogle spørgsmål er oversat og bearbejdet fra','Some questions are translated and adapted from')} <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> ${tx('under','under')} <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.</p><p><a href="https://psch.dk/?v=quiz" target="_blank" rel="noopener noreferrer">${tx('Spørgsmål er hentet fra psch.dk - Trivia Quizdatabase','Questions sourced from psch.dk - Trivia Quizdatabase')}</a></p><p class="privacy-note">${tx('Vi bruger ingen annoncecookies eller annoncetrackere. Spillernavne gemmes kun lokalt i op til 12 timer. Aggregeret statistik og tekniske fejl sendes til Supabase, som også behandler almindelige forbindelsesmetadata.','We use no advertising cookies or ad trackers. Player names are stored locally for up to 12 hours. Aggregate usage statistics and technical errors are sent to Supabase, which also processes standard connection metadata.')}</p><small>${esc(CFG.APP_VERSION||'')}</small></div></footer></div>`);
+  const routes={dag:dagens,traen:traening,surv:survival,duel:duelSetup,udfordr:udfordrSetup,builder:()=>{location.href='builder.html';},'custom-play':()=>window.QJCustomQuizPlay.entry({language:quizLanguage}),host:()=>liveHostSetup(),timeline:()=>liveHostSetup(null,'timeline')};
+  document.querySelectorAll('[data-m]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;routes[button.dataset.m]?.();}));
+  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.lang;if(next===quizLanguage)return;quizLanguage=next;document.documentElement.lang=next;store.set('quizjagten-language',next);ALL=next==='en'?BANK_EN:BANK_DA;BANK=ALL.filter(q=>isPlayableStatus(q.status));BANK_MC=BANK.filter(q=>q.type!=='fri');home();}));
+  $('#home-join-code').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);});
+  $('#home-join-form').addEventListener('submit',event=>{event.preventDefault();const code=$('#home-join-code').value.trim().toUpperCase();if(code.length!==4){$('#home-join-error').hidden=false;$('#home-join-error').textContent=tx('Skriv en kode på fire tegn.','Enter a four-character code.');return;}liveJoin(code);});
+  $('#home-scan').onclick=scanLiveQr;
+  $('#home-read-aloud').onclick=()=>{const txDialog=(da,english)=>quizLanguage==='en'?english:da,dialog=document.createElement('dialog');dialog.className='home-read-dialog';dialog.innerHTML=`<form method="dialog"><button class="home-dialog-close" aria-label="${txDialog('Luk','Close')}">×</button></form><p class="home-kicker">${txDialog('Vælg oplæsning','Choose a read-aloud mode')}</p><h2>${txDialog('Læs op','Read aloud')}</h2><button class="home-mode" data-read="spoerg"><span class="home-mode-icon">?</span><span class="home-mode-copy"><b>${txDialog('Spørg løs','Read aloud')}</b><small>${txDialog('Læs spørgsmål op, og svar frit','Read questions and answer freely')}</small></span></button><button class="home-mode" data-read="qm"><span class="home-mode-icon">♫</span><span class="home-mode-copy"><b>Quizmaster</b><small>${txDialog('Værten læser op for gruppen','The host reads questions to the group')}</small></span></button>`;document.body.append(dialog);dialog.showModal();dialog.querySelectorAll('[data-read]').forEach(button=>button.onclick=()=>{dialog.close();dialog.remove();(button.dataset.read==='spoerg'?spoergSetup:quizmasterSetup)();});dialog.addEventListener('close',()=>dialog.remove(),{once:true});};
+  const installBtn=$('#install');if(!isStandalone()){installBtn.hidden=false;installBtn.onclick=showInstallPopup;scheduleInstallPopup();}
 }
 
-/* ---------- Træning ---------- */
 function trainingProgressSnapshot() {
   const answers = store.get(TOPIC_PROGRESS_KEY, []), result = {};
   for (const [topic, name] of Object.entries(KAT)) {

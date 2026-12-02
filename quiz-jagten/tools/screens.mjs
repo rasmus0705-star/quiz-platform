@@ -90,6 +90,10 @@ try {
         const contrast = await page.evaluate(async () => window.axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } }));
         if (contrast.violations.length) throw new Error(`${name}: axe-core color contrast failures: ${contrast.violations.map(item => `${item.id} (${item.nodes.length})`).join(', ')}`);
       }
+      if (name === 'home' && viewport.width === 390) {
+        const layout = await page.locator('.dm-join-code-v2').evaluate(input => ({ top: input.getBoundingClientRect().top, bottom: input.getBoundingClientRect().bottom, viewport: innerHeight }));
+        if (layout.top < 0 || layout.bottom > layout.viewport) throw new Error(`${name}: join code is not visible without scrolling (${JSON.stringify(layout)})`);
+      }
       if (name.startsWith('tl-phone-place')) {
         const layout = await page.evaluate(() => ({
           nestedScroll: ['auto', 'scroll'].includes(getComputedStyle(document.querySelector('.dm-phone-track')).overflowY),
