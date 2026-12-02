@@ -64,7 +64,7 @@
 
   function renderRules(state) {
     shell(`${topbar()}<main class="dm-rules"><p class="dm-eyebrow">TIDSLINJEN · 10 RUNDER</p><h1>Sådan spiller I</h1><section class="dm-rule-grid"><article><b>1</b><h2>Placér begivenheden</h2><p>Vælg det hul på tidslinjen, hvor begivenheden hører hjemme.</p></article><article><b>2</b><h2>Gæt årstallet</h2><p>Jo tættere dit gæt er, desto flere point får du.</p></article><article><b>3</b><h2>Spil sammen</h2><p>Alle svarer på telefonen. Se afsløringen og stillingen på tv’et.</p></article></section><button class="dm-button">Start runde 1</button></main>`, 'tv rules');
-    const ruleCards=document.querySelectorAll('.dm-rule-grid article');if(ruleCards[2]){ruleCards[2].querySelector('h2').textContent='Op til 1.000 point';ruleCards[2].querySelector('p').textContent='500 point for hullet og op til 500 for årstallet.';}
+    const ruleCards=document.querySelectorAll('.dm-rule-grid article');if(ruleCards[2]){ruleCards[2].querySelector('h2').textContent='Op til 1.000 point';ruleCards[2].querySelector('p').textContent='500 point for hullet og op til 500 for årstallet.';}['⌖','↗','✦'].forEach((icon,index)=>{const mark=document.createElement('i');mark.className='dm-rule-icon';mark.textContent=icon;ruleCards[index]?.prepend(mark);});
   }
 
   function renderTimelineQuestion(state, common) {

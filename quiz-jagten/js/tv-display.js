@@ -19,7 +19,7 @@
 
   let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
   const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'],animals=['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'];
-  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null;
+  let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null,rulesTimer=null;
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
@@ -170,7 +170,7 @@
   $('#tv-sound').onclick=()=>{soundEnabled=!soundEnabled;updateSoundLabel();if(soundEnabled){try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(AudioContext){tvAudio=tvAudio||new AudioContext();tvAudio.resume().catch(()=>{});}}catch{}}};
   $('#tv-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('#tv-fullscreen').textContent='Fuld skærm understøttes ikke';}};
   $('#tv-lobby-start').onclick=()=>channel?.send({type:'broadcast',event:'display-start-request',payload:{}});
-  document.addEventListener('keydown',event=>{if(event.code==='Space'&&!els.lobby.hidden){event.preventDefault();if(!$('#tv-lobby-start').disabled)$('#tv-lobby-start').click();}});
+  document.addEventListener('keydown',event=>{if(event.code!=='Space')return;if(!els.lobby.hidden){event.preventDefault();if(!$('#tv-lobby-start').disabled)$('#tv-lobby-start').click();}else if(!els.timelineRules.hidden){event.preventDefault();$('#tv-rules-start')?.click();}});
   let wakeLock=null;async function requestWakeLock(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch{}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')requestWakeLock();});requestWakeLock();
   els.scoreboard.src='scoreboard.html?embed=1&v=22';
   els.scoreboard.addEventListener('load',()=>{els.scoreboard.contentWindow.postMessage({type:'quizjagten-sync'},location.origin);if(manualTvMode)els.scoreboard.contentWindow.postMessage({type:'quizjagten-tv-mode',enabled:tvMode},location.origin);});

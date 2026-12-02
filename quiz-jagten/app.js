@@ -1514,7 +1514,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   const onHostKey=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')||e.target?.isContentEditable||!['q','reveal','timeline-reveal'].includes(st.phase))return;
     const k=e.key.toLowerCase();
-    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();}
+    if(e.code==='Space'){e.preventDefault();if(st.phase==='q'&&!st.paused)$('#now')?.click();else if(st.phase==='reveal')$('#next')?.click();else if(st.phase==='timeline-reveal')$('#timeline-next')?.click();else if(st.phase==='timeline-rules')$('#timeline-rules-start')?.click();}
     else if(k==='g'){e.preventDefault();setBoardView(({question:'split',split:'graphic',graphic:'question'})[boardView]||'split');}
     else if(k==='v'){const current=localStorage.getItem('quizjagten-board-concept')||'bubbles';setBoardConcept((boardConcepts.indexOf(current)+1)%boardConcepts.length);}
     else if(k==='m')toggleBoardSound();
