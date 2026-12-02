@@ -1764,14 +1764,17 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   }
   function showTimelineRules() {
     const en = quizLanguage === 'en';
-    st = { gameType: 'timeline', phase: 'timeline-rules', timelineStats: {} };
+    st = { gameType: 'timeline', phase: 'timeline-rules', timelineStats: {}, rulesAutoStartAt: s.autoNext ? Date.now()+8000 : null };
     saveHostState(); send(st);
     render(`<div class="screen wide live-host-screen timeline-rules-host"><header class="top">${en ? 'Timeline' : 'Tidslinjen'}</header><h1>${en ? 'How to play' : 'Sådan spiller I'}</h1><ul><li>${en ? 'Place the event in the timeline and guess its year.' : 'Placér begivenheden på tidslinjen, og gæt årstallet.'}</li><li>${en ? 'Correct gap: 500 points. Year guess: exact +500, within 2 years +300, within 5 years +100.' : 'Rigtigt hul: 500 point. Årstal: præcist +500, inden for 2 år +300, inden for 5 år +100.'}</li><li>${en ? 'No answer: 0 points; it counts as the maximum possible year error and 20 seconds for tiebreaks.' : 'Intet svar: 0 point; det tæller som størst mulig årstalsafvigelse og 20 sekunder ved pointlighed.'}</li><li>${en ? 'Tied points: lowest total year error wins, then lowest total response time.' : 'Ved lige point vinder laveste samlede årstalsafvigelse, derefter laveste samlede svartid.'}</li></ul><button class="btn primary" id="timeline-rules-start">${en ? 'Start round 1' : 'Start runde 1'}</button></div>`);
     $('#timeline-rules-start').onclick = () => timelineRound(0);
+    if(s.autoNext)autoTimer=setTimeout(()=>{if(st.phase==='timeline-rules')timelineRound(0);},8000);
   }
   const online = () => Object.entries(players).filter(([id, p]) => p.online && !removedPlayers.has(id));
   const roomPlayerCount = () => Object.keys(players).filter(id => !removedPlayers.has(id)).length;
-  const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),players:online().map(([id,p])=>({id,name:p.name,score:p.score||0})),language:quizLanguage}});
+  const broadcastDisplayState = state => ch.send({type:'broadcast',event:'display-state',payload:{state:stripPrivate(state||publicState()),connected:online().length,total:roomPlayerCount(),players:Object.entries(players).filter(([id])=>!removedPlayers.has(id)).map(([id,p])=>({id,name:p.name,score:p.score||0,language:p.language||'da',online:!!p.online})),language:quizLanguage,settings:{gameType:s.gameType,rounds:s.gameType==='timeline'?10:s.qs.length,seconds:s.sek,autoNext:!!s.autoNext}}});
+  ch.on('broadcast',{event:'display-start-request'},()=>{if(st.phase==='timeline-rules'){timelineRound(0);return;}if(st.phase!=='lobby'||!online().length||s.timelineNotReady)return;if(s.gameNight&&!s.gameNight.startedAt){s.gameNight=window.QJGameNightPlan.start(s.gameNight);saveHostState();}if(s.gameType==='timeline')showTimelineRules();else startIntro(0);});
+  ch.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(st.phase==='lobby'&&payload?.id)removePlayer(payload.id);});
   ch.on('broadcast',{event:'display-hello'},()=>{broadcastDisplayState();for(const message of scoreboardSnapshot)ch.send({type:'broadcast',event:'display',payload:message});});
   const rejectFullPlayer = id => {
     if (!id || rejectedPlayers.has(id)) return;

@@ -2,7 +2,7 @@
   'use strict';
 
   const demoNames = new Set([
-    'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
+    'home', 'setup-tl', 'lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
     'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
   ]);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -57,11 +57,14 @@
   }
 
   function renderLobby(state, common) {
+    if(state.view==='lobby-tv-empty')common={...common,players:[]};
+    if(state.view==='lobby-tv-12')common={...common,players:Array.from({length:12},(_,i)=>({...common.players[i%common.players.length],name:i<common.players.length?common.players[i%common.players.length].name:`Spiller ${i+1}`}))};
     shell(`${topbar('<span class="dm-chip">⌛ Tidslinjen · 10 runder</span>')}<main class="dm-lobby"><section class="dm-lobby-join"><div class="dm-qr" aria-label="Dekorativ QR-kode">${qrPattern()}</div><p>Scan koden eller gå ind på</p><b class="dm-address">rasmus0705-star.github.io/quiz-platform/quiz-jagten/</b><p>og tast koden</p><strong class="dm-room-code num">${state.roomCode}</strong><small>Hold telefonen åben, mens du venter</small></section><section class="dm-lobby-players"><p class="dm-eyebrow">ALLE ER FORBUNDET</p><h1>Spillere <em>${common.players.length}</em></h1><ul>${playersMarkup(common.players, true)}</ul><button class="dm-button wide">Start Tidslinjen</button><p class="dm-muted center">Tryk mellemrum for at starte</p></section></main>`, 'tv lobby');
   }
 
   function renderRules(state) {
     shell(`${topbar()}<main class="dm-rules"><p class="dm-eyebrow">TIDSLINJEN · 10 RUNDER</p><h1>Sådan spiller I</h1><section class="dm-rule-grid"><article><b>1</b><h2>Placér begivenheden</h2><p>Vælg det hul på tidslinjen, hvor begivenheden hører hjemme.</p></article><article><b>2</b><h2>Gæt årstallet</h2><p>Jo tættere dit gæt er, desto flere point får du.</p></article><article><b>3</b><h2>Spil sammen</h2><p>Alle svarer på telefonen. Se afsløringen og stillingen på tv’et.</p></article></section><button class="dm-button">Start runde 1</button></main>`, 'tv rules');
+    const ruleCards=document.querySelectorAll('.dm-rule-grid article');if(ruleCards[2]){ruleCards[2].querySelector('h2').textContent='Op til 1.000 point';ruleCards[2].querySelector('p').textContent='500 point for hullet og op til 500 for årstallet.';}
   }
 
   function renderTimelineQuestion(state, common) {
@@ -140,7 +143,7 @@
     switch (state.view) {
       case 'home': renderHome(state, common); break;
       case 'setup-tl': renderSetup(state); break;
-      case 'lobby-tv': renderLobby(state, common); break;
+      case 'lobby-tv': case 'lobby-tv-12': case 'lobby-tv-empty': renderLobby(state, common); break;
       case 'rules-tl': renderRules(state); break;
       case 'tl-tv-question': case 'tl-tv-question-13': renderTimelineQuestion(state, common); break;
       case 'tl-tv-reveal': case 'tl-tv-reveal-12': case 'tl-tv-reveal-miss': renderTimelineReveal(state, common); break;

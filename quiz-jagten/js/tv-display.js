@@ -12,10 +12,13 @@
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
   $('#tv-code').textContent=code;$('#tv-control-link').href=controllerUrl.href;$('#tv-control-link').textContent=controllerUrl.href;
   $('#tv-room-code').textContent=code;
+  const shortHost=String(config.SHORT_URL||'').trim();
+  const joinAddress=shortHost||`${location.host}${location.pathname.replace(/tv\.html$/,'index.html')}`;
+  $('#tv-lobby-address').textContent=joinAddress;$('#tv-lobby-address').href=`https://${joinAddress}`;
   if(!query.has('code')){const url=new URL(location.href);url.searchParams.set('code',code);history.replaceState(null,'',url.href);}
 
   let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
-  const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'];
+  const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'],animals=['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'];
   let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null;
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
@@ -154,16 +157,21 @@
     players.forEach((player,index)=>{
       const id=String(player.id||index);active.add(id);
       let pill=lobbyPlayers.get(id);
-      if(!pill){pill=document.createElement('span');pill.className='tv-player-bubble';pill.dataset.playerId=id;pill.style.setProperty('--player-color',playerColors[index%playerColors.length]);lobbyPlayers.set(id,pill);els.players.append(pill);if(soundEnabled)playPlop();}
-      pill.textContent=player.name||'Gæst';
+      if(!pill){pill=document.createElement('article');pill.className='tv-player-bubble';pill.dataset.playerId=id;pill.style.setProperty('--player-color',playerColors[index%playerColors.length]);lobbyPlayers.set(id,pill);els.players.append(pill);if(soundEnabled)playPlop();}
+      const en=document.documentElement.lang==='en';pill.classList.toggle('is-offline',!player.online);pill.innerHTML=`<i aria-hidden="true">${animals[index%animals.length]}</i><span><b>${escapeHtml(player.name||'Gæst')}</b><small>${player.language==='en'?'EN':'DA'} · ${player.online?(en?'Connected':'Tilsluttet'):(en?'Connection lost':'Mangler forbindelse')}</small></span><button type="button" class="tv-remove-player" aria-label="${en?'Remove':'Fjern'} ${escapeHtml(player.name||'player')}" title="${en?'Remove player':'Fjern spiller'}">×</button>`;
+      pill.querySelector('.tv-remove-player').onclick=()=>{if(!confirm(en?`Remove ${player.name||'this player'} from the lobby?`:`Fjern ${player.name||'spilleren'} fra lobbyen?`))return;channel?.send({type:'broadcast',event:'display-remove-request',payload:{id}});};
     });
     for(const [id,pill] of lobbyPlayers)if(!active.has(id)){pill.remove();lobbyPlayers.delete(id);}
   }
+  function setLobbyTexts(data){const en=data.language==='en',settings=data.settings||{},timeline=settings.gameType==='timeline',game=en?(timeline?'Timeline':'quiz'):(timeline?'Tidslinjen':'quizzen');$('#tv-lobby-instruction').textContent=en?'Scan the code — or go to':'Scan koden – eller gå ind på';$('#tv-lobby-code-label').textContent=en?'and enter':'og tast koden';$('#tv-lobby-title').textContent=en?'Players':'Spillere';$('#tv-lobby-status').textContent=data.connected?(en?'Everyone is connected':'Alle er forbundet'):(en?'Waiting for players':'Venter på spillere');$('#tv-lobby-start').textContent=en?`Start ${game}`:`Start ${game}`;$('#tv-lobby-start-hint').textContent=en?'Press space to start':'Tryk mellemrum for at starte';$('#tv-lobby-start').disabled=!data.connected||!!data.state?.timelineNotReady;}
   function playPlop(){try{if(!tvAudio)return;const now=tvAudio.currentTime,osc=tvAudio.createOscillator(),gain=tvAudio.createGain();osc.type='sine';osc.frequency.setValueAtTime(320,now);osc.frequency.exponentialRampToValueAtTime(620,now+.12);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.17);osc.connect(gain);gain.connect(tvAudio.destination);osc.start(now);osc.stop(now+.18);}catch{}}
   function updateSoundLabel(){const english=document.documentElement.lang==='en';$('#tv-sound').textContent=english?`Sound: ${soundEnabled?'on':'off'}`:`Lyd: ${soundEnabled?'til':'fra'}`;}
   els.mode.onclick=()=>setTvMode(!tvMode);
   $('#tv-sound').onclick=()=>{soundEnabled=!soundEnabled;updateSoundLabel();if(soundEnabled){try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(AudioContext){tvAudio=tvAudio||new AudioContext();tvAudio.resume().catch(()=>{});}}catch{}}};
   $('#tv-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('#tv-fullscreen').textContent='Fuld skærm understøttes ikke';}};
+  $('#tv-lobby-start').onclick=()=>channel?.send({type:'broadcast',event:'display-start-request',payload:{}});
+  document.addEventListener('keydown',event=>{if(event.code==='Space'&&!els.lobby.hidden){event.preventDefault();if(!$('#tv-lobby-start').disabled)$('#tv-lobby-start').click();}});
+  let wakeLock=null;async function requestWakeLock(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch{}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')requestWakeLock();});requestWakeLock();
   els.scoreboard.src='scoreboard.html?embed=1&v=22';
   els.scoreboard.addEventListener('load',()=>{els.scoreboard.contentWindow.postMessage({type:'quizjagten-sync'},location.origin);if(manualTvMode)els.scoreboard.contentWindow.postMessage({type:'quizjagten-tv-mode',enabled:tvMode},location.origin);});
   window.addEventListener('message',event=>{
@@ -179,8 +187,8 @@
     paired=true;clearInterval(helloTimer);els.pair.hidden=true;els.state.classList.remove('tv-error');
     if(phase==='lobby'){
       els.timeline.hidden=true;els.scoreboard.hidden=false;
-      const english=data.language==='en';$('#tv-lobby-title').textContent=english?'Scan to join':'Scan for at deltage';$('#tv-mode').title=english?'Turns on automatically when frame rate is low':'Aktiveres automatisk ved lav billedhastighed';$('#tv-fullscreen').textContent=english?'Fullscreen':'Fuld skærm';
-      els.state.textContent=data.language==='en'?'Lobby · join with the QR code':'Lobby · scan QR-koden';
+      const english=data.language==='en';setLobbyTexts(data);$('#tv-mode').title=english?'Turns on automatically when frame rate is low':'Aktiveres automatisk ved lav billedhastighed';$('#tv-fullscreen').textContent=english?'Fullscreen':'Fuld skærm';
+      const settings=data.settings||{},game=settings.gameType==='timeline'?(data.language==='en'?'Timeline':'Tidslinjen'):'Quiz';els.state.textContent=`${game} · ${settings.rounds||0} ${data.language==='en'?'rounds':'runder'} · ${settings.seconds||20} ${data.language==='en'?'sec.':'sek.'}`;
       els.lobby.hidden=false;els.stage.hidden=false;$('#tv-player-count').textContent=data.language==='en'?`${data.connected||0} of ${data.total||0} connected`:`${data.connected||0} af ${data.total||0} tilsluttet`;
       renderLobbyPlayers(data.players||[]);sendToBoard({type:'quizjagten-lobby',players:data.players||[],language:data.language});
       if(!qrReady)makeQr();return;
@@ -199,7 +207,7 @@
     }
     if(state.gameType==='timeline'&&phase==='timeline-rules'){
       els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;els.timelineRules.hidden=false;
-      const en=data.language==='en';els.timelineRules.innerHTML=`<p>${en?'TIMELINE':'TIDSLINJEN'}</p><h1>${en?'How to play':'Sådan spiller I'}</h1><ul><li>${en?'Place the event in the timeline and guess its year.':'Placér begivenheden på tidslinjen, og gæt årstallet.'}</li><li>${en?'Correct gap: 500 points. Year guess: exact +500, within 2 years +300, within 5 years +100.':'Rigtigt hul: 500 point. Årstal: præcist +500, inden for 2 år +300, inden for 5 år +100.'}</li><li>${en?'No answer: 0 points; maximum year error and 20 seconds count for tiebreaks.':'Intet svar: 0 point; størst mulig årstalsafvigelse og 20 sekunder tæller ved pointlighed.'}</li><li>${en?'Tied points: lowest total year error wins, then lowest total response time.':'Ved lige point vinder laveste samlede årstalsafvigelse, derefter laveste samlede svartid.'}</li></ul>`;
+      const en=data.language==='en',auto=!!data.settings?.autoNext;els.timelineRules.innerHTML=`<p>${en?'TIMELINE · 10 ROUNDS':'TIDSLINJEN · 10 RUNDER'}</p><h1>${en?'How to play':'Sådan spiller I'}</h1><div class="tv-rule-steps"><article><i>⌖</i><b>1</b><h2>${en?'Choose a gap':'Vælg hul'}</h2><p>${en?'Place the event in the timeline.':'Placér begivenheden på tidslinjen.'}</p></article><article><i>↗</i><b>2</b><h2>${en?'Guess the year':'Gæt årstal'}</h2><p>${en?'Estimate when it happened.':'Gæt, hvornår det skete.'}</p></article><article><i>✦</i><b>3</b><h2>${en?'Up to 1,000 points':'Op til 1.000 point'}</h2><p>${en?'500 for the gap, up to 500 for the year.':'500 for hullet og op til 500 for årstallet.'}</p></article></div><button class="tv-rules-start" id="tv-rules-start">${en?'Start round 1':'Start runde 1'}</button><small>${auto?(en?'Starting in 8 seconds':'Starter om 8 sekunder'):(en?'Host can start on their phone':'Værten kan starte fra sin telefon')}</small>`;$('#tv-rules-start').onclick=()=>channel?.send({type:'broadcast',event:'display-start-request',payload:{}});
       els.state.textContent=en?'Timeline rules':'Regler · Tidslinjen';return;
     }
     if(state.gameType==='timeline'&&(['timeline-question','timeline-reveal','timeline-landed'].includes(phase)||(phase==='end'&&Array.isArray(state.ranking)))){
@@ -231,6 +239,7 @@
     const client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);
     channel=client.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
     channel.on('broadcast',{event:'display-state'},({payload}={})=>renderState(payload));
+    channel.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(payload?.id)channel.send({type:'broadcast',event:'remove-player',payload:{id:payload.id}});});
     channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload);});
     await new Promise((resolve,reject)=>channel.subscribe(async status=>{
       if(status==='SUBSCRIBED'){

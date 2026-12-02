@@ -2,6 +2,7 @@
 window.QUIZ_CONFIG = {
   APP_NAVN: "Quizjagten",
   APP_VERSION: "v0.11.0",
+  SHORT_URL: "rasmus0705-star.github.io",
 
   // true = vis også spørgsmål med status "kladde" (praktisk mens du tester)
   VIS_KLADDER: false,

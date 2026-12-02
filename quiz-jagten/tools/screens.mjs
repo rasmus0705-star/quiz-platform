@@ -15,7 +15,7 @@ catch {
 }
 
 const demos = [
-  'home', 'setup-tl', 'lobby-tv', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
+  'home', 'setup-tl', 'lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
   'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
 ];
 const viewports = [
@@ -130,6 +130,11 @@ try {
         if (!layout.event || !layout.points || !layout.axis || !layout.track || !layout.next || !layout.avatars) throw new Error(`${name}: missing reveal section (${JSON.stringify(layout)})`);
         for (const [left, right] of [['event','points'],['event','axis'],['points','axis'],['points','track'],['axis','track'],['track','next']]) if (overlaps(layout[left],layout[right])) throw new Error(`${name}: ${left} overlaps ${right} (${JSON.stringify(layout)})`);
         if (name === 'tl-tv-reveal-miss' && !await page.locator('.dm-no-hit').isVisible()) throw new Error(`${name}: missing kind no-correct-gap message`);
+      }
+      if (name.startsWith('lobby-tv') && viewport.width === 1920) {
+        const players=await page.locator('.dm-lobby-players .dm-player').count();
+        if(name==='lobby-tv-12'&&players!==12)throw new Error(`${name}: expected 12 players, got ${players}`);
+        if(name==='lobby-tv-empty'&&players!==0)throw new Error(`${name}: expected empty lobby, got ${players} players`);
       }
       if (name === 'tl-phone-result') {
         const result = await page.evaluate(() => ({
