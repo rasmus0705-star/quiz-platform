@@ -12,9 +12,8 @@
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
   $('#tv-code').textContent=code;$('#tv-control-link').href=controllerUrl.href;$('#tv-control-link').textContent=controllerUrl.href;
   $('#tv-room-code').textContent=code;
-  const shortHost=String(config.SHORT_URL||'').trim();
-  const joinAddress=shortHost||`${location.host}${location.pathname.replace(/tv\.html$/,'index.html')}`;
-  $('#tv-lobby-address').textContent=joinAddress;$('#tv-lobby-address').href=`https://${joinAddress}`;
+  const joinAddress=`${location.host}${rootUrl.pathname}`;
+  $('#tv-lobby-address').textContent=joinAddress;$('#tv-lobby-address').href=playerUrl.href;
   if(!query.has('code')){const url=new URL(location.href);url.searchParams.set('code',code);history.replaceState(null,'',url.href);}
 
   let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;

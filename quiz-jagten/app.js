@@ -1864,8 +1864,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   }));
 
   const joinUrl = location.origin + location.pathname + '?rum=' + code;
-  const shortJoinHost=String(window.QUIZ_CONFIG?.SHORT_URL||'').trim();
-  const shortJoinUrl=shortJoinHost?`https://${shortJoinHost}/?rum=${encodeURIComponent(code)}`:joinUrl;
+  const joinAddress = `${location.host}${location.pathname}`;
   function lobby() {
     const list = Object.entries(players);
     const connected = online();
@@ -1878,8 +1877,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
           <button class="btn primary" id="start" disabled>${s.gameType === 'timeline' ? (quizLanguage === 'en' ? 'Start timeline' : 'Start Tidslinjen') : 'Start quizzen'}</button>
           ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs at least 13 published cards, including 3 start cards.' : 'Rummet er åbent til test, men Tidslinjen kræver mindst 13 udgivne kort, herunder 3 startkort.'}</p>` : ''}
           <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · 20 seconds per answer" : "10 runder · 20 sekunder pr. svar") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
-      const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.textContent=shortJoinHost||`${location.host}${location.pathname}`;address.href=shortJoinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
-      loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: shortJoinHost?shortJoinUrl:joinUrl, width: 500, height: 500, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
+      const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.textContent=joinAddress;address.href=joinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
+      loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 500, height: 500, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => {
         if (s.gameNight && !s.gameNight.startedAt) { s.gameNight = window.QJGameNightPlan.start(s.gameNight); saveHostState(); }
         if (s.gameType === 'timeline') {
