@@ -1939,6 +1939,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
   }));
 
   const joinUrl = location.origin + location.pathname + '?rum=' + code;
+  const shortJoinHost=String(window.QUIZ_CONFIG?.SHORT_URL||'').trim();
+  const shortJoinUrl=shortJoinHost?`https://${shortJoinHost}/?rum=${encodeURIComponent(code)}`:joinUrl;
   function lobby() {
     const list = Object.entries(players);
     const connected = online();
@@ -1951,7 +1953,8 @@ async function liveHost(s, recovery = null, requestedCode = null) {
           <button class="btn primary" id="start" disabled>${s.gameType === 'timeline' ? (quizLanguage === 'en' ? 'Start timeline' : 'Start Tidslinjen') : 'Start quizzen'}</button>
           ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs at least 13 published cards, including 3 start cards.' : 'Rummet er åbent til test, men Tidslinjen kræver mindst 13 udgivne kort, herunder 3 startkort.'}</p>` : ''}
           <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · 20 seconds per answer" : "10 runder · 20 sekunder pr. svar") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
-      loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 180, height: 180, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
+      const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.textContent=shortJoinHost||`${location.host}${location.pathname}`;address.href=shortJoinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
+      loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: shortJoinHost?shortJoinUrl:joinUrl, width: 500, height: 500, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => {
         if (s.gameNight && !s.gameNight.startedAt) { s.gameNight = window.QJGameNightPlan.start(s.gameNight); saveHostState(); }
         if (s.gameType === 'timeline') {
@@ -1965,8 +1968,9 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     $('#pc').textContent = connected.length
       ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} ${plural(list.length, 'player', 'players')}` : `${connected.length} tilsluttet · ${list.length} ${plural(list.length, 'deltager', 'deltagere')}`)
       : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} ${plural(list.length, 'player', 'players')} disconnected` : `0 tilsluttet · ${list.length === 1 ? '1 deltager har' : `${list.length} deltagere har`} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
-    $('#names').innerHTML = list.map(([id, p]) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><span class="player-name">${esc(p.name)} <small>${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Online' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mistet forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">${quizLanguage === 'en' ? 'Remove' : 'Fjern'}</button></span>`).join('');
-    $$('[data-remove-player]').forEach(button => { button.onclick = () => removePlayer(button.dataset.removePlayer); });
+    $('#lobby-player-count').textContent=String(list.length);
+    $('#names').innerHTML = list.map(([id, p],index) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><i class="lobby-animal" aria-hidden="true">${['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'][index%8]}</i><span class="player-name"><b>${esc(p.name)}</b><small>${['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'][index%8]} · ${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Connected' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mangler forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">×</button></span>`).join('') || `<div class="lobby-empty"><strong>${quizLanguage==='en'?'Waiting for players':'Venter på deltagere'}</strong><p>${quizLanguage==='en'?'Ask everyone to scan the QR code.':'Bed deltagerne scanne QR-koden med deres telefon.'}</p></div>`;
+    $$('[data-remove-player]').forEach(button => { button.onclick = () => {const player=players[button.dataset.removePlayer];if(player&&confirm(quizLanguage==='en'?`Remove ${player.name} from the lobby?`:`Fjern ${player.name} fra lobbyen?`))removePlayer(button.dataset.removePlayer);}; });
     $('#start').disabled = !connected.length || !!s.timelineNotReady;
     broadcastDisplayState({phase:'lobby',total:s.qs.length});
   }
