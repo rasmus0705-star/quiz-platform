@@ -1,37 +1,183 @@
 {
-  "view": "tl-tv-reveal-12",
-  "title": "Tidslinjen · afsløring med 12 spillere",
-  "round": 1,
-  "total": 10,
-  "animateReveal": true,
-  "newCardIndex": 3,
-  "autoNext": true,
-  "nextSeconds": 6,
-  "nextProgress": 34,
-  "event": "Cityringen åbner i København",
-  "year": 2019,
-  "explanation": "Dronning Margrethe åbnede de 17 nye stationer den 29. september 2019.",
-  "sourceLabel": "m.dk",
-  "axis": { "min": 1990, "max": 2025 },
-  "correctGaps": [3, 4],
-  "revealCards": [
-    { "year": 1849, "event": "Danmark får sin første grundlov" },
-    { "year": 1945, "event": "Danmark bliver befriet efter besættelsen" },
-    { "year": 1989, "event": "Berlinmuren falder" },
-    { "year": 2019, "event": "Cityringen åbner i København" }
-  ],
-  "roundScores": [
-    { "name": "Rasmus", "animal": "fox", "emoji": "🦊", "score": 1000, "answered": true, "gap": 3, "yearGuess": 2019, "yearError": 0, "correctGap": true, "points": 1000 },
-    { "name": "Sofie", "animal": "owl", "emoji": "🦉", "score": 800, "answered": true, "gap": 3, "yearGuess": 2017, "yearError": 2, "correctGap": true, "points": 800 },
-    { "name": "Mads", "animal": "bear", "emoji": "🐻", "score": 800, "answered": true, "gap": 3, "yearGuess": 2021, "yearError": 2, "correctGap": true, "points": 800 },
-    { "name": "Ida", "animal": "hare", "emoji": "🐰", "score": 300, "answered": true, "gap": 1, "yearGuess": 2014, "yearError": 5, "correctGap": false, "points": 300 },
-    { "name": "Jonas", "animal": "wolf", "emoji": "🐺", "score": 100, "answered": true, "gap": 2, "yearGuess": 2024, "yearError": 5, "correctGap": false, "points": 100 },
-    { "name": "Emma", "animal": "fox", "emoji": "🦊", "score": 800, "answered": true, "gap": 3, "yearGuess": 2018, "yearError": 1, "correctGap": true, "points": 800 },
-    { "name": "Noah", "animal": "owl", "emoji": "🦉", "score": 600, "answered": true, "gap": 3, "yearGuess": 2015, "yearError": 4, "correctGap": true, "points": 600 },
-    { "name": "Alma", "animal": "bear", "emoji": "🐻", "score": 0, "answered": true, "gap": 0, "yearGuess": 2000, "yearError": 19, "correctGap": false, "points": 0 },
-    { "name": "William", "animal": "hare", "emoji": "🐰", "score": 800, "answered": true, "gap": 3, "yearGuess": 2020, "yearError": 1, "correctGap": true, "points": 800 },
-    { "name": "Freja", "animal": "wolf", "emoji": "🐺", "score": 300, "answered": true, "gap": 2, "yearGuess": 2016, "yearError": 3, "correctGap": false, "points": 300 },
-    { "name": "Oscar", "animal": "fox", "emoji": "🦊", "score": 500, "answered": true, "gap": 3, "yearGuess": 2022, "yearError": 3, "correctGap": true, "points": 500 },
-    { "name": "Ella", "animal": "owl", "emoji": "🦉", "score": 0, "answered": false, "points": 0 }
-  ]
+    "view":  "tl-tv-reveal-12",
+    "title":  "Tidslinjen Â· afslÃ¸ring med 12 spillere",
+    "round":  1,
+    "total":  10,
+    "animateReveal":  true,
+    "newCardIndex":  3,
+    "autoNext":  true,
+    "nextSeconds":  6,
+    "nextProgress":  34,
+    "event":  "Cityringen Ã¥bner i KÃ¸benhavn",
+    "year":  2019,
+    "explanation":  "Dronning Margrethe Ã¥bnede de 17 nye stationer den 29. september 2019.",
+    "sourceLabel":  "m.dk",
+    "axis":  {
+                 "min":  1990,
+                 "max":  2025
+             },
+    "correctGaps":  [
+                        3,
+                        4
+                    ],
+    "revealCards":  [
+                        {
+                            "year":  1849,
+                            "event":  "Danmark fÃ¥r sin fÃ¸rste grundlov"
+                        },
+                        {
+                            "year":  1945,
+                            "event":  "Danmark bliver befriet efter besÃ¦ttelsen"
+                        },
+                        {
+                            "year":  1989,
+                            "event":  "Berlinmuren falder"
+                        },
+                        {
+                            "year":  2019,
+                            "event":  "Cityringen Ã¥bner i KÃ¸benhavn"
+                        }
+                    ],
+    "roundScores":  [
+                        {
+                            "name":  "Rasmus",
+                            "animal":  "fox",
+                            "emoji":  "ðŸ¦Š",
+                            "score":  1000,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2019,
+                            "yearError":  0,
+                            "correctGap":  true,
+                            "points":  1000
+                        },
+                        {
+                            "name":  "Sofie",
+                            "animal":  "owl",
+                            "emoji":  "ðŸ¦‰",
+                            "score":  800,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2017,
+                            "yearError":  2,
+                            "correctGap":  true,
+                            "points":  800
+                        },
+                        {
+                            "name":  "Mads",
+                            "animal":  "bear",
+                            "emoji":  "ðŸ»",
+                            "score":  800,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2021,
+                            "yearError":  2,
+                            "correctGap":  true,
+                            "points":  800
+                        },
+                        {
+                            "name":  "Ida",
+                            "animal":  "hare",
+                            "emoji":  "ðŸ°",
+                            "score":  300,
+                            "answered":  true,
+                            "gap":  1,
+                            "yearGuess":  1700,
+                            "yearError":  319,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Jonas",
+                            "animal":  "wolf",
+                            "emoji":  "ðŸº",
+                            "score":  100,
+                            "answered":  true,
+                            "gap":  2,
+                            "yearGuess":  1990,
+                            "yearError":  29,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Emma",
+                            "animal":  "fox",
+                            "emoji":  "ðŸ¦Š",
+                            "score":  800,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2018,
+                            "yearError":  1,
+                            "correctGap":  true,
+                            "points":  800
+                        },
+                        {
+                            "name":  "Noah",
+                            "animal":  "owl",
+                            "emoji":  "ðŸ¦‰",
+                            "score":  600,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2015,
+                            "yearError":  4,
+                            "correctGap":  true,
+                            "points":  600
+                        },
+                        {
+                            "name":  "Alma",
+                            "animal":  "bear",
+                            "emoji":  "ðŸ»",
+                            "score":  0,
+                            "answered":  true,
+                            "gap":  0,
+                            "yearGuess":  1700,
+                            "yearError":  319,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "William",
+                            "animal":  "hare",
+                            "emoji":  "ðŸ°",
+                            "score":  800,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2020,
+                            "yearError":  1,
+                            "correctGap":  true,
+                            "points":  800
+                        },
+                        {
+                            "name":  "Freja",
+                            "animal":  "wolf",
+                            "emoji":  "ðŸº",
+                            "score":  300,
+                            "answered":  true,
+                            "gap":  2,
+                            "yearGuess":  1980,
+                            "yearError":  39,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Oscar",
+                            "animal":  "fox",
+                            "emoji":  "ðŸ¦Š",
+                            "score":  500,
+                            "answered":  true,
+                            "gap":  3,
+                            "yearGuess":  2022,
+                            "yearError":  3,
+                            "correctGap":  true,
+                            "points":  500
+                        },
+                        {
+                            "name":  "Ella",
+                            "animal":  "owl",
+                            "emoji":  "ðŸ¦‰",
+                            "score":  0,
+                            "answered":  false,
+                            "points":  0
+                        }
+                    ]
 }

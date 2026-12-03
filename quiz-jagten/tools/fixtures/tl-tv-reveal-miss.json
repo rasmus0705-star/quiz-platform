@@ -1,28 +1,97 @@
 {
-  "view": "tl-tv-reveal-miss",
-  "title": "Tidslinjen · ingen ramte hullet",
-  "round": 4,
-  "total": 10,
-  "animateReveal": true,
-  "newCardIndex": 2,
-  "autoNext": false,
-  "event": "Danmark får sin første grundlov",
-  "year": 1849,
-  "explanation": "Grundloven blev underskrevet den 5. juni 1849.",
-  "sourceLabel": "danmarkshistorien.dk",
-  "axis": { "min": 1820, "max": 1890 },
-  "correctGaps": [2, 3],
-  "revealCards": [
-    { "year": 1776, "event": "USA erklærer sig uafhængigt" },
-    { "year": 1789, "event": "Den franske revolution begynder" },
-    { "year": 1849, "event": "Danmark får sin første grundlov" },
-    { "year": 1864, "event": "Danmark taber krigen mod Preussen og Østrig" }
-  ],
-  "roundScores": [
-    { "name": "Rasmus", "animal": "fox", "emoji": "🦊", "score": 0, "answered": true, "gap": 0, "yearGuess": 1844, "yearError": 5, "correctGap": false, "points": 100 },
-    { "name": "Sofie", "animal": "owl", "emoji": "🦉", "score": 0, "answered": true, "gap": 0, "yearGuess": 1852, "yearError": 3, "correctGap": false, "points": 100 },
-    { "name": "Mads", "animal": "bear", "emoji": "🐻", "score": 0, "answered": true, "gap": 4, "yearGuess": 1838, "yearError": 11, "correctGap": false, "points": 0 },
-    { "name": "Ida", "animal": "hare", "emoji": "🐰", "score": 0, "answered": true, "gap": 4, "yearGuess": 1860, "yearError": 11, "correctGap": false, "points": 0 },
-    { "name": "Jonas", "animal": "wolf", "emoji": "🐺", "score": 0, "answered": false, "points": 0 }
-  ]
+    "view":  "tl-tv-reveal-miss",
+    "title":  "Tidslinjen Â· ingen ramte hullet",
+    "round":  4,
+    "total":  10,
+    "animateReveal":  true,
+    "newCardIndex":  2,
+    "autoNext":  false,
+    "event":  "Danmark fÃ¥r sin fÃ¸rste grundlov",
+    "year":  1849,
+    "explanation":  "Grundloven blev underskrevet den 5. juni 1849.",
+    "sourceLabel":  "danmarkshistorien.dk",
+    "axis":  {
+                 "min":  1820,
+                 "max":  1890
+             },
+    "correctGaps":  [
+                        2,
+                        3
+                    ],
+    "revealCards":  [
+                        {
+                            "year":  1776,
+                            "event":  "USA erklÃ¦rer sig uafhÃ¦ngigt"
+                        },
+                        {
+                            "year":  1789,
+                            "event":  "Den franske revolution begynder"
+                        },
+                        {
+                            "year":  1849,
+                            "event":  "Danmark fÃ¥r sin fÃ¸rste grundlov"
+                        },
+                        {
+                            "year":  1864,
+                            "event":  "Danmark taber krigen mod Preussen og Ã˜strig"
+                        }
+                    ],
+    "roundScores":  [
+                        {
+                            "name":  "Rasmus",
+                            "animal":  "fox",
+                            "emoji":  "ðŸ¦Š",
+                            "score":  0,
+                            "answered":  true,
+                            "gap":  0,
+                            "yearGuess":  1700,
+                            "yearError":  149,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Sofie",
+                            "animal":  "owl",
+                            "emoji":  "ðŸ¦‰",
+                            "score":  0,
+                            "answered":  true,
+                            "gap":  0,
+                            "yearGuess":  1700,
+                            "yearError":  149,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Mads",
+                            "animal":  "bear",
+                            "emoji":  "ðŸ»",
+                            "score":  0,
+                            "answered":  true,
+                            "gap":  4,
+                            "yearGuess":  1700,
+                            "yearError":  149,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Ida",
+                            "animal":  "hare",
+                            "emoji":  "ðŸ°",
+                            "score":  0,
+                            "answered":  true,
+                            "gap":  4,
+                            "yearGuess":  1700,
+                            "yearError":  149,
+                            "correctGap":  false,
+                            "points":  0
+                        },
+                        {
+                            "name":  "Jonas",
+                            "animal":  "wolf",
+                            "emoji":  "ðŸº",
+                            "score":  0,
+                            "answered":  false,
+                            "points":  0
+                        }
+                    ]
 }

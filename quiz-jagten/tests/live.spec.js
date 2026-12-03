@@ -66,9 +66,12 @@ async function createPlayer(context, code, name, language = 'da', local = false)
   await page.goto(local ? '/?dev=1&transport=local' : '/');
   await page.locator('#home-join-code').fill(code);
   await page.locator('#home-join-form button[type="submit"]').click();
-  await page.locator('#nm').fill(name);
-  if (language === 'en') await page.locator('#player-language').selectOption('en');
-  await page.locator('#go').click();
+  await expect(page.locator('#nm, .player-lobby-wait')).toBeVisible();
+  if (await page.locator('#nm').count()) {
+    await page.locator('#nm').fill(name);
+    if (language === 'en') await page.locator('#player-language').selectOption('en');
+    await page.locator('#go').click();
+  }
   await expect(page.getByText(language === 'en' ? 'You’re in' : 'Du er med')).toBeVisible();
   return page;
 }
@@ -353,12 +356,22 @@ test('local e2e plays quiz and Timeline rounds with two phones and saves review 
     await tv.setViewportSize({ width: 1920, height: 1080 });
     await tv.goto(`/tv.html?code=${code}&dev=1&transport=local`);
     const phoneA = await createPlayer(context, code, `${gameType} A`, 'da', true);
+    await expect(host.locator('#pc')).toHaveText('1 spiller');
+    expect(await host.locator('.lobby-short-url wbr').count()).toBeGreaterThan(0);
     const phoneB = await createPlayer(context, code, `${gameType} B`, 'en', true);
     for (const page of [phoneA, phoneB]) page.on('pageerror', error => pageErrors.push(error.message));
     await phoneA.setViewportSize({ width: 390, height: 844 });
     await phoneB.setViewportSize({ width: 390, height: 844 });
     await expect(host.locator('.lobby-player')).toHaveCount(2);
+    await expect(host.locator('#pc')).toHaveText('2 spillere');
     await expect(tv.locator('#tv-player-count')).toContainText('2 af 2');
+    expect(await tv.locator('#tv-lobby-address wbr').count()).toBeGreaterThan(0);
+    await expect(phoneA.locator('.player-lobby-wait h1')).toHaveText('Du er med');
+    await expect(phoneA.locator('.player-lobby-game')).toHaveText(gameType === 'timeline' ? 'Tidslinjen · 5 runder' : 'Quiz · 5 runder');
+    await expect(phoneA.locator('.player-lobby-wait')).toContainText('2 spillere i rummet');
+    await expect(phoneB.locator('.player-lobby-wait h1')).toHaveText('You’re in');
+    await expect(phoneB.locator('.player-lobby-game')).toHaveText(gameType === 'timeline' ? 'Timeline · 5 rounds' : 'Quiz · 5 rounds');
+    await expect(phoneB.locator('.player-lobby-wait')).toContainText('2 players in the room');
     await tv.screenshot({ path: path.join(captures, `${gameType}-lobby-tv.png`) });
     await phoneA.screenshot({ path: path.join(captures, `${gameType}-lobby-phone-da.png`), fullPage: true });
     await host.locator('#start').click();

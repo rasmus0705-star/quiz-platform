@@ -6,6 +6,7 @@
   const randomCode=()=>Array.from({length:4},()=>alphabet[crypto.getRandomValues(new Uint32Array(1))[0]%alphabet.length]).join('');
   const code=(query.get('code')||randomCode()).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
   const $=selector=>document.querySelector(selector);
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const els={state:$('#tv-state'),pair:$('#tv-pair'),lobby:$('#tv-lobby'),stage:$('#tv-stage'),scoreboard:$('#tv-scoreboard'),timeline:$('#tv-timeline'),timelineRules:$('#tv-timeline-rules'),nextGame:$('#tv-next-game'),intro:$('#tv-intro'),podium:$('#tv-podium'),mode:$('#tv-mode'),players:$('#tv-player-bubbles')};
   const rootUrl=new URL('index.html',location.href);
   const controllerUrl=new URL(rootUrl);controllerUrl.searchParams.set('styr',code);
@@ -14,14 +15,13 @@
   $('#tv-code').textContent=code;$('#tv-control-link').href=controllerUrl.href;$('#tv-control-link').textContent=controllerUrl.href;
   $('#tv-room-code').textContent=code;
   const joinAddress=`${location.host}${rootUrl.pathname}`;
-  $('#tv-lobby-address').textContent=joinAddress;$('#tv-lobby-address').href=playerUrl.href;
+  $('#tv-lobby-address').innerHTML=escapeHtml(joinAddress).replaceAll('/','/<wbr>');$('#tv-lobby-address').href=playerUrl.href;
   if(!query.has('code')){const url=new URL(location.href);url.searchParams.set('code',code);history.replaceState(null,'',url.href);}
 
   let qrReady=false,boardReady=false,channel=null,tvClient=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
   function loadExternalScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error(`Could not load ${src}`));document.head.append(script);});}
   const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'],animals=['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'];
   let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null,rulesTimer=null;
-  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
   function timelineYearAxis(answers,players,year,language,playerColor){
@@ -44,6 +44,7 @@
     const question=phase==='timeline-question',revealing=phase==='timeline-reveal',landed=phase==='timeline-landed',final=phase==='end';
     els.timeline.hidden=false;els.scoreboard.hidden=true;els.intro.hidden=true;els.podium.hidden=true;
     els.timeline.dataset.phase=revealing||landed?'reveal':question?'question':'final';
+    els.timeline.dataset.animationDone=landed?'true':'false';
     const round=$('#tv-timeline-round');
     round.textContent=final?(language==='en'?'Final standings':'Endelig stilling'):`${language==='en'?'TIMELINE':'TIDSLINJEN'} · ${language==='en'?'Round':'Runde'} ${state.round||0} ${language==='en'?'of':'af'} ${state.total||10}`;
     $('#tv-timeline-dots').innerHTML=Array.from({length:Number(state.total)||10},(_,index)=>`<i class="${index<(Number(state.round)||0)?'is-active':''}"></i>`).join('');
@@ -185,7 +186,7 @@
   $('#tv-lobby-start').onclick=()=>channel?.send({type:'broadcast',event:'display-start-request',payload:{}});
   document.addEventListener('keydown',event=>{if(event.code!=='Space'||event.target?.tagName==='BUTTON')return;if(!els.lobby.hidden){event.preventDefault();if(!$('#tv-lobby-start').disabled)$('#tv-lobby-start').click();}else if(!els.timelineRules.hidden){event.preventDefault();$('#tv-rules-start')?.click();}else if(!els.timeline.hidden&&['question','reveal'].includes(els.timeline.dataset.phase)){event.preventDefault();channel?.send({type:'broadcast',event:'display-timeline-advance-request',payload:{}});}});
   let wakeLock=null;async function requestWakeLock(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch{}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')requestWakeLock();});requestWakeLock();
-  els.scoreboard.src='scoreboard.html?embed=1&v=22';
+  els.scoreboard.src='scoreboard.html?embed=1&v=23';
   els.scoreboard.addEventListener('load',()=>{els.scoreboard.contentWindow.postMessage({type:'quizjagten-sync'},location.origin);if(manualTvMode)els.scoreboard.contentWindow.postMessage({type:'quizjagten-tv-mode',enabled:tvMode},location.origin);});
   window.addEventListener('message',event=>{
     if(event.source!==els.scoreboard.contentWindow||event.origin!==location.origin)return;
@@ -252,7 +253,7 @@
       channel=tvClient.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
       channel.on('broadcast',{event:'display-state'},({payload}={})=>renderState(payload));
       channel.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(payload?.id)channel.send({type:'broadcast',event:'remove-player',payload:{id:payload.id}});});
-      channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload);});
+      channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload?.type==='quizjagten-view-mode'?{...payload,mode:'graphic'}:payload);});
       await channel.subscribe(); await channel.track({role:'display'});
       const sayHello=()=>channel.send({type:'broadcast',event:'display-hello',payload:{role:'display'}});
       sayHello();helloTimer=setInterval(()=>{if(!paired)sayHello();},2500);return;
@@ -264,7 +265,7 @@
     channel=tvClient.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
     channel.on('broadcast',{event:'display-state'},({payload}={})=>renderState(payload));
     channel.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(payload?.id)channel.send({type:'broadcast',event:'remove-player',payload:{id:payload.id}});});
-    channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload);});
+    channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload?.type==='quizjagten-view-mode'?{...payload,mode:'graphic'}:payload);});
     await new Promise((resolve,reject)=>channel.subscribe(async status=>{
       if(status==='SUBSCRIBED'){
         await channel.track({role:'display'});resolve();
@@ -273,6 +274,99 @@
       }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){els.state.textContent='Kunne ikke oprette TV-forbindelse';els.state.classList.add('tv-error');reject(new Error(status));}
     }));
   }
+  function timelineFixturePayload(fixture, common, demoName) {
+    const sourcePlayers = fixture.roundScores || common.players || [];
+    const players = sourcePlayers.map((player, index) => ({
+      id: `fixture-player-${index + 1}`,
+      name: player.name,
+      score: Number(player.score) || 0,
+      language: player.language || 'da',
+      online: player.answered !== false,
+    }));
+    const currentIndex = Number.isInteger(fixture.newCardIndex) ? fixture.newCardIndex : 0;
+    const cards = (fixture.revealCards || fixture.lineCards || fixture.startCards || common.startCards || []).map((card, index) => ({
+      id: `fixture-card-${index + 1}`,
+      year: Number(card.year),
+      event: card.event,
+      category: fixture.category || 'Historie',
+      region: 'dk',
+    }));
+    const reveal = demoName.startsWith('tl-tv-reveal');
+    let card;
+    let timeline = cards;
+    let priorTimeline = cards;
+    if (reveal) {
+      card = cards[currentIndex] || { id: 'fixture-new-card', year: fixture.year, event: fixture.event };
+      card = { ...card, id: 'fixture-new-card', year: Number(fixture.year), event: fixture.event, explanation: fixture.explanation, source_url: `https://${fixture.sourceLabel || 'example.org'}` };
+      timeline = [...cards];
+      timeline[currentIndex] = card;
+      priorTimeline = timeline.filter(item => item.id !== card.id);
+    } else {
+      card = { id: 'fixture-new-card', year: demoName.endsWith('-13') ? 1849 : 2019, event: fixture.event, category: fixture.category, region: 'dk' };
+    }
+    const answersByPlayer = {};
+    const gained = {};
+    (fixture.roundScores || []).forEach((answer, index) => {
+      const id = players[index]?.id;
+      if (!id) return;
+      if (answer.answered) answersByPlayer[id] = {
+        gap: Number(answer.gap),
+        year: Number(answer.yearGuess),
+        correctGap: !!answer.correctGap,
+        yearError: Number(answer.yearError) || 0,
+        points: Number(answer.points) || 0,
+      };
+      gained[id] = Number(answer.points) || 0;
+    });
+    return {
+      language: 'da', connected: players.length, total: players.length, players,
+      settings: { gameType: 'timeline', rounds: fixture.total || 10, autoNext: !!fixture.autoNext },
+      state: {
+        gameType: 'timeline', phase: reveal ? 'timeline-reveal' : 'timeline-question',
+        round: fixture.round || 1, total: fixture.total || 10, card, timeline, priorTimeline,
+        answersByPlayer, gained, correctGaps: fixture.correctGaps || (reveal ? [currentIndex] : []),
+        answeredIds: Object.keys(answersByPlayer), nextAt: Date.now() + (Number(fixture.nextSeconds) || 6) * 1000,
+        ranking: [],
+      },
+    };
+  }
+  async function renderFixture(demoName) {
+    const response = await fetch(`tools/fixtures/${encodeURIComponent(demoName)}.json`, { cache: 'no-store' });
+    const commonResponse = await fetch('tools/fixtures/common.json', { cache: 'no-store' });
+    if (!response.ok || !commonResponse.ok) throw new Error('TV demo fixture could not be loaded');
+    const [fixture, common] = await Promise.all([response.json(), commonResponse.json()]);
+    const isTimelineTv = demoName.startsWith('tl-tv-');
+    if (demoName.startsWith('quiz-tv-')) {
+      els.pair.hidden = true;
+      els.lobby.hidden = true;
+      els.stage.hidden = false;
+      els.scoreboard.hidden = false;
+      document.documentElement.lang = 'da';
+      const fixturePlayers = common.players.map((player, index) => ({ ...player, id: `fixture-player-${index + 1}`, score: index < fixture.answered ? 200 * (fixture.answered - index) : 0 }));
+      els.state.textContent = demoName === 'quiz-tv-reveal' ? `Spørgsmål ${fixture.round} · Afsløring` : `Spørgsmål ${fixture.round} af ${fixture.total}`;
+      sendToBoard({ type: 'quizjagten-view-mode', mode: 'graphic' });
+      sendToBoard({ type: 'quizjagten-question', round: fixture.round, total: fixture.total, text: fixture.question, category: fixture.category, options: fixture.answers, deadline: Date.now() + (fixture.seconds || 20) * 1000, seconds: fixture.seconds || 20, concept: 'bubbles', players: fixturePlayers });
+      if (demoName === 'quiz-tv-reveal') {
+        sendToBoard({ type: 'quizjagten-answer-status', players: fixturePlayers.map((player, index) => ({ id: player.id, answered: index < 4 })) });
+        sendToBoard({ type: 'quizjagten-round', round: fixture.round, total: fixture.total, question: fixture.question, category: fixture.category, explanation: fixture.explanation, options: fixture.answers, correct: fixture.correctIndex, counts: [0, 3, 1, 0], fastest: { name: 'Sofie' }, nextIn: 4, players: fixturePlayers.map((player, index) => ({ ...player, from: player.score, score: player.score + (index === 1 ? 500 : index === 0 ? 300 : 0), gain: index === 1 ? 500 : index === 0 ? 300 : 0, answered: index < 4, correct: index === 1 })) });
+      }
+      document.documentElement.dataset.fixtureReady = 'true';
+      return;
+    }
+    let payload;
+    if (isTimelineTv) payload = timelineFixturePayload(fixture, common, demoName);
+    else if (demoName.startsWith('lobby-tv')) {
+      const roster = demoName === 'lobby-tv-empty' ? [] : demoName === 'lobby-tv-12' ? Array.from({ length: 12 }, (_, index) => ({ ...common.players[index % common.players.length], id: `fixture-player-${index + 1}`, online: true })) : common.players.slice(0, 3).map((player, index) => ({ ...player, id: `fixture-player-${index + 1}`, online: true }));
+      payload = { language: 'da', connected: roster.length, total: roster.length, players: roster, settings: { gameType: 'timeline', rounds: 10 }, state: { phase: 'lobby' } };
+    } else {
+      payload = { language: 'da', connected: 3, total: 3, players: common.players.slice(0, 3), settings: { gameType: 'timeline', rounds: 10 }, state: { gameType: 'timeline', phase: 'timeline-rules' } };
+    }
+    renderState(payload);
+    document.documentElement.dataset.fixtureReady = 'true';
+  }
   window.addEventListener('pagehide',()=>{clearInterval(helloTimer);if(channel)tvClient?.removeChannel(channel);});
-  makeQr();connect().catch(()=>{});
+  const demoName = query.get('demo');
+  const tvDemo = query.get('dev') === '1' && ['lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl'].includes(demoName) || query.get('dev') === '1' && (demoName?.startsWith('tl-tv-') || demoName?.startsWith('quiz-tv-'));
+  if (tvDemo) renderFixture(demoName).catch(error => { els.state.textContent = error.message; els.state.classList.add('tv-error'); });
+  else { makeQr(); connect().catch(()=>{}); }
 })();

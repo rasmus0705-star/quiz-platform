@@ -24,6 +24,8 @@ Telefonskærmene (U2, U3) og forsiden (U8) er ægte og virker i rigtige spil.
 
 **Årsag:** U0 byggede demoerne som separate preview-komponenter. W1 skal derfor koble fixture-data til de eksisterende rigtige renderfunktioner og gøre forskellen mellem TV, vært og telefon tydelig. W0 skal etablere en lokal transport og ende-til-ende-test uden Supabase.
 
+**Status efter seneste gennemgang (3. december 2026):** `tools/e2e.mjs` kører nu den lokale Playwright-test med vært, TV og to telefoner. TV-fixtures bruger den rigtige `tv-display.js`-renderer, og quiz-fixtures bruger scoreboard-iframe-rendereren. Den gamle duplikerede TV-markup og forsidefixture er fjernet fra `demo-mode.js`; forsidebilleder tages nu af den rigtige app. Telefonens lobby viser spillerfigur, spilnavn, runder og deltagerantal på begge sprog, og e2e kontrollerer én og to spillere. Lobbyadressen kan brydes ved skråstreger, og tilmeldingssidens overskrift virker på begge sprog. Telefon-fixtures og værtens Tidslinje-visning bruger fortsat særskilt markup; derfor er W1 stadig åben. Quiz-TV-afsløringen viser nu svarfordeling, bjælker og forklaring uden banner-overlap. W4 er fortsat åben, indtil typografi, pointvisning og kontrolbjælke er gennemgået. De øvrige W2- og W3-punkter er ikke færdige.
+
 ---
 
 ## 1. Status pr. opgave fra review 01
@@ -32,15 +34,15 @@ Telefonskærmene (U2, U3) og forsiden (U8) er ægte og virker i rigtige spil.
 |---|---|---|
 | U0 demo og skærmbilleder | ✓ | Demoerne er dog en kopi og ikke appen. Se W1. |
 | U1 variation | ✓ | Startkortene varierer (testet: 1849, 1915, 2000). 36 kort klar. |
-| U2 placér og gæt | ✓ | Fejl: årstallet vises som "1.882". Topbjælken er gennemsigtig. Se W2. |
-| U3 resultat på telefon | ✓ | Fejl: topbjælken står midt på skærmen. Se W2. |
-| U4 tv-spørgsmål | ✓ TV | Findes i `tv-display.js`; demoen er fortsat en separat kopi. Værtsvisningen er enklere. |
-| U5 tv-afsløring | ✓ TV | Findes i `tv-display.js`; værtsvisningen er fortsat enklere. |
-| U6 lobby | delvis | Live-TV-lobbyen findes. `SHORT_URL` er tom, og demo-/live-rendering er ikke fælles. |
-| U7 regler | ✓ TV | Den nye regelside findes i `tv-display.js`; værtsvisningen har stadig en anden variant. |
+| U2 placér og gæt | ✓ | Årstal bruger `formatYear`; telefonskærmens spilbjælke er sticky med dækkende baggrund. |
+| U3 resultat på telefon | ✓ | Resultattopbjælken er sticky og læsbar ved scroll. |
+| U4 tv-spørgsmål | ✓ TV | Livevisning og TV-demo bruger `tv-display.js`; værtens Timeline-visning er fortsat enklere. |
+| U5 tv-afsløring | ✓ TV | Livevisning og TV-demo bruger `tv-display.js`; værtens Timeline-visning er fortsat enklere. |
+| U6 lobby | delvis | Live-TV-lobbyen findes. `SHORT_URL` er tom, og vært/TV renderer ikke samme markup. |
+| U7 regler | ✓ TV | Livevisning og TV-demo bruger `tv-display.js`; værten har stadig en anden variant. |
 | U8 forside | ✓ | Med rester. Se W3. |
 | U9 opsætning | ✗ | Ikke lavet. |
-| U10 typografi | delvis | Der er stadig Syne-tal. Se W2. |
+| U10 typografi | delvis | Numeriske overskrifter tvinges nu til Inter i app og demoer; resten af W4's point- og kontroltypografi afventer. |
 | U11, U12, U13, U14 | ✗ | Ikke lavet. "Tidslinjen på én telefon" vises deaktiveret. |
 
 ---

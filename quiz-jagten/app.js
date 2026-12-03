@@ -146,7 +146,7 @@ function ensureScoreboardFrame() {
       scoreboardReady = false;
       liveScoreboardFrame.contentWindow.postMessage({ type: 'quizjagten-sync' }, location.origin);
     });
-    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=22';
+    liveScoreboardFrame.src = 'scoreboard.html?embed=1&v=23';
     ensureScoreboardHost().append(liveScoreboardFrame);
   }
   return liveScoreboardFrame;
@@ -1896,7 +1896,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
           <button class="btn primary" id="start" disabled>${s.gameType === 'timeline' ? (quizLanguage === 'en' ? 'Start timeline' : 'Start Tidslinjen') : 'Start quizzen'}</button>
           ${s.gameType === 'timeline' && s.timelineNotReady ? `<p class="hint timeline-readiness-warning">${quizLanguage === 'en' ? 'The room is open for testing, but the timeline needs at least 13 published cards, including 3 start cards.' : 'Rummet er åbent til test, men Tidslinjen kræver mindst 13 udgivne kort, herunder 3 startkort.'}</p>` : ''}
       <p class="explain" style="margin-top:12px">${s.gameType === "timeline" ? (quizLanguage === "en" ? "10 rounds · no time limit" : "10 runder · uden tidsgrænse") : `${s.qs.length} spørgsmål · ${s.sek} sekunder pr. spørgsmål`}</p></div></div></div>`);
-      const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.textContent=joinAddress;address.href=joinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
+      const lobbyParts=$$('.lobby > div');lobbyParts[0]?.classList.add('lobby-join');lobbyParts[1]?.classList.add('lobby-roster');const address=$('.joinurl');if(address){address.innerHTML=esc(joinAddress).replaceAll('/','/<wbr>');address.href=joinUrl;address.classList.add('lobby-short-url');}const instruction=$('.lobby-join .lead');if(instruction)instruction.textContent=quizLanguage==='en'?'Scan to join — or go to':'Scan koden – eller gå ind på';const codeHint=$$('.lobby-join .lead')[1];if(codeHint)codeHint.textContent=quizLanguage==='en'?'and enter the code':'og tast koden';const roster=$('.lobby-roster');if(roster){const heading=document.createElement('header');heading.className='lobby-heading';heading.innerHTML=`<h1>${quizLanguage==='en'?'Players':'Spillere'}</h1><strong class="num" id="lobby-player-count">0</strong>`;roster.prepend(heading);}
       loadScript(QR_JS).then(() => new QRCode($('#qr'), { text: joinUrl, width: 500, height: 500, colorDark: '#17205A', colorLight: '#ffffff' })).catch(() => { });
       $('#start').onclick = () => {
         if (s.gameNight && !s.gameNight.startedAt) { s.gameNight = window.QJGameNightPlan.start(s.gameNight); saveHostState(); }
@@ -1909,8 +1909,10 @@ async function liveHost(s, recovery = null, requestedCode = null) {
       if (addBots) addBots.onclick = addTestPlayers;
     }
     $('#pc').textContent = connected.length
-      ? (quizLanguage === 'en' ? `${connected.length} connected · ${list.length} ${plural(list.length, 'player', 'players')}` : `${connected.length} tilsluttet · ${list.length} ${plural(list.length, 'deltager', 'deltagere')}`)
-      : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} ${plural(list.length, 'player', 'players')} disconnected` : `0 tilsluttet · ${list.length === 1 ? '1 deltager har' : `${list.length} deltagere har`} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
+      ? connected.length === list.length
+        ? `${list.length} ${plural(list.length, quizLanguage === 'en' ? 'player' : 'spiller', quizLanguage === 'en' ? 'players' : 'spillere')}`
+        : quizLanguage === 'en' ? `${connected.length} of ${list.length} players connected` : `${connected.length} af ${list.length} spillere tilsluttet`
+      : list.length ? (quizLanguage === 'en' ? `0 connected · ${list.length} ${plural(list.length, 'player', 'players')} disconnected` : `0 tilsluttet · ${list.length === 1 ? '1 spiller har' : `${list.length} spillere har`} mistet forbindelsen`) : (quizLanguage === 'en' ? 'Waiting for players' : 'Venter på deltagere');
     $('#lobby-player-count').textContent=String(list.length);
     $('#names').innerHTML = list.map(([id, p],index) => `<span class="lobby-player ${p.online ? 'online' : 'offline'}"><i class="lobby-animal" aria-hidden="true">${['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'][index%8]}</i><span class="player-name"><b>${esc(p.name)}</b><small>${['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'][index%8]} · ${p.language === 'en' ? 'EN' : 'DA'}</small><small class="player-status">${p.online ? (quizLanguage === 'en' ? 'Connected' : 'Tilsluttet') : (quizLanguage === 'en' ? 'Connection lost' : 'Mangler forbindelse')}</small></span><button class="remove-player" type="button" data-remove-player="${esc(id)}" aria-label="${quizLanguage === 'en' ? 'Remove ' : 'Fjern '}${esc(p.name)}">×</button></span>`).join('') || `<div class="lobby-empty"><strong>${quizLanguage==='en'?'Waiting for players':'Venter på deltagere'}</strong><p>${quizLanguage==='en'?'Ask everyone to scan the QR code.':'Bed deltagerne scanne QR-koden med deres telefon.'}</p></div>`;
     $$('[data-remove-player]').forEach(button => { button.onclick = () => {const player=players[button.dataset.removePlayer];if(player&&confirm(quizLanguage==='en'?`Remove ${player.name} from the lobby?`:`Fjern ${player.name} fra lobbyen?`))removePlayer(button.dataset.removePlayer);}; });
@@ -2049,7 +2051,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     const board = ensureScoreboardFrame();
     if (!liveScoreboardFullscreen) $('#scoreboard-frame-slot').append(board);
     setBoardView(boardView);
-    sendScoreboardMessage({type:'quizjagten-round',round:st.qi+1,total:st.total,last,question:cur.spoergsmaal,category:categoryName(cur.kategori),options:st.opts,correct,counts,fastest,nextIn:initialCountdown,players:boardPlayers});
+    sendScoreboardMessage({type:'quizjagten-round',round:st.qi+1,total:st.total,last,question:cur.spoergsmaal,category:categoryName(cur.kategori),explanation:cur.forklaring,options:st.opts,correct,counts,fastest,nextIn:initialCountdown,players:boardPlayers});
     $('#graphic-fullscreen').onclick = async () => {
       setBoardView('graphic');
       try {
@@ -2168,7 +2170,7 @@ function liveJoin(code = '') {
       }
     } catch { }
   }
-  render(`<div class="screen">${topbar()}<h1 class="title">Deltag i live-spil</h1>
+  render(`<div class="screen">${topbar()}<h1 class="title">${quizLanguage === 'en' ? 'Join the game' : 'Deltag i spillet'}</h1>
     <div class="field"><label for="code">Kode</label><input type="text" id="code" class="code" maxlength="4" autocomplete="off" value="${esc(code)}"></div>
     <div class="field"><label for="nm">Dit navn</label><input type="text" id="nm" maxlength="16" value="${esc(store.get('navn', ''))}"></div>
     ${BANK_EN ? `<div class="field"><label for="player-language">Sprog / Language</label><select id="player-language"><option value="da" ${quizLanguage === 'da' ? 'selected' : ''}>Dansk</option><option value="en" ${quizLanguage === 'en' ? 'selected' : ''}>English</option></select></div>` : ''}
@@ -2371,7 +2373,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     goHome();
   };
   const ch = sb.channel('quiz-' + code, { config: { broadcast: { self: false }, presence: { key: id } } });
-  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, answerDeadline = 0, timelineDrafts = {}, timelineVibratedFor = null;
+  let myChoice = {}, tick = null, stopHeartbeat = null, gotState = false, rejectedAsFull = false, pendingAnswer = null, answerRetryTimer = null, endTimer = null, currentState = null, roomDisplay = null, answerDeadline = 0, timelineDrafts = {}, timelineVibratedFor = null;
   let lastPosition = null;
   let phoneAudio=null;
   const preparePhoneAudio=()=>{try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!phoneAudio&&AudioContext)phoneAudio=new AudioContext();if(phoneAudio?.state==='suspended')phoneAudio.resume();}catch{}};
@@ -2389,6 +2391,20 @@ async function livePlayer(code, name, language = quizLanguage) {
     else if (!visible) existing?.remove();
   };
   const wait = (h, p, kind = '') => render(`<div class="screen">${connectionBanner ? `<p class="live-reconnect" role="status">${language === 'en' ? 'Reconnecting…' : 'Forbinder igen …'}</p>` : ''}${topbar(esc(name), code)}<div class="wait ${kind}"><h1>${h}</h1><p>${p}</p></div></div>`);
+  const showLobbyWait = state => {
+    const roster = Array.isArray(roomDisplay?.players) ? roomDisplay.players : [];
+    const playerIndex = Math.max(0, roster.findIndex(player => player.id === id));
+    const animals = ['🦊', '🦉', '🐻', '🐇', '🐺', '🐈', '🦅', '🦡'];
+    const colors = ['#ff4d6d', '#4dabff', '#ffd23f', '#3ddc97', '#b388ff', '#ff8c42', '#00e5ff', '#ff6ec7'];
+    const gameType = roomDisplay?.settings?.gameType || state?.gameType || 'quiz';
+    const rounds = Number(roomDisplay?.settings?.rounds || state?.total) || 10;
+    const gameName = gameType === 'timeline' ? (language === 'en' ? 'Timeline' : 'Tidslinjen') : (language === 'en' ? 'Quiz' : 'Quiz');
+    const count = Number(roomDisplay?.total ?? roster.length) || 0;
+    const heading = language === 'en' ? 'You’re in' : 'Du er med';
+    const gameLine = `${gameName} · ${rounds} ${language === 'en' ? 'rounds' : 'runder'}`;
+    const message = language === 'en' ? `Waiting for the host to start ${gameName}.` : `Venter på, at værten starter ${gameName}.`;
+    render(`<div class="screen player-lobby-screen">${connectionBanner ? `<p class="live-reconnect" role="status">${language === 'en' ? 'Reconnecting…' : 'Forbinder igen …'}</p>` : ''}${topbar(esc(name), code)}<main class="player-lobby-wait wait"><span class="player-lobby-animal" style="--player-color:${colors[playerIndex % colors.length]}" aria-hidden="true">${animals[playerIndex % animals.length]}</span><h1>${heading}</h1><p class="player-lobby-game">${gameLine}</p><p>${message}</p>${count ? `<small>${count} ${language === 'en' ? (count === 1 ? 'player in the room' : 'players in the room') : (count === 1 ? 'spiller i rummet' : 'spillere i rummet')}</small>` : ''}</main></div>`);
+  };
   function showAnswerRetry() {
     if (!pendingAnswer) return;
     if (currentState?.phase !== 'q' || currentState.qi !== pendingAnswer.qi || Date.now() >= answerDeadline) return wait('Tiden er gået', 'Venter på værtens resultat. Dit svar blev ikke bekræftet.');
@@ -2414,6 +2430,11 @@ async function livePlayer(code, name, language = quizLanguage) {
   });
 
   ch.on('broadcast', { event: 'state' }, ({ payload: s }) => { if (rejectedAsFull) return; gotState = true; setConnectionBanner(false); show(s); });
+  ch.on('broadcast', { event: 'display-state' }, ({ payload } = {}) => {
+    if (!payload || !Array.isArray(payload.players)) return;
+    roomDisplay = payload;
+    if (currentState?.phase === 'lobby') showLobbyWait(currentState);
+  });
   ch.on('broadcast', { event: 'timeline_round_start' }, ({ payload: s }) => { if (rejectedAsFull) return; gotState = true; setConnectionBanner(false); show(s); });
   ch.on('broadcast', { event: 'timeline_reveal' }, ({ payload: s }) => { if (rejectedAsFull) return; gotState = true; setConnectionBanner(false); show(s); });
   ch.on('broadcast', { event: 'snapshot' }, ({ payload: s }) => {
@@ -2477,7 +2498,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     });
   });
   if (rejectedAsFull) return;
-  wait('Du er med', 'Venter på at værten starter quizzen.');
+  showLobbyWait(currentState);
   setTimeout(() => { if (!gotState) wait('Ingen vært endnu', `Tjek at koden ${code} er rigtig. Du kommer automatisk med, når værten åbner rummet.`); }, 5000);
 
   function show(incoming) {
@@ -2495,7 +2516,7 @@ async function livePlayer(code, name, language = quizLanguage) {
     if (s.phase === 'lobby') {
       pendingAnswer = null; myChoice = {}; timelineDrafts = {}; currentState = s;
       clearTimeout(answerRetryTimer); answerRetryTimer = null;
-      return wait('Du er med', 'Venter på at værten starter quizzen.');
+      return showLobbyWait(s);
     }
     if (s.phase === 'next-game') {
       pendingAnswer = null; myChoice = {}; timelineDrafts = {}; currentState = s;

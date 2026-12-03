@@ -1,5 +1,6 @@
 {
   "view": "quiz-tv-reveal", "title": "Quiz · afsløring", "round": 3, "total": 15,
   "category": "Historie", "question": "Hvilket år blev Danmark besat af Tyskland under Anden Verdenskrig?",
+  "explanation": "Tyske tropper krydsede grænsen om morgenen den 9. april 1940 under Operation Weserübung.",
   "answers": ["1939", "1940", "1943", "1941"], "correctIndex": 1
 }
