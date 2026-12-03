@@ -1,0 +1,56 @@
+# Jagten · kortlægning før implementering
+
+## J0 · status 3. december 2026
+
+### Quizjagtens indgange og QR
+
+| Parameter/indgang | Nuværende virkning |
+|---|---|
+| `?rum=ABCD` | Går direkte til `liveJoin()` med rumkoden. |
+| `?kode=ABCD` | Udfylder kun kodefeltet på Quizjagtens forside; spilleren trykker stadig Deltag. `#ABCD` gør det samme. |
+| `?styr=ABCD` | Åbner opsætningen til en vært, der er parret med TV-koden. |
+| `?vaert=ABCD` | Åbner værtens genoptagelsesprompt. |
+| `?duel=<id,id,...>` | Modtager en vennequiz. Parametrene `fra`, `r` og `t` bærer afsendernavn, resultater og svartider; `mod`, `mr` og `mt` viser sammenligningen efter modtagerens svar. |
+| `?egen=XXXXXXXX` | Afspiller en brugerquiz med den angivne kode. |
+| `?demo=…` | Kun lokal udvikling eller `dev=1`; ikke en spilform. |
+
+Dagens quiz, træning, survival, duel på én telefon, udfordr en ven, Quizmaster, Quizbygger og live-quiz åbnes fra knapper på forsiden; de har ikke hver deres direkte URL-parameter. Tidslinjen åbnes fra live-opsætningen (`?styr=` kan åbne den almindelige opsætning, hvorefter værten vælger spiltype).
+
+Kodefeltet normaliserer til fire store bogstaver/tal. Deltag-knappen kalder `liveJoin(kode)`. QR-scanneren åbner kameraet direkte ved valg af Scan QR-kode; den bruger `BarcodeDetector`, accepterer en firetegnsrumkode fra `?rum=`, og tilbyder billedupload eller manuel kode som fallback. Browser uden `BarcodeDetector` kan ikke scanne direkte med kameraet. TV'ets QR peger på Quizjagten med `?rum=ABCD`.
+
+### GPS-adresser og eksisterende henvisninger
+
+- Repo-roden `/` og `index.html` er den nuværende GPS Jagten-forside. De skal efter J2 være Jagten-forsiden.
+- `bestil.html` har logo og “Til forsiden”-links med `href="./"`; de er i dag GPS-forsideindgange. Logoet skal til `gps.html`, mens generiske “forside”-links skal blive på den nye `index.html`.
+- `js/api.js` sender udloggede brugere til `index.html`; dette er en generisk forside/indgang og skal fortsat virke efter flytningen.
+- `404.html` linker til `/` som “Til forsiden”; det er en generisk forside og skal forblive på `/`.
+- Rodens `index.html` navigerer primært med lokale sektionsankre (`#produkter`, `#hvordan`, `#paavej`, `#kontakt`) og med relative links til bestilling, hjælp og vilkår. Der er ikke andre fundne links, hvor et GPS-logo entydigt skal flyttes, men logo-/tilbage-links i `hjaelp.html` og undersiderne skal gennemgås i J1.
+- De QR-/holdadresser, der ikke må ændres, er relative til projektroden: `play/quiz.html?t=…`, `board/scoreboard.html`, `app/*` og `quiz-jagten/`.
+
+### Rodens PWA og cache
+
+- `sw.js`: cache `jagten-v6`. Den indeholder `index.html`, `privatliv.html`, `hjaelp.html`, `tjekliste.html`, `js/config.js`, `js/api.js`, `js/map-config.js`, `js/map.js`, `js/themes.js`, `play/quiz.html`, `board/scoreboard.html`, `app/login.html`, selvhostede Supabase/NoSleep/Leaflet/MapLibre-biblioteker, lokale skrifttyper, `manifest.json`, favicon, ikoner og `404.html`. Cachetilføjelser fejler enkeltvis uden at afbryde installationen; fetch bruger netværk først og cache som fallback.
+- `manifest.json`: `start_url: "./index.html"`, `scope: "./"`, navn og kort navn “GPS Jagten”, display `standalone`. Behold `start_url` og scope; omdøb appen til Jagten som beskrevet i J1.
+- Ingen af de to nye forsidescripts eller `gps.html` findes i cachen endnu. Rodens cacheversion skal blive `jagten-v7` og inkludere de fire filer fra planen.
+
+### GPS-editorens lagring og aktivitetstyper
+
+- Både `app/editor.html` og `app/customer-editor.html` gemmer opgavens prompt, type, point, medier, godkendelsesvalg og svarmuligheder i `quiz.activities` via insert/update. Når der findes et facit, indsættes/opdateres `quiz.answer_keys` med `correct` og eventuel `tolerance`. Opgaver uden facit (fx foto/info) skriver ikke en answer key.
+- Standardpoint er 10 i begge editorer (`act?.points ?? 10` og formularfeltets fallback). MC-editoren kan gemme to muligheder; spillersiden tegner så mange `options` som aktiviteten indeholder, og facit kontrolleres mod den valgte mulighed. Sandt/falsk kan derfor repræsenteres som MC med to muligheder.
+- Der findes to redigeringsflader, så J5 skal genbruge én gemmefunktion pr. relevant editor eller samle fælles lagring uden at bryde de eksisterende to flows.
+
+### Spillerside, svarbedømmelse og adgang til facit
+
+- `play/quiz.html` henter opgaver med `quiz.get_quiz_stops(token)`. RPC'en er `SECURITY DEFINER` og returnerer spørgsmål, medie, svarmuligheder og point; den returnerer aldrig `answer_keys`/facit.
+- Direkte læsepolitik for anonyme spillere på `quiz.activities` blev fjernet i migration 001. Migration 005 giver kun direkte læseadgang via en gyldig PIN-session. Spilleren med holdtoken kan derfor ikke læse `quiz.activities` direkte; spilleren får de begrænsede felter gennem RPC'en. `quiz.answer_keys` er tilsvarende PIN-beskyttet.
+- `quiz-check-answer` finder hold og aktivitet via holdtoken og henter facit med service-role. Succes returnerer `{is_correct, points, status, message}`. Gentaget svar returnerer `{is_correct, points, message, duplicate}`. Den sender ikke forklaringen nu.
+- Tekstsvar trimmes i begge ender og sammenlignes case-insensitivt (`toLowerCase()`), men indre mellemrum, tegnsætning og diakritik normaliseres ikke. Facit kan være en streng eller en liste; listeværdier sammenlignes hver for sig.
+- Tal konverterer komma til punktum og sammenligner `abs(gæt-facit) <= tolerance` (standard 0). Den nuværende `parseFloat` accepterer også et gyldigt talpræfiks efterfulgt af tekst, fx `12abc`; hvis importen bringer sådanne svar ind, bør J5-testen afdække det, og det kan strammes uden at ændre spillersiden.
+- Forklaringen kan sikkert ligge i `answer_keys`, ikke i `activities`: spillere får ikke answer key fra RPC'en, og svarfunktionen kan returnere forklaringen efter vurderingen. J6 skal også give forklaring ved dublet/genindlæsning efter et allerede indsendt svar, hvis den vises på resultatet.
+
+### J0-beslutninger til senere opgaver
+
+- `mc` med to svarmuligheder fungerer ud fra editorens dynamiske optionsliste, spillerens knaprendering og Edge Functionens strengsammenligning. Medtag stadig en test i J5.
+- Frie tekstsvar bruger trim + case-insensitiv eksakt sammenligning. Bevar denne adfærd i bankimporten; del ikke et array-facit på komma, men gem det som JSON-liste.
+- Spillere kan se spørgsmål og MC-muligheder før svar, men ikke facit eller `answer_keys`. J6-placeringen i `answer_keys` er korrekt. Edge Functionen skal kun sende forklaringen efter vurdering.
+- Videoerne, der blev leveret, er `assets/jagten-forside.mp4` og `assets/gps-jagten-demo.mp4`. De fylder henholdsvis 18,7 MB og 18,8 MB, så fællesfilmen overskrider planens ønskede 5 MB. Ingen `ffmpeg` blev fundet i PATH ved J0; videooptimering/plakat skal derfor dokumenteres som afvigelse, hvis et lokalt værktøj ikke findes.
