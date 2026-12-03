@@ -1,6 +1,14 @@
 ﻿const test = require('node:test')
 const assert = require('node:assert/strict')
-const { convert } = require('../question-bank.js')
+const { convert, allowedByLicense, BANK_TILLAD_NC } = require('../question-bank.js')
+
+test('CC BY-NC questions are controlled by the editor setting', () => {
+  const question = { data: { kilde: { license: 'CC BY-NC 4.0' } } }
+  assert.equal(BANK_TILLAD_NC, true)
+  assert.equal(allowedByLicense(question), true)
+  assert.equal(allowedByLicense(question, false), false)
+  assert.equal(allowedByLicense({ data: { kilde: { navn: 'psch.dk' } } }, false), true)
+})
 
 test('multiple choice becomes four unique options with a string answer key', () => {
   const item = { id: 'q1', kind: 'question', type: 'mc', question: 'Q?', data: { korrekt: 'A', forkerte: ['B','C','D'] } }

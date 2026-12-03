@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     // Check at aktiviteten belongs til quizzens stop before returning duplicate data.
     const { data: activity, error: actErr } = await sb
       .from('activities')
-      .select('id, points, type, approval, stops!inner(quiz_id)')
+      .select('id, points, type, approval, source_ref, stops!inner(quiz_id)')
       .eq('id', activity_id)
       .eq('stops.quiz_id', team.quiz_id)
       .single();
@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
         message:    'Allerede besvaret',
         duplicate:  true,
         explanation: key?.explanation ?? null,
+        source_ref: activity.source_ref ?? null,
       });
     }
 
@@ -132,6 +133,7 @@ Deno.serve(async (req) => {
       status,
       message: is_correct ? 'Korrekt!' : 'Forkert – prøv igen',
       explanation: key?.explanation ?? null,
+      source_ref: activity.source_ref ?? null,
     });
 
   } catch (err) {

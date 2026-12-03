@@ -5,7 +5,7 @@
 //     aldrig Supabase-kald eller kort-tiles. Netværk først, cache som nødløsning.
 // =============================================================
 
-const CACHE = 'jagten-v7';
+const CACHE = 'jagten-v8';
 const FILES = [
   'index.html',
   'gps.html',
@@ -20,6 +20,7 @@ const FILES = [
   'js/map.js',
   'js/themes.js',
   'play/quiz.html',
+  'quiz-jagten/bank-attribution.json',
   'board/scoreboard.html',
   'app/login.html',
   'vendor/supabase.js',

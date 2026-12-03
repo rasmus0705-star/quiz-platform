@@ -167,6 +167,8 @@
     .result-pts { font-family:var(--font-display); font-size:2.4rem; font-weight:800; color:var(--accent); line-height:1.1; margin-top:.2rem; }
     .result-sub { color:var(--muted); font-size:.9rem; margin-top:.2rem; }
     .result-explanation { max-width:42rem; margin:.8rem auto 0; padding:.8rem 1rem; border-radius:12px; background:var(--tint); color:var(--text); text-align:left; line-height:1.55; }
+    .result-source, .bank-source-footer { margin:.75rem auto 0; max-width:42rem; color:var(--muted); font-size:.72rem; line-height:1.5; text-align:left; }
+    .result-source a, .bank-source-footer a { color:var(--accent); text-decoration:underline; }
 
     /* ── Stop-liste ── */
     #stops-overlay { position:fixed; inset:0; z-index:600; background:var(--night); display:flex; flex-direction:column; transform:translateY(100%); visibility:hidden; }
@@ -372,6 +374,10 @@ const HEAT_EMOJI     = ['🥶', '❄️', '😐', '😊', '🔥', '🎯'];
 // ═════════ State ═════════
 const token = getTeamToken();
 let team = null, stops = [], subs = {};
+const sourceStorageKey = `jagten-kilder-${token}`;
+let seenSourceRefs = new Set();
+try { seenSourceRefs = new Set(JSON.parse(localStorage.getItem(sourceStorageKey) || '[]')); } catch (_) {}
+let sourceIndexPromise = null;
 let theme = jagtenTheme('standard'), words = jagtenWords(theme);
 let userLat = null, userLng = null, userAcc = null, lastFixAt = 0, heading = null;
 let map, userMarker, accCircle, targetCircle, routeLine, pinMarkers = {}, didFit = false, lastTargetId = null;
@@ -460,6 +466,7 @@ async function init() {
   theme = ap.theme; words = ap.words;
   document.title = team.quiz_title || 'GPS Jagten';
   applyWords();
+  void hydrateSourceFooter();
 
   if (team.server_now) clockSkew = Date.parse(team.server_now) - Date.now();
   opensAt  = team.quiz_opens_at  ? Date.parse(team.quiz_opens_at)  : null;
@@ -499,7 +506,7 @@ function applyWords() {
   $('stops-title').textContent = words.allLabel;
   $('welcome-emoji').textContent = theme.emoji;
   $('welcome-kicker').textContent = words.welcomeKicker;
-  $('map-attr').textContent = jagtenAttributionText();
+  renderSourceFooter();
   const rules = [
     ['📍', `Gå rundt til ${words.stopsDef} – opgaven åbner automatisk, når I er tæt nok på.`],
     ['🔋', 'Hold telefonen tændt og lad GPS være slået til.'],
@@ -510,6 +517,63 @@ function applyWords() {
   // Kort version på selve startskærmen – detaljerne ligger under "Sådan virker det"
   const chips = [['📍', `Gå til ${words.stopsDef}`], ['🔋', 'Hold GPS tændt'], ['☝️', 'Ét forsøg pr. opgave']];
   $('chips').innerHTML = chips.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('');
+}
+
+async function getSourceEntry(sourceRef) {
+  const match = /^qj:([a-z0-9-]+)$/i.exec(String(sourceRef || ''));
+  if (!match) return null;
+  if (!sourceIndexPromise) sourceIndexPromise = fetch('../quiz-jagten/bank-attribution.json')
+    .then(response => { if (!response.ok) throw new Error('Kildeoversigten kunne ikke hentes'); return response.json(); })
+    .catch(() => { sourceIndexPromise = null; return {}; });
+  const index = await sourceIndexPromise;
+  const id = match[1];
+  const sourceKey = index.byId?.[id];
+  return (sourceKey && index.sources?.[sourceKey]) || index.timeline?.[id] || null;
+}
+
+function safeSourceLink(url, label) {
+  try {
+    const parsed = new URL(url);
+    if (!['https:', 'http:'].includes(parsed.protocol)) return esc(label);
+    return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  } catch (_) { return esc(label); }
+}
+
+function sourceCitation(entry) {
+  if (!entry) return '';
+  if (entry.name === 'The Trivia API') {
+    const api = safeSourceLink(entry.url || 'https://the-trivia-api.com/', 'The Trivia API');
+    const license = safeSourceLink(entry.licenseUrl || 'https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0');
+    return `Nogle spørgsmål er oversat og bearbejdet fra ${api} under ${license}.`;
+  }
+  return entry.url ? safeSourceLink(entry.url, entry.text) : esc(entry.text);
+}
+
+function renderSourceFooter() {
+  const credits = sourceCreditsHtml();
+  const mapAttr = $('map-attr');
+  if (mapAttr) mapAttr.innerHTML = `${esc(jagtenAttributionText())}${credits ? `<div class="bank-source-footer">${credits}</div>` : ''}`;
+}
+
+const sourceCache = Object.create(null);
+function sourceCreditsHtml() {
+  return [...new Set([...seenSourceRefs])].map(ref => sourceCitation(sourceCache[ref])).filter(Boolean).join('<br>');
+}
+async function hydrateSourceFooter() {
+  await Promise.all([...seenSourceRefs].map(async ref => {
+    const entry = await getSourceEntry(ref);
+    if (entry) sourceCache[ref] = entry;
+  }));
+  renderSourceFooter();
+}
+async function rememberSource(sourceRef) {
+  const entry = await getSourceEntry(sourceRef);
+  if (!entry) return '';
+  sourceCache[sourceRef] = entry;
+  seenSourceRefs.add(sourceRef);
+  try { localStorage.setItem(sourceStorageKey, JSON.stringify([...seenSourceRefs])); } catch (_) {}
+  renderSourceFooter();
+  return sourceCitation(entry);
 }
 
 function toggleDesc() {
@@ -1099,8 +1163,9 @@ function miniConfetti() {
   }
 }
 
-function showResult(res) {
+async function showResult(res) {
   const { stop, act } = cur;
+  const citation = await rememberSource(res.source_ref);
   let cls, emoji, label, sub, pts = null;
   if (res.status === 'pending')        { cls = 'pending'; emoji = '📸'; label = 'Billede sendt'; sub = 'Afventer godkendelse fra quizmaster'; }
   else if (act.type === 'foto' && (act.approval === 'vis_kun' || act.approval === 'skjul')) { cls = 'correct'; emoji = '📸'; label = words.photoThanks; sub = act.approval === 'skjul' ? 'Kun arrangøren ser billedet' : 'Det vises på scoreboardet'; }
@@ -1115,6 +1180,7 @@ function showResult(res) {
       ${pts !== null ? '<div class="result-pts" id="rpts">+0</div>' : ''}
       <div class="result-sub">${esc(sub)}</div>
       ${res.explanation ? `<div class="result-explanation">${esc(res.explanation)}</div>` : ''}</div>
+      ${citation ? `<div class="result-source">${citation}</div>` : ''}
     ${next
       ? '<button class="send-btn" id="go">Næste opgave →</button>'
       : '<div class="result-sub" style="text-align:center;margin-bottom:.4rem">Tilbage til kortet om <span id="cd">3</span> sek…</div><button class="alt-btn" id="go">← Tilbage til kortet nu</button>'}`;
@@ -1156,7 +1222,7 @@ function openStops() {
         <div class="stop-meta">${s.activities.length} opgave${s.activities.length !== 1 ? 'r' : ''}${done ? ' · ✅ Besvaret' : ''}</div></div>
       ${d !== null && !done ? `<div class="stop-dist ${d <= s.radius_m ? 'near' : ''}">${fmtDist(d)}</div>` : ''}
     </div>`;
-  }).join('') + `<div class="stops-foot">${esc(jagtenAttributionText())}</div>`;
+  }).join('') + `<div class="stops-foot">${esc(jagtenAttributionText())}${sourceCreditsHtml() ? `<div class="bank-source-footer">${sourceCreditsHtml()}</div>` : ''}</div>`;
   $('stops-body').onclick = e => {
     const it = e.target.closest('.stop-item'); if (!it) return;
     const s = stops.find(x => x.id === it.dataset.id);

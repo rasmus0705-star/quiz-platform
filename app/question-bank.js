@@ -4,16 +4,20 @@
   if (root) root.QuestionBank = api;
 })(typeof globalThis !== 'undefined' ? globalThis : null, function () {
   let bankPromise;
+  // Sæt til false, hvis GPS Jagten senere ikke længere må bruge CC BY-NC-indhold.
+  // Indstillingen afklarer ikke psch.dk's vilkår; de skal undersøges særskilt før betalt brug.
+  const BANK_TILLAD_NC = true;
   const labels = { mc: 'Multiple choice', sandt_falsk: 'Sandt/falsk', fri: 'Fri tekst', timeline: 'årstal' };
   const categoryLabels = { historie: 'Historie', geografi: 'Geografi', natur: 'Natur', sport: 'Sport', underholdning: 'Underholdning', videnskab: 'Videnskab', sprog_kultur: 'Sprog & kultur', mad_drikke: 'Mad & drikke', blandet: 'Blandet' };
   const normalize = value => String(value ?? '').trim().toLocaleLowerCase('da-DK').replace(/\s+/g, ' ');
   const questionFor = item => item.kind === 'timeline' ? `Gæt årstallet: ${item.data.event}` : item.data.spoergsmaal;
+  const allowedByLicense = (item, allowNC = BANK_TILLAD_NC) => allowNC || item.data?.kilde?.license !== 'CC BY-NC 4.0';
   const load = () => {
     if (!bankPromise) bankPromise = Promise.all([
       fetch('../quiz-jagten/questions.json').then(response => { if (!response.ok) throw new Error('Spørgsmålene kunne ikke hentes.'); return response.json(); }),
       fetch('../quiz-jagten/timeline.json').then(response => { if (!response.ok) throw new Error('Tidslinjekortene kunne ikke hentes.'); return response.json(); }),
     ]).then(([questions, timeline]) => [
-      ...questions.filter(item => item.status === 'godkendt').map(data => ({ kind: 'question', id: data.id, data, category: categoryLabels[data.kategori] ?? data.kategori, level: Number(data.niveau), type: data.type, question: data.spoergsmaal })),
+      ...questions.filter(item => item.status === 'godkendt' && allowedByLicense({ data: item })).map(data => ({ kind: 'question', id: data.id, data, category: categoryLabels[data.kategori] ?? data.kategori, level: Number(data.niveau), type: data.type, question: data.spoergsmaal })),
       ...timeline.filter(data => data.status === 'live').map(data => ({ kind: 'timeline', id: data.id, data, category: data.category, level: Number(data.difficulty), type: 'timeline', question: questionFor({ kind: 'timeline', data }) })),
     ]).catch(error => { bankPromise = null; throw error; });
     return bankPromise;
@@ -107,5 +111,5 @@
       render(); dialog.showModal(); search.focus();
     }));
   }
-  return { load, open, convert, questionFor, normalize, typeName, shuffle };
+  return { load, open, convert, questionFor, normalize, typeName, shuffle, allowedByLicense, BANK_TILLAD_NC };
 });

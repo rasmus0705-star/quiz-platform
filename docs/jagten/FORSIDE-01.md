@@ -215,5 +215,5 @@ Skriv en linje i docs/jagten/CHANGELOG.md, og beskriv, hvordan jeg tester det ma
 - [x] J4 Kodeboksen
 - [x] J5 Spørgsmålsbanken i GPS-editoren
 - [x] J6 Forklaring efter svaret
-- [ ] J7 Kreditering og licens
+- [x] J7 Kreditering og licens
 - [ ] J8 Link fra Quizjagten
