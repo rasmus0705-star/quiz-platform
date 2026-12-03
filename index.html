@@ -1,648 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="da">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="description" content="Byg jeres eget GPS-løb på en eftermiddag: poster på kortet, quiz- og foto-opgaver, live scoreboard og diplomer. Til foreninger, events og teambuilding. Ingen app.">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GPS Jagten">
-  <meta property="og:title" content="GPS Jagten – byg jeres eget GPS-løb">
-  <meta property="og:description" content="Byg jeres eget GPS-løb på en eftermiddag: poster på kortet, quiz- og foto-opgaver, live scoreboard og diplomer. Til foreninger, events og teambuilding. Ingen app.">
-  <meta property="og:image" content="https://rasmus0705-star.github.io/quiz-platform/icons/og-image.png">
-  <meta property="og:url" content="https://rasmus0705-star.github.io/quiz-platform/">
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0d0f14">
-  <title>GPS Jagten – GPS-løb til foreninger, events og teambuilding</title>
-    <link rel="stylesheet" href="fonts/fonts.css">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --night:   #0d0f14;
-      --deep:    #13161e;
-      --panel:   #1a1e28;
-      --border:  rgba(255,255,255,.08);
-      --gold:    #e8c84a;
-      --gold-2:  #f0d97a;
-      --fog:     rgba(232,200,74,.12);
-      --text:    #f0eeea;
-      --muted:   rgba(240,238,234,.5);
-      --radius:  12px;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--night);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ── Nav ── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1.1rem 2rem;
-      background: rgba(13,15,20,.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800; font-size: 1.2rem;
-      color: var(--gold); letter-spacing: -.01em;
-    }
-    .nav-links { display: flex; align-items: center; gap: 1.75rem; }
-    .nav-links a {
-      color: var(--muted); text-decoration: none;
-      font-size: .88rem; font-weight: 500;
-      transition: color .15s;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .btn-login {
-      background: var(--gold); color: var(--night);
-      border: none; padding: .5rem 1.1rem; border-radius: 99px;
-      font-size: .85rem; font-weight: 700; cursor: pointer;
-      text-decoration: none; transition: background .15s;
-    }
-    .btn-login:hover { background: var(--gold-2); }
-
-    /* ── Hero ── */
-    .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center;
-      padding: 8rem 1.5rem 5rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Baggrundsgitter */
-    .hero::before {
-      content: '';
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(232,200,74,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(232,200,74,.06) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 40%, transparent 100%);
-    }
-
-    /* Glød */
-    .hero::after {
-      content: '';
-      position: absolute;
-      width: 600px; height: 600px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(232,200,74,.12) 0%, transparent 70%);
-      top: 50%; left: 50%;
-      transform: translate(-50%, -55%);
-      pointer-events: none;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: .5rem;
-      background: var(--fog); border: 1px solid rgba(232,200,74,.25);
-      color: var(--gold); font-size: .78rem; font-weight: 600;
-      padding: .35rem .85rem; border-radius: 99px;
-      margin-bottom: 2rem; position: relative; z-index: 1;
-    }
-    .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .4; transform: scale(.8); }
-    }
-
-    .hero-title {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(3.5rem, 12vw, 8rem);
-      font-weight: 800;
-      line-height: .95;
-      letter-spacing: -.03em;
-      position: relative; z-index: 1;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-title .line-gold { color: var(--gold); display: block; }
-    .hero-title .line-dim { color: rgba(240,238,234,.25); display: block; font-size: .55em; letter-spacing: .05em; font-weight: 700; margin-bottom: .15em; }
-
-    .hero-sub {
-      font-size: 1.05rem; color: var(--muted);
-      max-width: 480px; line-height: 1.65;
-      position: relative; z-index: 1;
-      margin-bottom: 2.5rem;
-    }
-
-    .hero-actions {
-      display: flex; gap: .75rem; flex-wrap: wrap;
-      justify-content: center; position: relative; z-index: 1;
-    }
-
-    .btn-primary {
-      background: var(--gold); color: var(--night);
-      border: none; padding: .85rem 1.75rem; border-radius: 99px;
-      font-size: .95rem; font-weight: 700; cursor: pointer;
-      text-decoration: none; transition: background .15s, transform .1s;
-    }
-    .btn-primary:hover { background: var(--gold-2); transform: translateY(-1px); }
-
-    .btn-ghost {
-      background: transparent; color: var(--text);
-      border: 1px solid var(--border); padding: .85rem 1.75rem;
-      border-radius: 99px; font-size: .95rem; font-weight: 600;
-      cursor: pointer; text-decoration: none;
-      transition: border-color .15s, transform .1s;
-    }
-    .btn-ghost:hover { border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
-
-    /* ── Scroll-pil ── */
-    .scroll-hint {
-      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: .4rem;
-      color: var(--muted); font-size: .72rem; z-index: 1;
-      animation: bounce 2.5s ease-in-out infinite;
-    }
-    .scroll-hint svg { opacity: .4; }
-    @keyframes bounce {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(6px); }
-    }
-
-    /* ── Sektioner ── */
-    section { padding: 5rem 1.5rem; }
-    .section-inner { max-width: 1000px; margin: 0 auto; }
-    .section-label {
-      font-size: .72rem; font-weight: 600; letter-spacing: .12em;
-      color: var(--gold); margin-bottom: 1rem;
-    }
-    .section-title {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
-      font-weight: 800; line-height: 1.1;
-      letter-spacing: -.02em; margin-bottom: 1rem;
-    }
-    .section-lead {
-      color: var(--muted); font-size: 1rem;
-      line-height: 1.65; max-width: 520px;
-    }
-
-    /* ── Produkter ── */
-    .products {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
-      background: var(--border); border-radius: var(--radius);
-      overflow: hidden; margin-top: 3rem;
-    }
-    .product {
-      background: var(--deep); padding: 2.5rem;
-      position: relative; overflow: hidden;
-    }
-    .product::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    }
-    .product.gps::before { background: var(--gold); }
-    .product.escape::before { background: #7c6fff; opacity: .7; }
-
-    .product-icon { font-size: 2.2rem; margin-bottom: 1.25rem; }
-    .product-label {
-      font-size: .7rem; font-weight: 600; letter-spacing: .1em;
-      color: var(--muted); margin-bottom: .4rem;
-    }
-    .product-label.coming { color: #7c6fff; opacity: .7; }
-    .product-name {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.5rem; font-weight: 800;
-      margin-bottom: .75rem; letter-spacing: -.01em;
-    }
-    .product-desc { color: var(--muted); font-size: .9rem; line-height: 1.6; }
-
-    .product-features {
-      list-style: none; margin-top: 1.5rem;
-      display: flex; flex-direction: column; gap: .5rem;
-    }
-    .product-features li {
-      font-size: .83rem; color: var(--muted);
-      display: flex; align-items: center; gap: .6rem;
-    }
-    .product-features li::before {
-      content: ''; width: 5px; height: 5px; border-radius: 50%;
-      background: var(--gold); flex-shrink: 0;
-    }
-    .product.escape .product-features li::before { background: #7c6fff; opacity: .7; }
-
-    .coming-badge {
-      display: inline-block; margin-top: 1.5rem;
-      background: rgba(124,111,255,.15); border: 1px solid rgba(124,111,255,.3);
-      color: #a89fff; font-size: .72rem; font-weight: 600;
-      padding: .3rem .75rem; border-radius: 99px;
-    }
-
-    /* ── Sådan virker det ── */
-    .how { background: var(--deep); }
-    .steps {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 1px; background: var(--border);
-      border-radius: var(--radius); overflow: hidden;
-      margin-top: 3rem;
-    }
-    .step {
-      background: var(--panel); padding: 1.75rem 1.5rem;
-    }
-    .step-num {
-      font-family: 'Syne', sans-serif;
-      font-size: 2.5rem; font-weight: 800;
-      color: var(--gold); opacity: .25;
-      line-height: 1; margin-bottom: 1rem;
-    }
-    .step-title {
-      font-weight: 700; font-size: .95rem;
-      margin-bottom: .5rem;
-    }
-    .step-desc { color: var(--muted); font-size: .82rem; line-height: 1.55; }
-
-    /* ── Features ── */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px; background: var(--border);
-      border-radius: var(--radius); overflow: hidden;
-      margin-top: 3rem;
-    }
-    .feature {
-      background: var(--deep); padding: 1.75rem;
-    }
-    .feature-icon { font-size: 1.5rem; margin-bottom: .85rem; }
-    .feature-title { font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
-    .feature-desc { color: var(--muted); font-size: .8rem; line-height: 1.55; }
-
-    /* ── Kontakt ── */
-    .contact { text-align: center; }
-    .contact-box {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; padding: 3.5rem 2rem;
-      max-width: 560px; margin: 3rem auto 0;
-      position: relative; overflow: hidden;
-    }
-    .contact-box::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--fog), transparent);
-      pointer-events: none;
-    }
-    .contact-box h3 {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.6rem; font-weight: 800;
-      margin-bottom: .75rem; position: relative;
-    }
-    .contact-box p {
-      color: var(--muted); font-size: .9rem;
-      line-height: 1.6; margin-bottom: 2rem; position: relative;
-    }
-    .contact-mail {
-      display: inline-flex; align-items: center; gap: .5rem;
-      color: var(--gold); font-weight: 600; font-size: 1rem;
-      text-decoration: none; position: relative;
-    }
-    .contact-mail:hover { color: var(--gold-2); }
-
-    /* ── Login-sektion ── */
-    .login-section {
-      background: var(--deep);
-      border-top: 1px solid var(--border);
-      text-align: center; padding: 3rem 1.5rem;
-    }
-    .login-section p { color: var(--muted); font-size: .88rem; margin-bottom: 1rem; }
-
-    /* ── Footer ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem; text-align: center;
-      color: var(--muted); font-size: .78rem;
-    }
-    footer .logo { font-family: 'Syne', sans-serif; font-weight: 800; color: var(--gold); font-size: .95rem; }
-
-    /* ── Responsiv ── */
-    @media (max-width: 760px) {
-      nav { padding: 1rem; }
-      .nav-links { display: none; }
-      .products { grid-template-columns: 1fr; }
-      .steps { grid-template-columns: 1fr 1fr; }
-      .features-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 500px) {
-      .steps { grid-template-columns: 1fr; }
-      .features-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="description" content="Gratis quiz til tv og mobil, og GPS-løb med poster i byen. Ingen app.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jagten">
+  <meta property="og:title" content="Jagten – quiz og GPS-løb på dansk">
+  <meta property="og:description" content="Gratis quiz til tv og mobil, og GPS-løb med poster i byen. Ingen app.">
+  <meta property="og:url" content="https://rasmus0705-star.github.io/quiz-platform/">
+  <link rel="canonical" href="https://rasmus0705-star.github.io/quiz-platform/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/forside.css">
+  <title>Jagten – quiz og GPS-løb på dansk</title>
 </head>
 <body>
-
-<!-- Nav -->
-<nav>
-  <div class="nav-logo">GPS Jagten</div>
-  <div class="nav-links">
-    <a href="#produkter">Produkter</a>
-    <a href="#hvordan">Sådan virker det</a>
-    <a href="#paavej">På vej</a>
-    <a href="bestil.html">Bestil</a>
-    <a href="hjaelp.html">Hjælp</a>
-    <a href="#kontakt">Kontakt</a>
-
-  </div>
-</nav>
-
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-eyebrow">
-    <span></span> GPS-løb · Foto-jagt · Live scoreboard
-  </div>
-  <h1 class="hero-title">
-    <span class="line-dim">Velkommen til</span>
-    <span class="line-gold">GPS Jagten</span>
-  </h1>
-  <p class="hero-sub">
-    Byg jeres eget GPS-løb på en eftermiddag. Deltagerne går rundt i byen eller naturen med mobilen,
-    finder posterne og løser opgaver undervejs — mens I følger med på et live scoreboard.
-    Ingen app, ingen udstyr, og I bygger det hele selv.
-  </p>
-  <div class="hero-actions">
-    <a href="bestil.html" class="btn-primary">Bestil login</a>
-    <a href="#hvordan" class="btn-ghost">Se hvordan det virker</a>
-  </div>
-  <div class="scroll-hint">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M12 5v14M5 12l7 7 7-7"/>
-    </svg>
-  </div>
-</section>
-
-<!-- Produkter -->
-<section id="produkter">
-  <div class="section-inner">
-    <div class="section-label">Hvad kan I lave?</div>
-    <h2 class="section-title">Ét værktøj.<br>Mange slags løb.</h2>
-    <p class="section-lead">Opgaverne, stilen og ordene følger den type løb, I laver. Vælg et tema, så skifter farver, skrifttype og tekster hos deltagerne — fra "næste stop" til "næste spor".</p>
-
-    <div class="products">
-      <div class="product gps">
-        <div class="product-icon">🗺️</div>
-        <div class="product-label">Klar til brug</div>
-        <div class="product-name">GPS-løbet</div>
-        <p class="product-desc">Hold bevæger sig rundt i det virkelige landskab. Opgaven åbner af sig selv, når de er fremme ved posten, og pointene lander på scoreboardet med det samme.</p>
-        <ul class="product-features">
-          <li>Poster sættes på kortet med et klik</li>
-          <li>Multiple choice, tekst, tal, foto og info-poster</li>
-          <li>Kompas og varm/kold-måler viser vej</li>
-          <li>Fri eller låst rækkefølge</li>
-          <li>Nødkode, hvis GPS'en driller</li>
-          <li>Syv stilarter: klassisk, skattejagt, jul, krimi, byvandring, natur, firma</li>
-        </ul>
+  <a class="skip-link" href="#indhold">Gå til indhold</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">J</span>Jagten</a>
+    <nav class="main-nav" aria-label="Hovedmenu">
+      <a href="quiz-jagten/">Quiz</a><a href="gps.html">GPS-løb</a><a href="#begge">Begge dele</a><a href="hjaelp.html#begge-dele">Hjælp</a>
+    </nav>
+    <form class="nav-join" data-code-form>
+      <label for="nav-code">Har du en kode?</label>
+      <input id="nav-code" name="code" maxlength="4" minlength="4" autocomplete="one-time-code" aria-label="Quizkode på fire tegn" placeholder="ABCD">
+      <button class="button button-small" type="submit">Deltag</button>
+    </form>
+    <a class="login-link" href="app/login.html">Log ind</a>
+    <button class="mobile-code" type="button" data-open-code aria-haspopup="dialog">Kode</button>
+  </header>
+  <main id="indhold">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot dot-quiz"></span> Gratis · Ingen app · <span data-total>1.702</span> spørgsmål</p>
+        <h1 id="hero-title">Quiz i stuen.<span>Jagt i byen.</span></h1>
+        <p class="lead">Saml selskabet om en quiz på tv'et, eller send holdene rundt i byen med mobilen. Vælg det ene, det andet – eller begge dele.</p>
+        <div class="hero-actions"><a class="button" href="quiz-jagten/">Start et spil</a><a class="button button-outline" href="app/login.html">Byg et GPS-løb</a></div>
+        <p class="hero-both">Eller begge? <a href="#begge">Se hvordan I kombinerer dem ↓</a></p>
       </div>
-      <div class="product gps">
-        <div class="product-icon">📸</div>
-        <div class="product-label">Klar til brug</div>
-        <div class="product-name">Foto-jagten</div>
-        <p class="product-desc">Opgaver uden rigtige svar. "Genskab et kendt maleri" eller "få hele holdet til at svæve". I giver point efter, hvor godt det er løst, og billederne bliver dagens bedste minde.</p>
-        <ul class="product-features">
-          <li>I bedømmer hvert billede fra 0 til fuld score</li>
-          <li>Fotovæg på scoreboardet med alle holdenes bud</li>
-          <li>Eller bare "bevis at I var her" med fuldt point</li>
-          <li>Billeder kan holdes private, hvis I vil</li>
-          <li>Kan blandes med almindelige quizopgaver</li>
-        </ul>
+      <div class="hero-film" data-film>
+        <video class="film" autoplay muted loop playsinline preload="metadata" poster="assets/jagten-forside.jpg" aria-label="Quiz på tv og GPS-løb i byen">
+          <source src="assets/jagten-forside.mp4" type="video/mp4">
+        </video>
+        <img class="film-poster-image" src="assets/jagten-forside.jpg" alt="" hidden>
+        <div class="film-placeholder" aria-hidden="true"><span>Quiz i stuen.<b>Jagt i byen.</b></span></div>
+        <button class="film-toggle" type="button" aria-label="Afspil film" aria-pressed="false" data-film-toggle>▶</button>
+        <span class="film-muted" aria-hidden="true">Lyd fra</span>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- Sådan virker det -->
-<section id="hvordan" class="how">
-  <div class="section-inner">
-    <div class="section-label">Processen</div>
-    <h2 class="section-title">Fra idé til oplevelse<br>på få minutter.</h2>
-    <p class="section-lead">Ingen teknisk viden nødvendig. I bygger løbet i browseren og deler det med et link eller en QR-kode.</p>
+    <section class="choose wrap" aria-labelledby="choose-title">
+      <div class="section-heading"><p class="eyebrow">To spil · én fælles bank</p><h2 id="choose-title">Vælg det ene, det andet – <em>eller begge</em></h2><p>Brug dem hver for sig, eller kombinér dem til en hel dag.</p></div>
+      <div class="doors">
+        <article class="door door-quiz">
+          <div class="door-art quiz-art" aria-hidden="true"><div class="mini-tv"><b>Hvilket år fik Danmark sin første grundlov?</b><div><i>▲ 1814</i><i>◆ 1849 ✓</i><i>● 1864</i><i>■ 1901</i></div></div><div class="mini-phone">A<br>B<br>C<br>D</div></div>
+          <div class="door-body"><p class="eyebrow"><span class="dot dot-quiz"></span> Inde · spil med det samme</p><h3>Quizjagten</h3><p>Quiz på tv'et, hvor alle svarer på deres egen mobil. Eller spil alene og to sammen.</p>
+            <div class="mode-list">
+              <a href="quiz-jagten/"><span class="mode-icon">▣</span><span><b>Live-quiz</b><small>På storskærm</small></span><span class="chevron">›</span></a>
+              <a href="quiz-jagten/"><span class="mode-icon">≡</span><span><b>Tidslinjen <i class="new">NY</i></b><small>Gæt årstallet</small></span><span class="chevron">›</span></a>
+              <a href="quiz-jagten/"><span class="mode-icon">◉</span><span><b>Alene</b><small>Træning og survival</small></span><span class="chevron">›</span></a>
+              <a href="quiz-jagten/"><span class="mode-icon">⇄</span><span><b>To spillere</b><small>Duel eller udfordr en ven</small></span><span class="chevron">›</span></a>
+              <a href="quiz-jagten/"><span class="mode-icon">✎</span><span><b>Lav din egen quiz</b><small>Til skole eller fest</small></span><span class="chevron">›</span></a>
+              <a href="quiz-jagten/"><span class="mode-icon">♫</span><span><b>Læs op</b><small>Uden ekstra skærme</small></span><span class="chevron">›</span></a>
+            </div>
+            <div class="door-actions"><a class="button" href="quiz-jagten/">Start et spil</a><a class="text-link" href="quiz-jagten/">☀ Dagens quiz</a><span class="door-note">Uden login</span></div>
+          </div>
+        </article>
+        <div class="plus-marker" aria-hidden="true"><span>+</span><i></i></div>
+        <article class="door door-gps">
+          <div class="door-art gps-art" aria-hidden="true"><svg viewBox="0 0 640 220" role="presentation"><defs><pattern id="grid" width="120" height="88" patternUnits="userSpaceOnUse"><rect width="120" height="88" fill="#141922"/><rect x="8" y="8" width="48" height="30" rx="5" fill="#1c222d"/><rect x="64" y="8" width="48" height="30" rx="5" fill="#1c222d"/><rect x="8" y="46" width="104" height="32" rx="5" fill="#1c222d"/></pattern></defs><rect width="640" height="220" fill="url(#grid)"/><path d="M0 74h640M0 160h640M110 0v220M260 0v220M400 0v220M540 0v220" stroke="#2a313d" stroke-width="10"/><path d="M25 195h85V74h150v86h145V74h145" fill="none" stroke="#e8c84a" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/><g fill="#e8c84a" stroke="#0d0f14" stroke-width="4"><circle cx="110" cy="110" r="11"/><circle cx="260" cy="74" r="11"/><circle cx="400" cy="160" r="11"/><circle cx="545" cy="74" r="11"/></g><circle cx="260" cy="138" r="9" fill="#4a9eff" stroke="white" stroke-width="3"/></svg><span class="map-label">NÆSTE STOP <b>Den gamle mølle · 6 m</b></span></div>
+          <div class="door-body"><p class="eyebrow"><span class="dot dot-gps"></span> Ude · lav et løb</p><h3>GPS Jagten</h3><p>Sæt poster på kortet. Holdene går rundt med mobilen, og opgaven åbner, når de står ved posten.</p>
+            <div class="mode-list feature-list"><div><span class="mode-icon">⌖</span><span><b>Poster med et klik</b><small>Direkte på kortet</small></span></div><div><span class="mode-icon">🏆</span><span><b>Live scoreboard</b><small>Og afsløring til sidst</small></span></div><div><span class="mode-icon">▤</span><span><b>Foto-jagt</b><small>Opgaver uden facit</small></span></div><a href="gps.html#banken"><span class="mode-icon">▦</span><span><b>Spørgsmål fra banken <i class="new">NY</i></b><small>Fyld posterne med et klik</small></span><span class="chevron">›</span></a><div><span class="mode-icon">◇</span><span><b>Nødkode</b><small>Hvis GPS'en driller</small></span></div><div><span class="mode-icon">◎</span><span><b>Syv stilarter</b><small>Fra skattejagt til byvandring</small></span></div></div>
+            <div class="door-actions"><a class="button" href="app/login.html">Byg et GPS-løb</a><a class="text-link" href="gps.html#hvordan">Sådan virker det</a><span class="door-note">Gratis login i opstarten</span></div>
+          </div>
+        </article>
+      </div>
+      <p class="mobile-or" aria-hidden="true">ELLER</p>
+    </section>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-title">Bestil login</div>
-        <p class="step-desc">Udfyld en kort formular. Vi opretter jeres adgang og sender et link og en kode. Gratis i opstartsperioden.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-title">Byg dit forløb</div>
-        <p class="step-desc">Start fra en skabelon eller fra bunden. Sæt poster på kortet, tilføj opgaver, og opret hold. En guide viser vej hele vejen.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-title">Del med holdene</div>
-        <p class="step-desc">Prøv løbet som testhold først. Print derefter QR-koder, eller send et link til hvert hold. Deltagerne åbner det bare på mobilen.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-title">Følg med, og kår vinderen</div>
-        <p class="step-desc">Se holdene på et live-kort, og følg scoreboardet. Til sidst afslører I vinderen med et podie — bagefter henter I resultater og printer diplomer.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    <section class="both wrap" id="begge" aria-labelledby="both-title">
+      <div class="both-copy"><p class="eyebrow">Begge dele</p><h2 id="both-title">Brug dem sammen.</h2><p>Start med et GPS-løb i byen, og slut af med en quiz på tv'et – til firmadagen, jubilæet eller sommerfesten. Spørgsmålene kommer fra samme bank.</p><a class="text-link" href="hjaelp.html#begge-dele">Sådan kombinerer I dem →</a></div>
+      <div class="both-details"><ol class="day-flow"><li><span>🗺️</span><small>Eftermiddag</small><b>GPS-løb i byen</b></li><li><span>🏆</span><small>Bagefter</small><b>Vinderen afsløres</b></li><li><span>📺</span><small>Aften</small><b>Quiz på tv'et</b></li></ol><div class="chips" aria-label="Emner i spørgsmålsbanken"><span>Historie <b data-category="Historie">253</b></span><span>Videnskab <b data-category="Videnskab">232</b></span><span>Geografi <b data-category="Geografi">227</b></span><span>Underholdning <b data-category="Underholdning">218</b></span><span>Sprog og kultur <b data-category="Sprog & kultur">187</b></span><span>Natur <b data-category="Natur">184</b></span><span>Mad og drikke <b data-category="Mad & drikke">169</b></span><span>Sport <b data-category="Sport">155</b></span><span>Blandet <b data-category="Blandet">77</b></span><span class="timeline-chip">Tidslinjekort <b data-timeline>37</b></span></div><p class="source-note">Nogle spørgsmål er fra psch.dk og The Trivia API.</p></div>
+    </section>
 
-<!-- Features -->
-<section>
-  <div class="section-inner">
-    <div class="section-label">Funktioner</div>
-    <h2 class="section-title">Alt hvad I skal bruge<br>på selve dagen.</h2>
-    <p class="section-lead">Tingene, der afgør, om et løb bliver en god dag eller en lang dag.</p>
-
-    <div class="features-grid">
-      <div class="feature">
-        <div class="feature-icon">📍</div>
-        <div class="feature-title">Opgaven åbner af sig selv</div>
-        <p class="feature-desc">Holdet skal stå ved posten, før opgaven kan løses. Et kompas og en varm/kold-måler viser vejen derhen.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🆘</div>
-        <div class="feature-title">Nødkode til GPS-bøvl</div>
-        <p class="feature-desc">Driller signalet, giver I holdet en kode over telefonen, så de kan komme videre. Ingen dag bliver ødelagt af en dårlig GPS.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🗺️</div>
-        <div class="feature-title">Live-kort over holdene</div>
-        <p class="feature-desc">Se hvor alle hold er lige nu. Hold, der ikke er set længe, markeres, så I kan nå at hjælpe dem.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🏆</div>
-        <div class="feature-title">Afsløring til sidst</div>
-        <p class="feature-desc">Skjul placeringerne undervejs, og afslør vinderen med et podie på storskærmen. Spændingen holder hele vejen.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">📊</div>
-        <div class="feature-title">Scoreboard til storskærm</div>
-        <p class="feature-desc">Point, tid og fremdrift opdateres undervejs, med en ticker der fortæller, når nogen overhaler.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">📱</div>
-        <div class="feature-title">Ingen app</div>
-        <p class="feature-desc">Deltagerne åbner et link på mobilen. Ingen download, ingen oprettelse, ingen kode at huske.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">📶</div>
-        <div class="feature-title">Tåler dårlig dækning</div>
-        <p class="feature-desc">Svar og billeder sendes automatisk igen, når signalet er tilbage. Intet går tabt i skoven.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">⏱️</div>
-        <div class="feature-title">Planlagt start og slut</div>
-        <p class="feature-desc">Sæt et tidsrum, så åbner løbet selv. Deltagerne ser en nedtælling, indtil I går i gang.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🖨️</div>
-        <div class="feature-title">QR-koder og tjekliste</div>
-        <p class="feature-desc">Print hold-koder, nødkoder og en tjekliste til dagen. Alt på papir, hvis teknikken svigter.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🎓</div>
-        <div class="feature-title">Diplomer og resultater</div>
-        <p class="feature-desc">Print diplomer til holdene, og hent alle svar som regneark. Perfekt til præmieoverrækkelsen.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">♻️</div>
-        <div class="feature-title">Brug løbet igen</div>
-        <p class="feature-desc">Kopiér løbet til næste år, eller start en ny runde samme dag, så næste hold kan prøve.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🔒</div>
-        <div class="feature-title">Data slettes af sig selv</div>
-        <p class="feature-desc">Deltagernes svar, billeder og positioner slettes automatisk 90 dage efter løbet — eller med det samme, hvis I beder om det.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- På vej -->
-<section id="paavej" class="how">
-  <div class="section-inner">
-    <div class="section-label">På tegnebrættet</div>
-    <h2 class="section-title">Mysterier, låse<br>og lukkede rum.</h2>
-    <p class="section-lead">Det næste, vi bygger. Det er ikke klar endnu, og vi lover ingen dato — men det er dét, der ligger forrest.</p>
-
-    <div class="features-grid">
-      <div class="feature">
-        <div class="feature-icon">🔐</div>
-        <div class="feature-title">Escape room i det fri</div>
-        <p class="feature-desc">Hver post giver en brik: et ciffer, et bogstav eller et spor. Til sidst skal holdet sætte koden sammen og låse den sidste gåde op. Kan køres udendørs eller inde i et lokale uden GPS.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🕵️</div>
-        <div class="feature-title">Mordgåden</div>
-        <p class="feature-desc">Et mysterium udfolder sig, mens holdet går. Vidneforklaringer ved hver post, mistænkte der kan udelukkes, og en anklage til sidst. Krimi-stilen er der allerede — historien kommer.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">💬</div>
-        <div class="feature-title">Løb uden rigtige svar</div>
-        <p class="feature-desc">Til teambuilding, hvor pointene er lige meget. Hver post giver et dilemma eller et spørgsmål, holdet skal tale om undervejs. Ingen vinder, bare bedre snak.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🔢</div>
-        <div class="feature-title">Deltag med kode</div>
-        <p class="feature-desc">I stedet for et link til hvert hold: én kode, I råber op, og alle taster den på mobilen. Nemmere, når der står 60 mennesker på en plads.</p>
-      </div>
-    </div>
-
-    <p class="section-lead" style="margin-top:2.5rem;">
-      Har I en idé til et løb, vi burde kunne? <a href="mailto:rasmus0705@gmail.com" style="color:var(--gold);">Skriv til os</a> — vi bygger det, folk faktisk har brug for.
-    </p>
-  </div>
-</section>
-
-<!-- Kontakt -->
-<section id="kontakt" class="contact">
-  <div class="section-inner">
-    <div class="section-label">Kom i gang</div>
-    <h2 class="section-title">Klar til jagten?</h2>
-    <p class="section-lead">Gratis i opstartsperioden. I forpligter jer ikke til noget ved at bestille.</p>
-    <div class="contact-box">
-      <h3>Bestil dit login</h3>
-      <p>Fortæl os om dit arrangement — hvornår, hvor mange deltagere og hvilken type forløb du forestiller dig. Vi vender tilbage inden for én hverdag.</p>
-      <a href="bestil.html" class="btn-primary" style="display:inline-block;margin:.2rem 0 1rem;">Bestil login →</a>
-      <p style="margin-bottom:.6rem;">Eller skriv direkte til os:</p>
-      <a href="mailto:rasmus0705@gmail.com" class="contact-mail">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="2" y="4" width="20" height="16" rx="2"/>
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-        </svg>
-        rasmus0705@gmail.com
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Login -->
-<div class="login-section" id="login">
-  <p style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.4rem;">Er du allerede kunde?</p>
-  <p>Indtast din email og vi finder dit login-link.</p>
-
-  <div style="display:flex;gap:.5rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap;">
-    <input type="email" id="login-email" placeholder="din@email.dk"
-      style="padding:.7rem 1.1rem;border-radius:99px;border:1px solid var(--border);
-      background:var(--panel);color:var(--text);font-size:.9rem;width:260px;outline:none;"
-      onkeydown="if(event.key==='Enter')findLogin()">
-    <button onclick="findLogin()" class="btn-primary" style="padding:.7rem 1.4rem;">
-      Find mit login
-    </button>
-  </div>
-
-  <div id="login-result" style="margin-top:1.25rem;min-height:1.5rem;font-size:.88rem;"></div>
-</div>
-
-<!-- Footer -->
-<footer>
-  <div class="logo">GPS Jagten</div>
-  <div style="margin-top:.5rem;">GPS-quiz · Danmark · <a href="mailto:rasmus0705@gmail.com" style="color:inherit;">rasmus0705@gmail.com</a> · <a href="privatliv.html" style="color:inherit;">Privatlivspolitik</a> · <a href="vilkaar.html" style="color:inherit;">Vilkår</a> · <a href="hjaelp.html" style="color:inherit;">Hjælp</a> · <a href="bestil.html" style="color:inherit;">Bestil</a></div>
-</footer>
-
-<script src="vendor/supabase.js"></script>
-<script src="js/config.js"></script>
-<script>
-const { createClient } = supabase
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON)
-
-async function findLogin() {
-  const email = document.getElementById('login-email').value.trim()
-  const result = document.getElementById('login-result')
-  result.textContent = ''
-
-  const note = (text, color) => { const sp = document.createElement('span'); sp.style.color = color; sp.textContent = text; result.appendChild(sp); return sp }
-
-  if (!email || !email.includes('@')) { note('Indtast venligst en gyldig email.', '#f87171'); return }
-  note('Søger…', 'var(--muted)')
-
-  const { data, error } = await sb.schema('quiz').rpc('find_login', { p_email: email })
-  result.textContent = ''
-
-  if (error || !data || !data.length) {
-    const sp = note('Vi kunne ikke finde en konto med den email. ', 'var(--muted)')
-    const a = document.createElement('a'); a.href = '#kontakt'; a.style.color = 'var(--gold)'; a.textContent = 'Kontakt os'
-    sp.appendChild(a); sp.appendChild(document.createTextNode(' hvis du mener det er en fejl.'))
-    return
-  }
-
-  const c = data[0]
-  const loginUrl = new URL('app/login.html?c=' + encodeURIComponent(c.customer_id), location.href).href
-  note('Vi fandt din konto – velkommen, ' + c.customer_name + '!', '#86efac')
-  result.appendChild(document.createElement('br'))
-  const btn = document.createElement('a')
-  btn.href = loginUrl; btn.className = 'btn-primary'; btn.textContent = 'Gå til login →'
-  btn.style.cssText = 'display:inline-block;margin-top:.75rem;font-size:.85rem;padding:.6rem 1.25rem;'
-  result.appendChild(btn)
-}
-</script>
+    <section class="fits wrap" aria-labelledby="fits-title"><p class="eyebrow">Et spil til jeres dag</p><h2 id="fits-title">Hvad passer til jer?</h2><div class="fit-grid"><a href="quiz-jagten/" class="fit-card"><span>🎉</span><b>Fest eller familieaften</b><p>Live-quiz eller Tidslinjen på tv'et.</p><i class="tag tag-quiz">Quizjagten</i></a><a href="quiz-jagten/" class="fit-card"><span>☕</span><b>Alene eller to</b><p>Dagens quiz, træning eller duel.</p><i class="tag tag-quiz">Quizjagten</i></a><a href="gps.html" class="fit-card"><span>🏃</span><b>Forening, skole eller byvandring</b><p>GPS-løb med hold og scoreboard.</p><i class="tag tag-gps">GPS Jagten</i></a><a href="#begge" class="fit-card"><span>🎯</span><b>Firmadag eller jubilæum</b><p>Løb om dagen, quiz på tv'et om aftenen.</p><span><i class="tag tag-gps">GPS Jagten</i><i class="tag tag-quiz">Quizjagten</i></span></a></div></section>
+  </main>
+  <footer class="footer"><div class="footer-inner"><a class="footer-brand" href="index.html">Jagten</a><div><b>Quizjagten</b><a href="quiz-jagten/">Spil quiz</a><a href="quiz-jagten/">Dagens quiz</a></div><div><b>GPS Jagten</b><a href="gps.html">Om GPS-løb</a><a href="app/login.html">Byg et GPS-løb</a></div><div><b>Om</b><a href="hjaelp.html#begge-dele">Hjælp</a><a href="privatliv.html">Privatliv</a><a href="vilkaar.html">Vilkår</a></div><p class="footer-source">Spørgsmål fra Quizjagtens fælles bank. Nogle spørgsmål er fra psch.dk og The Trivia API (CC BY-NC 4.0).</p></div></footer>
+  <dialog class="code-sheet" data-code-sheet aria-labelledby="code-title"><form method="dialog" class="sheet-close"><button type="submit" aria-label="Luk">×</button></form><h2 id="code-title">Deltag i en quiz</h2><label for="mobile-code">Skriv quizkoden på fire tegn</label><form data-code-form><input id="mobile-code" maxlength="4" minlength="4" autocomplete="one-time-code" aria-label="Quizkode på fire tegn" placeholder="ABCD"><button class="button" type="submit">Deltag</button></form><button class="text-link" type="button" data-scan>Scan QR-kode</button><p class="code-message" data-code-message role="status"></p></dialog>
+  <script src="js/forside.js" defer></script>
 </body>
 </html>

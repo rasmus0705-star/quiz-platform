@@ -9,6 +9,8 @@ const CACHE = 'jagten-v7';
 const FILES = [
   'index.html',
   'gps.html',
+  'js/forside.js',
+  'css/forside.css',
   'privatliv.html',
   'hjaelp.html',
   'tjekliste.html',

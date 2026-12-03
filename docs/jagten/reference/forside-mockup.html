@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jagten · fælles forside – forslag</title>
+<style>
+@font-face{font-family:"Syne";font-weight:800;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{
+  --nat:#0d0f14;--tavle:#161a22;--tavle2:#232834;--papir:#f0eeea;
+  --daemp:rgba(240,238,234,.72);--daemp2:rgba(240,238,234,.50);
+  --guld:#e8c84a;--ok:#2BC573;--gron:#3ddc97;
+  --border:rgba(255,255,255,.09);--fog:rgba(232,200,74,.12);
+  --a:#e5484d;--b:#3e8ee8;--c:#f2b632;--d:#2fb67c;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --disp:"Syne","Inter",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06070a;color:var(--papir);font-family:var(--font);font-size:17px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-family:var(--disp);font-weight:800;letter-spacing:-.02em}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- dokument ---------- */
+.doc{max-width:1560px;margin:0 auto;padding:36px 40px 100px}
+.doc>header .wm{font:800 34px/1 var(--disp);color:var(--guld);letter-spacing:-.025em}
+.doc>header p{color:var(--daemp);max-width:980px;margin-top:10px;font-size:15.5px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{font-size:13px;border:1px solid var(--border);padding:6px 12px;border-radius:999px;background:var(--tavle)}
+section.s{margin-top:64px}
+.s>h2{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--guld)}
+.s>h3{font:700 26px var(--font);margin-top:4px}
+.s>p{color:var(--daemp);font-size:15px;max-width:1040px;margin-top:6px}
+ul.why{margin:14px 0 0 18px;color:var(--daemp);font-size:14.5px;max-width:1040px}
+ul.why li{margin:4px 0}
+ul.why b{color:var(--papir)}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:22px}
+.lbl{font-size:12px;color:var(--daemp2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.frame{border:1px solid #242835;border-radius:18px;overflow:hidden;background:var(--nat);position:relative}
+.fit{transform-origin:0 0}
+table.cmp{border-collapse:collapse;margin-top:22px;font-size:15px;min-width:900px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--border);padding:12px 16px;text-align:left;vertical-align:top}
+table.cmp th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--daemp2);font-weight:700}
+table.cmp td:first-child{color:var(--daemp)}
+table.cmp .win{color:var(--guld);font-weight:700}
+
+/* ---------- fælles komponenter ---------- */
+.wordmark{font:800 30px/1 var(--disp);color:var(--guld);letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.wordmark i{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--guld);display:grid;place-items:center}
+.wordmark i b{transform:rotate(45deg);font:800 17px/1 var(--font);color:var(--nat)}
+.eyebrow{font:700 13px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--guld)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font:700 16px var(--font);padding:14px 24px;border:1px solid var(--border);background:var(--tavle2);color:var(--papir);white-space:nowrap}
+.btn.p{background:var(--guld);border-color:var(--guld);color:var(--nat)}
+.btn.ghost{background:transparent}
+.btn.block{display:flex;width:100%}
+.card{background:var(--tavle);border:1px solid var(--border);border-radius:24px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px;font:600 14px var(--font);background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--papir)}
+.chip small{font:600 13px var(--font);color:var(--daemp2);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--fog);border-color:rgba(232,200,74,.45)}
+.new{display:inline-block;background:var(--guld);color:var(--nat);font:800 10.5px/1 var(--font);letter-spacing:.1em;padding:4px 7px;border-radius:6px;vertical-align:middle}
+.tag{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--font);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--border);color:var(--daemp)}
+.tag.qj::before,.tag.gps::before{content:"";width:8px;height:8px;border-radius:50%}
+.tag.qj::before{background:var(--b)}
+.tag.gps::before{background:var(--gron)}
+
+/* ---------- siden (forslag A) ---------- */
+.site{width:1440px;background:var(--nat);position:relative;overflow:hidden}
+.site::before{content:"";position:absolute;left:-200px;top:-260px;width:1100px;height:800px;background:radial-gradient(closest-side,rgba(232,200,74,.10),transparent);pointer-events:none}
+.nav{height:78px;padding:0 56px;display:flex;align-items:center;gap:40px;border-bottom:1px solid var(--border);position:relative}
+.nav .links{display:flex;gap:30px;font:600 15.5px var(--font);color:var(--daemp)}
+.nav .links b{color:var(--papir);font-weight:600}
+.nav .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+.nav .btn{padding:10px 18px;font-size:15px}
+
+.hero{display:grid;grid-template-columns:1fr 450px;gap:72px;align-items:center;padding:58px 56px 44px;position:relative}
+.hero h1{font:800 86px/.98 var(--disp);letter-spacing:-.035em;margin-top:16px}
+.hero h1 span{color:var(--guld);display:block}
+.hero .lead{font-size:21px;color:var(--daemp);max-width:640px;margin-top:22px}
+.code{padding:28px 30px}
+.code h4{font:700 23px var(--font)}
+.code p{font-size:15px;color:var(--daemp);margin-top:4px}
+.kboxes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 14px}
+.kboxes span{height:84px;border-radius:16px;background:var(--nat);border:2px solid var(--tavle2);display:grid;place-items:center;font:800 40px var(--disp);color:var(--daemp2)}
+.kboxes span.f{border-color:var(--guld)}
+.code .or{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:14.5px;color:var(--daemp)}
+.code .or a{margin-left:auto;font-weight:700;color:var(--papir);display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:0 56px}
+.door{overflow:hidden;display:flex;flex-direction:column}
+.vis{height:232px;position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.door .body{padding:26px 32px 30px;display:flex;flex-direction:column;flex:1}
+.door h2{font:800 46px/1 var(--disp);letter-spacing:-.03em;margin-top:10px}
+.door .one{font-size:18.5px;color:var(--daemp);margin-top:12px;max-width:560px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.mode{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--border)}
+.mode .ic{width:38px;height:38px;border-radius:11px;background:var(--fog);color:var(--guld);display:grid;place-items:center;flex:none}
+.mode b{display:block;font:700 16px var(--font)}
+.mode small{display:block;font-size:13.5px;color:var(--daemp2);margin-top:1px}
+.mode .go{margin-left:auto;color:var(--daemp2);font-size:20px}
+.feat .mode{background:transparent;border-color:transparent;padding:6px 4px}
+.feat .mode .ic{background:rgba(61,220,151,.12);color:var(--gron)}
+.door .cta{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:24px}
+.door .cta .meta{margin-left:auto;font-size:14px;color:var(--daemp2)}
+
+/* dør 1: tv og telefon */
+.vis.qj{background:radial-gradient(70% 90% at 30% 20%,rgba(62,142,232,.16),transparent),#10131a}
+.tv{position:absolute;left:44px;top:26px;width:400px;height:226px;border-radius:16px;background:#0b0d12;border:7px solid #262b36;padding:18px 20px}
+.tv q{display:block;quotes:none;font:800 19px/1.2 var(--disp);letter-spacing:-.01em;max-width:300px}
+.tv .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tile{height:38px;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 10px;font:700 15px var(--font);color:#fff}
+.tile i{font-style:normal;width:20px;height:20px;border-radius:5px;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:12px}
+.ta{background:var(--a)}.tb{background:var(--b)}.tc{background:#c9931c}.td{background:var(--d)}
+.tv .timer{position:absolute;right:16px;top:14px;font:800 15px var(--font);color:var(--guld)}
+.ph{position:absolute;width:132px;height:250px;border-radius:24px;background:#262b36;padding:7px}
+.ph .scr{width:100%;height:100%;border-radius:18px;background:var(--nat);padding:28px 9px 9px;display:flex;flex-direction:column;gap:7px}
+.ph .scr .tile{height:auto;flex:1;justify-content:center;font-size:20px;padding:0}
+.vis .who{position:absolute;right:28px;bottom:22px;display:flex;gap:6px}
+.vis .who span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid #10131a}
+
+/* dør 2: kort og telefon */
+.vis.gps{background:#10141a}
+.vis.gps svg.map{position:absolute;inset:0;width:100%;height:100%}
+.nx{position:absolute;right:30px;top:30px;width:290px;padding:14px 16px;border-radius:16px;background:rgba(13,15,20,.92);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nx small{display:block;font:700 10.5px var(--font);letter-spacing:.14em;color:var(--daemp2)}
+.nx b{display:block;font:800 17px var(--disp);margin-top:2px}
+.nx .d{font:800 26px/1.1 var(--disp);color:var(--gron);margin-top:2px}
+.nx .h{font:700 13px var(--font);margin-top:2px}
+.nx .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}
+.nx .bar i{display:block;height:100%;width:88%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:3px}
+
+/* spørgsmålsbanken */
+.bank{margin:28px 56px 0;padding:34px 38px;display:grid;grid-template-columns:480px 1fr;gap:48px;align-items:center;background:linear-gradient(120deg,rgba(232,200,74,.09),transparent 55%),var(--tavle)}
+.bank h3{font:800 38px/1.05 var(--disp);letter-spacing:-.025em;margin-top:10px}
+.bank p{font-size:17px;color:var(--daemp);margin-top:12px}
+.bank .links{display:flex;gap:20px;margin-top:18px;font:700 15.5px var(--font)}
+.bank .links a{color:var(--guld)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.bank .src{font-size:13px;color:var(--daemp2);margin-top:16px}
+
+/* hvad passer */
+.fit-sec{padding:56px 56px 0}
+.fit-sec h3{font:800 34px var(--disp);letter-spacing:-.02em}
+.sits{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+.sit{padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;min-height:210px}
+.sit .em{font-size:30px}
+.sit b{font:700 19px var(--font)}
+.sit p{font-size:15.5px;color:var(--daemp)}
+.sit .tag{margin-top:auto;align-self:flex-start}
+
+.foot{margin-top:56px;padding:40px 56px 44px;border-top:1px solid var(--border);display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:40px;font-size:15px;color:var(--daemp)}
+.foot h5{font:700 13px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--papir);margin-bottom:10px}
+.foot li{list-style:none;margin:6px 0}
+.foot .cred{grid-column:1/-1;font-size:13px;color:var(--daemp2);border-top:1px solid var(--border);padding-top:18px}
+
+
+/* ---------- video i toppen og kode i menuen ---------- */
+.navcode2{display:flex;align-items:center;gap:10px;font:600 15px var(--font);color:var(--daemp)}
+.navcode2 .kf{width:118px;height:42px;border-radius:12px;border:2px solid var(--tavle2);background:var(--nat);display:flex;align-items:center;justify-content:center;font:800 18px var(--disp);letter-spacing:.35em;color:var(--daemp2)}
+.navcode2 .btn{padding:10px 16px;font-size:15px}
+.hero.hv{grid-template-columns:1fr 720px;gap:48px;padding:46px 56px 40px}
+.hero.hv h1{font-size:58px}
+.hero.hv .lead{font-size:20px}
+.hero.hv .ctas{display:flex;gap:12px;margin-top:26px}
+.video{position:relative;height:405px;border-radius:22px;overflow:hidden;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.vframe{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.vl{position:relative;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#2a2614,#0d0f14 80%)}
+.vr{position:relative;overflow:hidden;background:#10141a}
+.vr svg.map{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.vt{position:absolute;left:28px;top:24px;font:800 30px/1 var(--disp);letter-spacing:-.02em;z-index:2}
+.vt.g{color:var(--guld)}
+.vdiv{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(232,200,74,.6)}
+.vcap{position:absolute;left:0;right:0;bottom:0;padding:34px 0 18px;text-align:center;font:600 17px var(--font);color:var(--daemp);background:linear-gradient(transparent,#0d0f14 70%)}
+.vtag{position:absolute;right:14px;top:16px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(13,15,20,.78);border:1px solid var(--border);font:700 13px var(--font);color:var(--daemp)}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08);z-index:3}
+.vbar i{display:block;height:100%;width:38%;background:var(--guld)}
+.vph{position:absolute;width:150px;height:300px;border-radius:24px;background:#262b36;padding:7px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.vph .s{width:100%;height:100%;border-radius:18px;background:#0d0f14;padding:30px 10px 10px;display:flex;flex-direction:column;gap:6px;font-family:var(--font)}
+.vph .s small{font:700 8px var(--font);letter-spacing:.12em;color:var(--daemp2)}
+.vph .s b{font:800 12px/1.25 var(--disp);margin-bottom:4px}
+.vph .s span{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:8px;background:#1a1e28;border:1px solid var(--border);font:600 11px var(--font)}
+.vph .s span i{font-style:normal;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:8px;font-weight:800}
+.vph .s span.ok{border-color:#22c55e;background:rgba(34,197,94,.16)}
+.mvideo{position:relative;margin:20px 18px 0;height:199px;border-radius:18px;overflow:hidden;border:1px solid var(--border)}
+.mvideo .vt{font-size:15px;left:12px;top:12px}
+.mvideo .vcap{font-size:11.5px;padding:18px 0 9px}
+.mvideo .vtag{right:6px;top:8px;font-size:10px;padding:3px 6px}
+.mk{padding:8px 14px;font-size:14px}
+.sheetwrap{position:absolute;inset:0;background:rgba(5,6,10,.62);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 30px;border-radius:26px 26px 0 0;background:var(--tavle);border-top:1px solid var(--border)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--tavle2);margin:0 auto 18px}
+.sheet h4{font:700 22px var(--font)}
+.sheet p{font-size:14.5px;color:var(--daemp);margin-top:4px}
+.sheet .or{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:14px;color:var(--daemp)}
+.sheet .or a{margin-left:auto;font-weight:700;color:var(--papir)}
+
+
+/* ---------- tre valg: det ene, det andet eller begge ---------- */
+.choose{padding:10px 56px 22px;display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+.choose h3{font:800 36px var(--disp);letter-spacing:-.02em}
+.choose h3 em{font-style:normal;color:var(--guld)}
+.choose p{font-size:17px;color:var(--daemp)}
+.doors{position:relative}
+.plusbadge{position:absolute;left:50%;bottom:-42px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:var(--guld);color:var(--nat);display:grid;place-items:center;font:800 34px/1 var(--font);box-shadow:0 0 0 8px var(--nat);z-index:2}
+.day{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.day .st{flex:1;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.day .st small{display:block;font:700 12px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--daemp2)}
+.day .st b{display:block;font:700 17px var(--font);margin-top:2px}
+.day .st .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;flex:none}
+.day .arrow{color:var(--guld);font:800 22px var(--font)}
+.bank .chips .chip{font-size:13.5px;padding:6px 12px}
+.sit .tags{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.sit .tags .tag{margin-top:0}
+.hero .or3{margin-top:14px;font:600 15px var(--font);color:var(--daemp)}
+.hero .or3 a{color:var(--guld);font-weight:700}
+.mchoose{padding:30px 18px 0;position:relative}
+.mchoose h3{font:800 26px/1.1 var(--disp);letter-spacing:-.02em}
+.mchoose h3 em{font-style:normal;color:var(--guld)}
+.mchoose p{font-size:15px;color:var(--daemp);margin-top:6px}
+.mor{position:relative;text-align:center;margin:14px 0 -4px;font:800 13px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--guld)}
+.mbank .day{flex-direction:column;align-items:stretch;gap:8px;margin:14px 0 16px}
+.mbank .day .arrow{display:none}
+.mbank .day .st{padding:10px 12px}
+
+/* ---------- mobil ---------- */
+.mob{width:390px;background:var(--nat);position:relative;overflow:hidden}
+.mob::before{content:"";position:absolute;left:-160px;top:-180px;width:600px;height:460px;background:radial-gradient(closest-side,rgba(232,200,74,.11),transparent)}
+.mnav{height:62px;padding:0 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);position:relative}
+.mnav .wordmark{font-size:24px}.mnav .wordmark i{width:24px;height:24px}.mnav .wordmark i b{font-size:14px}
+.mnav .btn{margin-left:auto;padding:8px 14px;font-size:14px}
+.mnav .menu{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);display:grid;place-items:center}
+.mhero{padding:28px 18px 0;position:relative}
+.mhero h1{font:800 34px/1.02 var(--disp);letter-spacing:-.035em;margin-top:12px}
+.mhero h1 span{color:var(--guld);display:block}
+.mhero .lead{font-size:16.5px;color:var(--daemp);margin-top:14px}
+.mob .code{margin:22px 18px 0;padding:22px 20px}
+.mob .kboxes{gap:9px;margin:16px 0 12px}
+.mob .kboxes span{height:66px;font-size:32px;border-radius:14px}
+.mob .code .or{font-size:13.5px}
+.mdoor{margin:18px 18px 0;overflow:hidden}
+.mdoor .vis{height:150px}
+.mdoor .body{padding:20px 20px 22px}
+.mdoor h2{font:800 30px/1 var(--disp);letter-spacing:-.03em;margin-top:8px}
+.mdoor .one{font-size:16px;color:var(--daemp);margin-top:8px}
+.mdoor .modes{grid-template-columns:1fr;gap:8px;margin-top:16px}
+.mdoor .mode{padding:9px 12px}
+.mdoor .mode .ic{width:34px;height:34px}
+.mdoor .cta{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.mdoor .cta .meta{text-align:center;font-size:13.5px;color:var(--daemp2)}
+.mbank{margin:18px 18px 0;padding:24px 20px}
+.mbank h3{font:800 28px/1.05 var(--disp);letter-spacing:-.025em;margin-top:8px}
+.mbank p{font-size:15.5px;color:var(--daemp);margin:10px 0 16px}
+.mbank .chips{gap:8px}
+.mbank .chip{font-size:13.5px;padding:6px 12px}
+.msits{padding:34px 18px 0}
+.msits h3{font:800 26px var(--disp);letter-spacing:-.02em}
+.msits .sits{grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.msits .sit{padding:16px 14px;min-height:0;gap:6px}
+.msits .sit .em{font-size:24px}
+.msits .sit b{font-size:15.5px}
+.msits .sit p{font-size:13.5px}
+.msits .sit .tag{font-size:10.5px;padding:4px 8px;margin-top:6px}
+.mfoot{margin-top:34px;padding:24px 18px 30px;border-top:1px solid var(--border);font-size:13.5px;color:var(--daemp2)}
+
+/* ---------- alternativ B og C ---------- */
+.alt{width:1440px;height:900px;background:var(--nat);position:relative;overflow:hidden}
+.alt .nav{position:relative}
+.bhero{display:grid;grid-template-columns:1fr 450px;gap:72px;align-items:center;padding:52px 56px 30px}
+.bhero h1{font:800 70px/.98 var(--disp);letter-spacing:-.035em;margin-top:14px}
+.bhero h1 span{display:block;color:var(--daemp2)}
+.bgroups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 56px}
+.bgroups .card{padding:20px 22px}
+.bgroups h5{font:700 13px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--daemp2);margin-bottom:12px}
+.bgroups .mode{margin-top:8px}
+.bband{position:absolute;left:56px;right:56px;bottom:30px;height:118px;border-radius:22px;background:linear-gradient(90deg,rgba(61,220,151,.14),rgba(232,200,74,.10));border:1px solid var(--border);display:flex;align-items:center;gap:26px;padding:0 30px}
+.bband b{font:800 28px var(--disp);letter-spacing:-.02em}
+.bband p{font-size:16px;color:var(--daemp)}
+.bband .btn{margin-left:auto}
+.navcode{display:flex;align-items:center;gap:10px;margin-left:auto;font:600 15px var(--font);color:var(--daemp)}
+.navcode .kf{width:150px;height:42px;border-radius:12px;border:2px solid var(--tavle2);display:flex;align-items:center;padding:0 14px;font:800 18px var(--disp);letter-spacing:.3em;color:var(--daemp2)}
+.navcode .btn{padding:10px 16px;font-size:15px}
+.chero{padding:52px 56px 0;text-align:center}
+.chero h1{font:800 80px/1 var(--disp);letter-spacing:-.035em}
+.chero p{font-size:20px;color:var(--daemp);margin-top:14px}
+.ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:40px 56px 0}
+.ctile{padding:0;overflow:hidden;display:flex;flex-direction:column;height:520px}
+.ctile .pic{height:200px;display:grid;place-items:center;font-size:84px;border-bottom:1px solid var(--border)}
+.ctile .in{padding:22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ctile h4{font:800 30px var(--disp);letter-spacing:-.02em}
+.ctile p{font-size:15.5px;color:var(--daemp)}
+.ctile ul{list-style:none;margin-top:4px}
+.ctile li{padding:8px 0;border-top:1px solid var(--border);font:600 15.5px var(--font);display:flex}
+.ctile li::after{content:"›";margin-left:auto;color:var(--daemp2)}
+.ctile .tag{margin-top:auto;align-self:flex-start}
+
+/* ---------- GPS-editorens modal (lyst tema som editoren) ---------- */
+.ed{width:1200px;height:800px;background:#f5f7fa;position:relative;overflow:hidden;font-family:var(--font);color:#1a1f36}
+.ed .behind{position:absolute;inset:0;padding:0}
+.ed .eh{height:60px;background:#fff;border-bottom:1px solid #e4e8f0;display:flex;align-items:center;padding:0 24px;font:700 15px var(--font);gap:18px}
+.ed .eh .t{font:800 16px var(--disp)}
+.ed .steps{display:flex;gap:6px;padding:12px 16px;background:#fff;border-bottom:1px solid #e4e8f0}
+.ed .st{border:1.5px solid #e4e8f0;border-radius:99px;padding:6px 14px;font:600 14px var(--font);color:#8a94a6}
+.ed .st.on{color:#6c63ff;border-color:#6c63ff;background:#eeedff}
+.ed .dim{position:absolute;inset:0;background:rgba(15,21,48,.45)}
+.modal{position:absolute;left:110px;top:56px;width:980px;height:690px;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(15,21,48,.35);display:flex;flex-direction:column;overflow:hidden}
+.modal .mh{padding:20px 26px 16px;border-bottom:1px solid #e4e8f0;display:flex;align-items:flex-start;gap:16px}
+.modal .mh h4{font:800 22px var(--disp);letter-spacing:-.01em}
+.modal .mh p{font-size:14.5px;color:#4a5568;margin-top:3px}
+.modal .mh .x{margin-left:auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#8a94a6;font-size:20px}
+.modal .flt{padding:16px 26px;border-bottom:1px solid #e4e8f0;display:flex;flex-direction:column;gap:12px}
+.modal .srch{height:44px;border:1.5px solid #e4e8f0;border-radius:10px;display:flex;align-items:center;padding:0 14px;color:#8a94a6;font-size:15px}
+.modal .fr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.modal .fr>b{font:700 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#8a94a6;width:64px}
+.lc{border:1.5px solid #e4e8f0;border-radius:99px;padding:5px 12px;font:600 13.5px var(--font);color:#4a5568;background:#fff}
+.lc.on{border-color:#6c63ff;background:#eeedff;color:#4b43d6}
+.lc small{color:#8a94a6;font-weight:600;margin-left:4px}
+.qlist{flex:1;overflow:hidden;padding:8px 26px}
+.qr{display:flex;align-items:center;gap:14px;padding:13px 14px;border:1.5px solid #e4e8f0;border-radius:12px;margin-top:8px}
+.qr.on{border-color:#c9c4ff;background:#fbfbff}
+.qr .cb{width:22px;height:22px;border-radius:6px;border:2px solid #c5cbd8;flex:none;display:grid;place-items:center;color:#fff;font:800 14px var(--font)}
+.qr.on .cb{background:#6c63ff;border-color:#6c63ff}
+.qr .q{font:600 16px var(--font)}
+.qr .m{font-size:13.5px;color:#8a94a6;margin-top:2px}
+.qr .m b{color:#166534;font-weight:700}
+.qr .ty{margin-left:auto;font:700 12px var(--font);padding:4px 9px;border-radius:7px;background:#f1f3f8;color:#4a5568;white-space:nowrap}
+.modal .mf{padding:16px 26px;border-top:1px solid #e4e8f0;display:flex;align-items:center;gap:12px}
+.modal .mf .n{font:700 15px var(--font)}
+.modal .mf .pts{display:flex;align-items:center;gap:8px;font-size:14px;color:#4a5568;margin-left:14px}
+.modal .mf .pts span{border:1.5px solid #e4e8f0;border-radius:8px;padding:5px 10px;font-weight:700;color:#1a1f36}
+.eb{border-radius:10px;padding:11px 16px;font:700 14.5px var(--font);border:1.5px solid #e4e8f0;background:#fff;color:#1a1f36;white-space:nowrap}
+.eb.p{background:#6c63ff;border-color:#6c63ff;color:#fff;box-shadow:rgba(108,99,255,.28) 0 4px 14px}
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+  <div class="wm">Jagten · fælles forside</div>
+  <p>Forslag til én forside for Quizjagten og GPS Jagten. Forsiden skal give overblik: hvad kan man her, og hvor skal jeg trykke? Quizjagten bliver ved med at være sin egen app, så man stadig kan spille uden at se noget om GPS. Tallene er de rigtige fra <code>questions.json</code> og <code>timeline.json</code> (3. december 2026).</p>
+  <nav class="toc"><a href="#a">A · To døre og film (anbefalet)</a><a href="#am">A · mobil</a><a href="#bc">B og C · alternativer</a><a href="#cmp">Sammenligning</a><a href="#d">Broen: spørgsmål i GPS-editoren</a></nav>
+</header>
+
+<!-- ===================== A desktop ===================== -->
+<section class="s" id="a">
+  <h2>Forslag A · anbefalet</h2>
+  <h3>To døre og en film øverst</h3>
+  <p>Fælles navn "Jagten" øverst. Filmen viser med det samme, hvad det drejer sig om: quiz på tv'et og jagt i byen med det samme spørgsmål. Koden er flyttet op i menuen som et lille felt, fordi de fleste deltagere kommer ind via QR-koden. Under filmen står de to produkter side om side som to døre, og spørgsmålsbanken forbinder dem.</p>
+  <ul class="why">
+    <li><b>Overblik på 5 sekunder:</b> filmen viser begge spil, og dørene viser, hvor man trykker.</li><li><b>Koden fylder ikke mere end nødvendigt:</b> et felt i menuen på computer og knappen "Kode" på mobil, som åbner et lille ark.</li>
+    <li><b>Tre valg står tydeligt:</b> Quizjagten, GPS Jagten eller begge dele. Det siges i menuen ("Quiz · GPS-løb · Begge dele"), i teksten under overskriften, i overskriften over dørene, med et plus mellem dørene og i kortet "Brug dem sammen".</li><li><b>Begge navne bevares.</b> Quizjagten og GPS Jagten er hvert sit produkt under samme tag.</li>
+    <li><b>Spillerne kommer hurtigt i gang.</b> Hver spilform på døren linker direkte ind i spillet, uden en ekstra forside imellem.</li>
+    <li><b>Arrangører finder GPS uden at scrolle.</b> Døren står ved siden af Quizjagten og ikke nederst på siden.</li>
+  </ul>
+  <div class="row"><div class="frame fitbox" data-w="1440"><div class="fit">
+  <div class="site">
+    <div class="nav">
+      <div class="wordmark"><i><b>?</b></i>Jagten</div>
+      <div class="links"><b>Quiz</b><span>GPS-løb</span><span>Begge dele</span><span>Hjælp</span></div>
+      <div class="right"><div class="navcode2">Har du en kode?<span class="kf">····</span><span class="btn p">Deltag</span></div><span class="btn ghost">Log ind</span></div>
+    </div>
+    <div class="hero hv">
+      <div>
+        <div class="eyebrow">Gratis · Ingen app · 1.702 spørgsmål</div>
+        <h1>Quiz i stuen.<span>Jagt i byen.</span></h1>
+        <p class="lead">Saml selskabet om en quiz på tv'et, eller send holdene rundt i byen med mobilen. Vælg det ene, det andet – eller begge dele.</p>
+        <div class="ctas"><span class="btn p">Start et spil</span><span class="btn">Byg et GPS-løb</span></div>
+        <p class="or3">Eller begge? <a>Se hvordan I kombinerer dem ↓</a></p>
+      </div>
+      <div class="video"><div class="vframe">
+          <div class="vl"><b class="vt">Quiz i stuen.</b>
+            <div class="tv" style="left:24px;top:96px;width:300px;height:180px;padding:12px 14px;border-width:6px"><q style="font-size:15px;max-width:250px">Hvilket år fik Danmark sin første grundlov?</q>
+              <div class="tiles" style="gap:6px;margin-top:10px"><div class="tile ta" style="height:30px;font-size:12px">▲ 1814</div><div class="tile tb" style="height:30px;font-size:12px;box-shadow:inset 0 0 0 2px #fff">◆ 1849 ✓</div><div class="tile tc" style="height:30px;font-size:12px">● 1864</div><div class="tile td" style="height:30px;font-size:12px">■ 1901</div></div></div>
+            <div style="position:absolute;left:50px;top:302px;width:250px;height:12px;border-radius:6px;background:#232834"></div></div>
+          <div class="vr"><svg class="map" viewBox="60 0 332 374" preserveAspectRatio="xMidYMid slice"><rect width="664" height="374" fill="url(#blk)"/><path d="M0 88 H664 M0 174 H664 M0 260 H664 M120 0 V374 M240 0 V374 M380 0 V374" stroke="#2a313d" stroke-width="12"/><g fill="#e8c84a" stroke="#0d0f14" stroke-width="3"><circle cx="120" cy="120" r="8"/><circle cx="240" cy="88" r="8"/><circle cx="380" cy="230" r="8"/></g></svg>
+            <b class="vt g">Jagt i byen.</b>
+            <div class="vph" style="left:105px;top:76px"><div class="s"><small>RÅDHUSPLADSEN</small><b>Hvilket år fik Danmark sin første grundlov?</b><span><i>A</i>1814</span><span class="ok"><i>B</i>1849</span><span><i>C</i>1864</span><span><i>D</i>1901</span></div></div></div>
+          <div class="vdiv"></div>
+          <p class="vcap">Samme spørgsmål – to måder at spille.</p>
+        </div>
+        <span class="vtag" title="Uden lyd">🔇</span><div class="vbar"><i></i></div>
+      </div>
+    </div>
+
+    <div class="choose"><h3>Vælg det ene, det andet – <em>eller begge</em></h3><p>Brug dem hver for sig, eller kombinér dem til en hel dag.</p></div>
+    <div class="doors">
+      <span class="plusbadge">+</span>
+      <!-- Dør 1 -->
+      <div class="card door">
+        <div class="vis qj">
+          <div class="tv"><span class="timer num">14</span><q>Hvilket år fik Danmark sin første grundlov?</q>
+            <div class="tiles"><div class="tile ta"><i>A</i>1814</div><div class="tile tb"><i>B</i>1849</div><div class="tile tc"><i>C</i>1864</div><div class="tile td"><i>D</i>1901</div></div></div>
+          <div class="ph" style="left:478px;top:26px;transform:rotate(6deg)"><div class="scr"><div class="tile ta">A</div><div class="tile tb">B</div><div class="tile tc">C</div><div class="tile td">D</div></div></div>
+                  </div>
+        <div class="body">
+          <div class="eyebrow">Inde · spil med det samme</div>
+          <h2>Quizjagten</h2>
+          <p class="one">Quiz på tv'et, hvor alle svarer på deres egen mobil. Eller spil alene og to sammen.</p>
+          <div class="modes">
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span><div><b>Live-quiz</b><small>På storskærm</small></div><span class="go">›</span></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M7 8v8M12 6v12M17 9v6"/></svg></span><div><b>Tidslinjen <span class="new">NY</span></b><small>Gæt årstallet</small></div><span class="go">›</span></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><div><b>Alene</b><small>Træning og survival</small></div><span class="go">›</span></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></span><div><b>To spillere</b><small>Duel eller udfordr en ven</small></div><span class="go">›</span></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><div><b>Lav din egen quiz</b><small>Til skole eller fest</small></div><span class="go">›</span></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></span><div><b>Læs op</b><small>Uden ekstra skærme</small></div><span class="go">›</span></div>
+          </div>
+          <div class="cta"><span class="btn p">Start et spil</span><span class="btn">☀ Dagens quiz</span><span class="meta">Uden login</span></div>
+        </div>
+      </div>
+      <!-- Dør 2 -->
+      <div class="card door">
+        <div class="vis gps">
+          <svg class="map" viewBox="0 0 664 232" preserveAspectRatio="xMidYMid slice">
+            <defs><pattern id="blk" width="120" height="86" patternUnits="userSpaceOnUse"><rect width="120" height="86" fill="#141922"/><rect x="10" y="10" width="44" height="30" rx="5" fill="#1c222d"/><rect x="62" y="10" width="48" height="30" rx="5" fill="#1c222d"/><rect x="10" y="48" width="100" height="28" rx="5" fill="#1c222d"/></pattern></defs>
+            <rect width="664" height="232" fill="url(#blk)"/>
+            <rect x="250" y="96" width="120" height="76" rx="14" fill="#173025"/><circle cx="276" cy="122" r="11" fill="#1f4632"/><circle cx="306" cy="146" r="13" fill="#1f4632"/><circle cx="342" cy="118" r="10" fill="#1f4632"/>
+            <path d="M0 88 H664 M0 174 H664 M120 0 V232 M240 0 V232 M380 0 V232" stroke="#2a313d" stroke-width="12"/>
+            <path d="M30 210 H120 V88 H240 V174 H380 V88 H520" fill="none" stroke="#e8c84a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 11" opacity=".9"/>
+            <path d="M30 210 H120 V88 H240 V140" fill="none" stroke="#e8c84a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#e8c84a" stroke="#0d0f14" stroke-width="3"><circle cx="120" cy="120" r="11"/><circle cx="240" cy="88" r="11"/><circle cx="380" cy="150" r="11"/><circle cx="520" cy="88" r="11"/></g>
+            <circle cx="240" cy="140" r="20" fill="rgba(74,158,255,.18)"/><circle cx="240" cy="140" r="8" fill="#4a9eff" stroke="#fff" stroke-width="3"/>
+          </svg>
+          <div class="nx"><small>NÆSTE STOP</small><b>Den gamle mølle</b><div class="d num">6 m</div><div class="h">🔥 Brændende varmt</div><div class="bar"><i></i></div></div>
+        </div>
+        <div class="body">
+          <div class="eyebrow">Ude · lav et løb</div>
+          <h2>GPS Jagten</h2>
+          <p class="one">Sæt poster på kortet. Holdene går rundt med mobilen, og opgaven åbner, når de står ved posten.</p>
+          <div class="modes feat">
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Poster med et klik</b><small>Direkte på kortet</small></div></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></span><div><b>Live scoreboard</b><small>Og afsløring til sidst</small></div></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg></span><div><b>Foto-jagt</b><small>Opgaver uden facit</small></div></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M9 10v9"/></svg></span><div><b>Spørgsmål fra banken <span class="new">NY</span></b><small>Fyld posterne med et klik</small></div></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span><div><b>Nødkode</b><small>Hvis GPS'en driller</small></div></div>
+            <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg></span><div><b>Syv stilarter</b><small>Fra skattejagt til byvandring</small></div></div>
+          </div>
+          <div class="cta"><span class="btn p">Byg et GPS-løb</span><span class="btn">Sådan virker det</span><span class="meta">Gratis login i opstarten</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card bank">
+      <div>
+        <div class="eyebrow">Begge dele</div>
+        <h3>Brug dem sammen.</h3>
+        <p>Start med et GPS-løb i byen, og slut af med en quiz på tv'et – til firmadagen, jubilæet eller sommerfesten. Spørgsmålene kommer fra samme bank.</p>
+        <div class="links"><a>Sådan kombinerer I dem →</a></div>
+      </div>
+      <div>
+        <div class="day">
+          <div class="st"><span class="ic" style="background:rgba(61,220,151,.14)">🗺️</span><div><small>Eftermiddag</small><b>GPS-løb i byen</b></div></div>
+          <span class="arrow">→</span>
+          <div class="st"><span class="ic" style="background:rgba(232,200,74,.14)">🏆</span><div><small>Bagefter</small><b>Vinderen afsløres</b></div></div>
+          <span class="arrow">→</span>
+          <div class="st"><span class="ic" style="background:rgba(62,142,232,.16)">📺</span><div><small>Aften</small><b>Quiz på tv'et</b></div></div>
+        </div>
+        <div class="chips">
+          <span class="chip">Historie <small>253</small></span><span class="chip">Videnskab <small>232</small></span><span class="chip">Geografi <small>227</small></span>
+          <span class="chip">Underholdning <small>218</small></span><span class="chip">Sprog og kultur <small>187</small></span><span class="chip">Natur <small>184</small></span>
+          <span class="chip">Mad og drikke <small>169</small></span><span class="chip">Sport <small>155</small></span><span class="chip">Blandet <small>77</small></span>
+        </div>
+        <div class="src">Samme spørgsmålsbank: 1.702 spørgsmål i 9 emner og 37 tidslinjekort. Nogle spørgsmål er fra psch.dk og The Trivia API.</div>
+      </div>
+    </div>
+
+    <div class="fit-sec">
+      <h3>Hvad passer til jer?</h3>
+      <div class="sits">
+        <div class="card sit"><span class="em">🎉</span><b>Fest eller familieaften</b><p>Live-quiz eller Tidslinjen på tv'et. Alle svarer på mobilen.</p><span class="tag qj">Quizjagten</span></div>
+        <div class="card sit"><span class="em">☕</span><b>Alene eller to</b><p>Dagens quiz, træning, survival eller en duel på én telefon.</p><span class="tag qj">Quizjagten</span></div>
+        <div class="card sit"><span class="em">🏃</span><b>Forening, skole eller byvandring</b><p>Et GPS-løb med poster, hold og live scoreboard.</p><span class="tag gps">GPS Jagten</span></div>
+        <div class="card sit"><span class="em">🎯</span><b>Firmadag eller jubilæum</b><p>Begge dele: GPS-løb om eftermiddagen, quiz på tv'et om aftenen.</p><span class="tags"><span class="tag gps">GPS Jagten</span><span class="tag qj">Quizjagten</span></span></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div><div class="wordmark" style="font-size:24px"><i style="width:24px;height:24px"><b style="font-size:14px">?</b></i>Jagten</div><p style="margin-top:12px;max-width:300px">Quiz og GPS-løb på dansk. Gratis og uden app.</p></div>
+      <div><h5>Quizjagten</h5><ul><li>Start et spil</li><li>Sådan spiller du</li><li>Hent app</li><li>Kilder</li></ul></div>
+      <div><h5>GPS Jagten</h5><ul><li>Om GPS-løb</li><li>Log ind</li><li>Bestil login</li><li>Tjekliste til dagen</li></ul></div>
+      <div><h5>Om</h5><ul><li>Hjælp</li><li>Privatliv</li><li>Vilkår</li><li>Kontakt</li></ul></div>
+      <div class="cred">Nogle spørgsmål er oversat og bearbejdet fra The Trivia API under CC BY-NC 4.0. Spørgsmål er hentet fra psch.dk – Trivia Quizdatabase.</div>
+    </div>
+  </div>
+  </div></div></div>
+</section>
+
+<!-- ===================== A mobil ===================== -->
+<section class="s" id="am">
+  <h2>Forslag A · mobil</h2>
+  <h3>Filmen under overskriften, koden i menuen</h3>
+  <p>På mobilen står filmen lige under overskriften. Knappen "Kode" i menuen åbner et ark med de fire felter og QR-scanneren. Dørene står under hinanden, og hver spilform er en hel række, så den er let at ramme med tommelfingeren.</p>
+  <div class="row">
+  <div><div class="lbl">Første skærm · 390 × 844</div><div class="frame" style="width:392px;height:846px"><div class="mob" id="mob1"></div></div></div>
+  <div><div class="lbl">Tryk på "Kode" · 390 × 844</div><div class="frame" style="width:392px;height:846px"><div class="mob" id="mob2"></div><div class="sheetwrap"><div class="sheet"><div class="grab"></div><h4>Har du en kode?</h4><p>Skriv de fire tegn fra storskærmen.</p><div class="kboxes" style="gap:9px;margin:16px 0 12px"><span class="f" style="height:66px;font-size:32px;border-radius:14px"></span><span style="height:66px;border-radius:14px"></span><span style="height:66px;border-radius:14px"></span><span style="height:66px;border-radius:14px"></span></div><span class="btn p block">Deltag</span><div class="or">Skal du på GPS-løb?<a>📷 Scan QR-kode</a></div></div></div></div></div>
+  <div><div class="lbl">Hele siden</div><div class="frame" style="width:392px"><div class="mob" id="mobfull">
+    <div class="mnav"><div class="wordmark"><i><b>?</b></i>Jagten</div><span class="btn p mk">Kode</span><span class="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div>
+    <div class="mhero">
+      <div class="eyebrow" style="font-size:11.5px">Gratis · Ingen app · 1.702 spørgsmål</div>
+      <h1>Quiz i stuen.<span>Jagt i byen.</span></h1>
+      <p class="lead">Vælg det ene, det andet – eller begge dele.</p>
+    </div>
+    <div class="mvideo"><div class="vframe">
+          <div class="vl"><b class="vt">Quiz i stuen.</b>
+            <div class="tv" style="left:14px;top:46px;width:150px;height:90px;padding:7px 8px;border-width:4px"><q style="font-size:8px;max-width:120px">Hvilket år fik Danmark sin første grundlov?</q>
+              <div class="tiles" style="gap:3px;margin-top:5px"><div class="tile ta" style="height:15px;font-size:7px;padding:0 4px">1814</div><div class="tile tb" style="height:15px;font-size:7px;padding:0 4px">1849</div><div class="tile tc" style="height:15px;font-size:7px;padding:0 4px">1864</div><div class="tile td" style="height:15px;font-size:7px;padding:0 4px">1901</div></div></div></div>
+          <div class="vr"><svg class="map" viewBox="60 0 332 374" preserveAspectRatio="xMidYMid slice"><rect width="664" height="374" fill="url(#blk)"/><path d="M0 88 H664 M0 174 H664 M0 260 H664 M120 0 V374 M240 0 V374 M380 0 V374" stroke="#2a313d" stroke-width="12"/></svg>
+            <b class="vt g">Jagt i byen.</b>
+            <div class="vph" style="left:58px;top:40px;width:66px;height:132px;border-radius:14px;padding:4px"><div class="s" style="border-radius:11px;padding:14px 5px 5px;gap:3px"><b style="font-size:6px">Hvilket år fik Danmark sin første grundlov?</b><span style="height:12px;font-size:6px;padding:0 4px">1814</span><span class="ok" style="height:12px;font-size:6px;padding:0 4px">1849</span><span style="height:12px;font-size:6px;padding:0 4px">1864</span><span style="height:12px;font-size:6px;padding:0 4px">1901</span></div></div></div>
+          <div class="vdiv"></div>
+          <p class="vcap">Samme spørgsmål – to måder at spille.</p>
+        </div><span class="vtag" title="Uden lyd">🔇</span><div class="vbar"><i></i></div></div>
+    <div class="mchoose"><h3>Vælg det ene, det andet – <em>eller begge</em></h3></div>
+    <div class="card mdoor">
+      <div class="vis qj">
+        <div class="tv" style="left:18px;top:14px;width:250px;height:150px;padding:12px 12px;border-width:5px"><q style="font-size:13px">Hvilket år fik Danmark sin første grundlov?</q>
+          <div class="tiles" style="gap:5px;margin-top:8px"><div class="tile ta" style="height:26px;font-size:12px">1814</div><div class="tile tb" style="height:26px;font-size:12px">1849</div><div class="tile tc" style="height:26px;font-size:12px">1864</div><div class="tile td" style="height:26px;font-size:12px">1901</div></div></div>
+        <div class="ph" style="left:282px;top:12px;width:82px;height:156px;border-radius:16px;padding:5px;transform:rotate(6deg)"><div class="scr" style="border-radius:12px;padding:16px 6px 6px;gap:5px"><div class="tile ta" style="font-size:14px">A</div><div class="tile tb" style="font-size:14px">B</div><div class="tile tc" style="font-size:14px">C</div><div class="tile td" style="font-size:14px">D</div></div></div>
+      </div>
+      <div class="body">
+        <div class="eyebrow" style="font-size:11.5px">Inde · spil med det samme</div>
+        <h2>Quizjagten</h2>
+        <p class="one">Quiz på tv'et, hvor alle svarer på deres egen mobil.</p>
+        <div class="modes">
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></span><div><b>Live-quiz</b><small>På storskærm</small></div><span class="go">›</span></div>
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M7 8v8M12 6v12M17 9v6"/></svg></span><div><b>Tidslinjen <span class="new">NY</span></b><small>Gæt årstallet</small></div><span class="go">›</span></div>
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><div><b>Alene eller to</b><small>Træning, survival, duel</small></div><span class="go">›</span></div>
+        </div>
+        <div class="cta"><span class="btn p block">Start et spil</span><span class="btn block">☀ Dagens quiz</span></div>
+      </div>
+    </div>
+    <div class="mor">eller</div>
+    <div class="card mdoor">
+      <div class="vis gps">
+        <svg class="map" viewBox="140 0 390 150" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="664" height="232" fill="url(#blk)"/>
+          <path d="M0 88 H664 M0 174 H664 M120 0 V232 M240 0 V232 M380 0 V232" stroke="#2a313d" stroke-width="12"/>
+          <path d="M120 150 V88 H240 V174 H380 V88 H520" fill="none" stroke="#e8c84a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+          <g fill="#e8c84a" stroke="#0d0f14" stroke-width="3"><circle cx="240" cy="88" r="10"/><circle cx="380" cy="150" r="10"/><circle cx="520" cy="88" r="10"/></g>
+          <circle cx="240" cy="140" r="8" fill="#4a9eff" stroke="#fff" stroke-width="3"/>
+        </svg>
+        <div class="nx" style="right:14px;top:16px;width:196px;padding:10px 12px"><small>NÆSTE STOP</small><b style="font-size:14px">Den gamle mølle</b><div class="d num" style="font-size:20px">6 m</div></div>
+      </div>
+      <div class="body">
+        <div class="eyebrow" style="font-size:11.5px">Ude · lav et løb</div>
+        <h2>GPS Jagten</h2>
+        <p class="one">Sæt poster på kortet. Opgaven åbner, når holdet står ved posten.</p>
+        <div class="modes feat">
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Poster med et klik</b></div></div>
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></span><div><b>Live scoreboard</b></div></div>
+          <div class="mode"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M9 10v9"/></svg></span><div><b>Spørgsmål fra banken <span class="new">NY</span></b></div></div>
+        </div>
+        <div class="cta"><span class="btn p block">Byg et GPS-løb</span><span class="btn block">Sådan virker det</span><span class="meta">Gratis login i opstarten</span></div>
+      </div>
+    </div>
+    <div class="mor">eller begge</div>
+    <div class="card mbank">
+      <div class="eyebrow" style="font-size:11.5px">Begge dele</div>
+      <h3>Brug dem sammen.</h3>
+      <p>GPS-løb om eftermiddagen, quiz på tv'et om aftenen. Spørgsmålene kommer fra samme bank.</p>
+      <div class="day"><div class="st"><span class="ic" style="background:rgba(61,220,151,.14)">🗺️</span><div><small>Eftermiddag</small><b>GPS-løb i byen</b></div></div><div class="st"><span class="ic" style="background:rgba(62,142,232,.16)">📺</span><div><small>Aften</small><b>Quiz på tv'et</b></div></div></div>
+      <div class="chips"><span class="chip">Historie <small>253</small></span><span class="chip">Videnskab <small>232</small></span><span class="chip">Geografi <small>227</small></span><span class="chip">Underholdning <small>218</small></span><span class="chip">Sprog og kultur <small>187</small></span><span class="chip">Natur <small>184</small></span><span class="chip">Mad og drikke <small>169</small></span><span class="chip">Sport <small>155</small></span><span class="chip">Blandet <small>77</small></span><span class="chip on">Tidslinjekort <small>37</small></span></div>
+    </div>
+    <div class="msits">
+      <h3>Hvad passer til jer?</h3>
+      <div class="sits">
+        <div class="card sit"><span class="em">🎉</span><b>Fest eller familie</b><p>Live-quiz eller Tidslinjen på tv'et.</p><span class="tag qj">Quizjagten</span></div>
+        <div class="card sit"><span class="em">☕</span><b>Alene eller to</b><p>Dagens quiz, træning eller duel.</p><span class="tag qj">Quizjagten</span></div>
+        <div class="card sit"><span class="em">🏃</span><b>Forening, skole, firma</b><p>GPS-løb med hold og scoreboard.</p><span class="tag gps">GPS Jagten</span></div>
+        <div class="card sit"><span class="em">🎯</span><b>Firmadag</b><p>Løb om dagen, quiz om aftenen.</p><span class="tags"><span class="tag gps">GPS</span><span class="tag qj">Quiz</span></span></div>
+      </div>
+    </div>
+    <div class="mfoot">Quizjagten · GPS Jagten · Hjælp · Privatliv · Vilkår · Kontakt<br><br>Nogle spørgsmål er fra psch.dk og The Trivia API (CC BY-NC 4.0).</div>
+  </div></div></div>
+  </div>
+</section>
+
+<!-- ===================== B og C ===================== -->
+<section class="s" id="bc">
+  <h2>Alternativer</h2>
+  <h3>B · Spil først &nbsp;og&nbsp; C · Hvor er I?</h3>
+  <p>Vist er kun det, man ser uden at scrolle (1440 × 900). B gør Quizjagten til hovedsiden og GPS til et bånd. C sorterer efter situation og nævner produkterne først inde i kortene.</p>
+  <div class="row">
+  <div><div class="lbl">B · Spil først</div><div class="frame fitbox" data-w="1440" data-max="0.48"><div class="fit">
+    <div class="alt">
+      <div class="nav"><div class="wordmark"><i><b>?</b></i>Quizjagten</div><div class="links"><b>Spil</b><span>Sådan spiller du</span><span>GPS-løb</span></div><div class="right"><span class="btn ghost">DA · EN</span></div></div>
+      <div class="bhero">
+        <div><div class="eyebrow">Gratis · Uden login · 1.702 spørgsmål</div><h1>Quiz sammen.<span>På tv eller telefon.</span></h1></div>
+        <div class="card code"><h4>Har du en kode?</h4><div class="kboxes"><span class="f"></span><span></span><span></span><span></span></div><span class="btn p block">Deltag</span></div>
+      </div>
+      <div class="bgroups">
+        <div class="card"><h5>Selskab</h5><div class="mode"><span class="ic">▣</span><div><b>Live-quiz</b><small>På storskærm</small></div></div><div class="mode"><span class="ic">≡</span><div><b>Tidslinjen <span class="new">NY</span></b><small>Gæt årstallet</small></div></div></div>
+        <div class="card"><h5>Alene</h5><div class="mode"><span class="ic">◉</span><div><b>Træning</b><small>Vælg emner</small></div></div><div class="mode"><span class="ic">♥</span><div><b>Survival</b><small>Ét forkert svar</small></div></div></div>
+        <div class="card"><h5>To spillere</h5><div class="mode"><span class="ic">⇄</span><div><b>Duel</b><small>På én telefon</small></div></div><div class="mode"><span class="ic">✉</span><div><b>Udfordr en ven</b><small>Send et link</small></div></div></div>
+      </div>
+      <div class="bband"><span style="font-size:44px">🗺️</span><div><b>Tag quizzen med ud</b><p>GPS Jagten: poster i byen, opgaven åbner ved posten.</p></div><span class="btn p">Byg et GPS-løb</span></div>
+    </div>
+  </div></div></div>
+  <div><div class="lbl">C · Hvor er I?</div><div class="frame fitbox" data-w="1440" data-max="0.48"><div class="fit">
+    <div class="alt">
+      <div class="nav"><div class="wordmark"><i><b>?</b></i>Jagten</div><div class="navcode">Kode<span class="kf">____</span><span class="btn p">Deltag</span></div><div class="right" style="margin-left:0"><span class="btn ghost">Log ind</span></div></div>
+      <div class="chero"><h1>Hvor skal I spille?</h1><p>Vælg situationen. Vi finder spillet.</p></div>
+      <div class="ctiles">
+        <div class="card ctile"><div class="pic" style="background:radial-gradient(circle at 50% 60%,rgba(62,142,232,.22),transparent 70%)">📺</div><div class="in"><h4>I stuen</h4><p>Tv'et og alle mobiler.</p><ul><li>Live-quiz</li><li>Tidslinjen</li></ul><span class="tag qj">Quizjagten</span></div></div>
+        <div class="card ctile"><div class="pic" style="background:radial-gradient(circle at 50% 60%,rgba(61,220,151,.22),transparent 70%)">🗺️</div><div class="in"><h4>Ude i byen</h4><p>Hold, poster og et kort.</p><ul><li>Byg et GPS-løb</li><li>Se filmen</li></ul><span class="tag gps">GPS Jagten</span></div></div>
+        <div class="card ctile"><div class="pic" style="background:radial-gradient(circle at 50% 60%,rgba(232,200,74,.2),transparent 70%)">☕</div><div class="in"><h4>Alene</h4><p>Et par minutter til overs.</p><ul><li>Dagens quiz</li><li>Træning</li><li>Survival</li></ul><span class="tag qj">Quizjagten</span></div></div>
+        <div class="card ctile"><div class="pic" style="background:radial-gradient(circle at 50% 60%,rgba(229,72,77,.2),transparent 70%)">⚔️</div><div class="in"><h4>To sammen</h4><p>Dyst mod hinanden.</p><ul><li>Duel på én telefon</li><li>Udfordr en ven</li></ul><span class="tag qj">Quizjagten</span></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  </div>
+</section>
+
+<!-- ===================== Sammenligning ===================== -->
+<section class="s" id="cmp">
+  <h2>Sammenligning</h2>
+  <h3>Hvorfor A</h3>
+  <table class="cmp">
+    <tr><th></th><th>A · To døre</th><th>B · Spil først</th><th>C · Hvor er I?</th></tr>
+    <tr><td>Overblik over alt på første skærm</td><td class="win">Ja, begge produkter og koden</td><td>Kun Quizjagten, GPS som bånd</td><td>Ja, men produkterne står i småt</td></tr>
+    <tr><td>Hurtigst ind i et spil med kode</td><td>Felt i menuen (mobil: knap)</td><td class="win">Kodeboks øverst</td><td>Lille felt i menuen</td></tr>
+    <tr><td>Arrangører finder GPS-løb</td><td class="win">Halvdelen af siden</td><td>Et bånd nederst</td><td>Ét af fire kort</td></tr>
+    <tr><td>Begge navne står tydeligt</td><td class="win">Ja</td><td>Quizjagten står stærkest</td><td>Nej, navnene står kun i små mærker</td></tr>
+    <tr><td>Quizjagten forbliver sit eget sjove spil</td><td class="win">Ja, døren linker direkte ind</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>Arbejde</td><td>Ny forside, GPS-siden flyttes til gps.html</td><td class="win">Mindst: Quizjagtens forside findes</td><td>Ny forside og nye illustrationer</td></tr>
+  </table>
+</section>
+
+<!-- ===================== D editor ===================== -->
+<section class="s" id="d">
+  <h2>Broen</h2>
+  <h3>Spørgsmålsbanken i GPS-editoren</h3>
+  <p>Under trin 3, Opgaver, får hver post knappen <b>"Hent fra spørgsmålsbanken"</b> ved siden af "Tilføj opgave". Editoren læser <code>quiz-jagten/questions.json</code> og <code>timeline.json</code> direkte, så første version kræver ingen ændringer i databasen. Valgte spørgsmål gemmes som almindelige opgaver, så spillersiden ikke skal ændres.</p>
+  <ul class="why">
+    <li><b>Multiple choice</b> → mc med 4 svar · <b>Sandt/falsk</b> → mc med svarene Sandt og Falsk · <b>Fri</b> → tekst · <b>Tidslinjekort</b> → tal ("Gæt årstallet: …") med tolerance.</li>
+    <li><b>"Fyld alle poster"</b> lægger ét tilfældigt spørgsmål på hver post uden opgaver, efter de valgte filtre. Så kan et løb være klar på få minutter.</li>
+  </ul>
+  <div class="row"><div class="frame fitbox" data-w="1200"><div class="fit">
+  <div class="ed">
+    <div class="eh"><span style="color:#4a5568">← Mine løb</span><span class="t">Sommerløbet</span></div>
+    <div class="steps"><span class="st">1 Løbet</span><span class="st">2 Poster</span><span class="st on">3 Opgaver</span><span class="st">4 Hold &amp; deling</span></div>
+    <div class="dim"></div>
+    <div class="modal">
+      <div class="mh"><div><h4>Hent fra spørgsmålsbanken</h4><p>Post 3 · Den gamle mølle · vælg et eller flere spørgsmål</p></div><span class="x">×</span></div>
+      <div class="flt">
+        <div class="srch">🔍&nbsp; Søg i 1.702 spørgsmål og 37 tidslinjekort</div>
+        <div class="fr"><b>Emne</b><span class="lc">Alle</span><span class="lc on">Historie <small>253</small></span><span class="lc">Geografi <small>227</small></span><span class="lc">Natur <small>184</small></span><span class="lc">Sport <small>155</small></span><span class="lc">Tidslinjekort <small>37</small></span><span class="lc">+5</span></div>
+        <div class="fr"><b>Niveau</b><span class="lc on">1 · let</span><span class="lc on">2</span><span class="lc">3</span><span class="lc">4 · svær</span><b style="width:auto;margin-left:22px">Type</b><span class="lc on">Multiple choice</span><span class="lc on">Sandt/falsk</span><span class="lc">Fri tekst</span><span class="lc on">Årstal</span></div>
+      </div>
+      <div class="qlist">
+        <div class="qr on"><span class="cb">✓</span><div><div class="q">Hvilket år fik Danmark sin første grundlov?</div><div class="m">Svar: <b>1849</b> · 4 svarmuligheder · niveau 1</div></div><span class="ty">Multiple choice</span></div>
+        <div class="qr on"><span class="cb">✓</span><div><div class="q">Hvilken dansk konge forbindes med Jellingstenene og kristningen af Danmark?</div><div class="m">Svar: <b>Harald Blåtand</b> · 4 svarmuligheder · niveau 2</div></div><span class="ty">Multiple choice</span></div>
+        <div class="qr"><span class="cb"></span><div><div class="q">De Vestindiske Øer blev overdraget fra Danmark til USA i 1917.</div><div class="m">Svar: <b>Sandt</b> · bliver multiple choice med Sandt og Falsk · niveau 2</div></div><span class="ty">Sandt/falsk</span></div>
+        <div class="qr on"><span class="cb">✓</span><div><div class="q">Gæt årstallet: Rundetårn står færdigt</div><div class="m">Svar: <b>1642</b> · tolerance ±10 år (kan ændres) · tidslinjekort</div></div><span class="ty">Årstal</span></div>
+        <div class="qr"><span class="cb"></span><div><div class="q">Gæt årstallet: Slaget på Reden</div><div class="m">Svar: <b>1801</b> · tolerance ±10 år (kan ændres) · tidslinjekort</div></div><span class="ty">Årstal</span></div>
+      </div>
+      <div class="mf"><span class="n">3 valgt</span><span class="pts">Point pr. opgave <span>10</span></span><span style="margin-left:auto"></span><span class="eb">Fyld alle poster tilfældigt</span><span class="eb p">Tilføj 3 til Post 3</span></div>
+    </div>
+  </div>
+  </div></div></div>
+</section>
+</div>
+<script>
+// Kopiér mobilens første skærm fra hele siden, og skalér brede rammer, så de passer i vinduet.
+document.getElementById('mob1').innerHTML = document.getElementById('mobfull').innerHTML;
+document.getElementById('mob2').innerHTML = document.getElementById('mobfull').innerHTML;
+function fitAll(){
+  document.querySelectorAll('.fitbox').forEach(function(box){
+    var w = +box.dataset.w, max = +(box.dataset.max || 1);
+    var avail = Math.min(box.parentElement.clientWidth, document.querySelector('.doc').clientWidth - 80);
+    if (box.dataset.max) avail = Math.min(avail, (document.querySelector('.doc').clientWidth - 80 - 40) / 2);
+    var s = Math.min(max === 1 ? 1 : 1, avail / w);
+    var inner = box.firstElementChild;
+    inner.style.transform = 'scale(' + s + ')';
+    box.style.width = (w * s + 2) + 'px';
+    box.style.height = (inner.firstElementChild.offsetHeight * s + 2) + 'px';
+  });
+}
+window.addEventListener('resize', fitAll); window.addEventListener('load', fitAll); fitAll();
+</script>
+</body>
+</html>
