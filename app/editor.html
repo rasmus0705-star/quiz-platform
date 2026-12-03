@@ -630,6 +630,8 @@ function buildForm(stopId, act, mcCountOverride) {
   const mcCount  = mcCountOverride !== undefined ? mcCountOverride : (rawOpts.filter(o => o !== '').length || 4);
   const opts     = Array.from({length: 4}, (_, i) => rawOpts[i] ?? '');
   const key      = act?.answerKey;
+  const sourceRef = act?.source_ref ?? '';
+  const explanation = key?.explanation ?? '';
   const correct  = key?.correct;
   const tol      = key?.tolerance ?? 0;
 
@@ -654,6 +656,11 @@ function buildForm(stopId, act, mcCountOverride) {
 
     <label>Spørgsmål / tekst</label>
     <textarea id="af-q-${stopId}" rows="2">${escHtml(q)}</textarea>
+
+    <label>Forklaring efter svar (valgfri)</label>
+    <textarea id="af-explanation-${stopId}" rows="2">${escHtml(explanation)}</textarea>
+    <label>Kildereference (valgfri)</label>
+    <input id="af-source-ref-${stopId}" value="${escHtml(sourceRef)}" placeholder="qj:his-0001">
 
     <label>Billede til spørgsmål (valgfrit)</label>
     <div class="upload-row">
@@ -789,7 +796,7 @@ function removeTaskImage(stopId) {
 
 async function createActivity(stopId, activity, answerKey, actId = null) {
   const stop = stops.find(item => item.id === stopId)
-  if (!stop) throw new Error('Posten findes ikke længeree.')
+  if (!stop) throw new Error('Posten findes ikke længere.')
   const payload = {
     stop_id: stopId,
     type: activity.type,
@@ -799,6 +806,8 @@ async function createActivity(stopId, activity, answerKey, actId = null) {
     approval: activity.approval ?? 'auto',
     options: activity.options ?? null
   }
+  const existingActivity = stop.activities.find(item => item.id === actId)
+  if (activity.source_ref || existingActivity?.source_ref) payload.source_ref = activity.source_ref || null
   if (!actId) payload.sort = nextSort(stop.activities)
   const query = sb.schema('quiz').from('activities')
   const result = actId
@@ -809,6 +818,7 @@ async function createActivity(stopId, activity, answerKey, actId = null) {
   if (answerKey && answerKey.correct != null) {
     const existing = stop.activities.find(item => item.id === actId)?.answerKey
     const keyPayload = { correct: answerKey.correct, tolerance: answerKey.tolerance ?? null }
+    if (Object.prototype.hasOwnProperty.call(answerKey, 'explanation')) keyPayload.explanation = answerKey.explanation ?? null
     const keyResult = existing
       ? await sb.schema('quiz').from('answer_keys').update(keyPayload).eq('activity_id', record.id)
       : await sb.schema('quiz').from('answer_keys').insert({ activity_id: record.id, ...keyPayload })
@@ -821,14 +831,14 @@ async function createActivity(stopId, activity, answerKey, actId = null) {
 }
 
 async function importBankToStop(stopId, entries) {
-  for (const entry of entries) await createActivity(stopId, entry.activity, entry.answerKey)
+  for (const entry of entries) await createActivity(stopId, { ...entry.activity, source_ref: `qj:${entry.sourceId}` }, { ...entry.answerKey, explanation: entry.explanation || null })
   await loadAll()
   openStopId = stopId
   renderStops()
 }
 
 async function importBankToEmptyStops(rows) {
-  for (const row of rows) await createActivity(row.stopId, row.entry.activity, row.entry.answerKey)
+  for (const row of rows) await createActivity(row.stopId, { ...row.entry.activity, source_ref: `qj:${row.entry.sourceId}` }, { ...row.entry.answerKey, explanation: row.entry.explanation || null })
   await loadAll()
   renderStops()
 }
@@ -859,9 +869,14 @@ async function saveActivity(stopId, actId) {
     options = [0,1,2,3].filter(i => i < mcCount).map(i => document.getElementById('af-o'+i+'-'+stopId)?.value ?? '')
   }
   const correct = getCorrectVal(type, stopId, options)
+  const existingKey = stop.activities.find(item => item.id === actId)?.answerKey
+  const explanation = document.getElementById('af-explanation-'+stopId)?.value.trim() ?? ''
+  const sourceRef = document.getElementById('af-source-ref-'+stopId)?.value.trim() ?? ''
   const tolerance = type === 'tal' ? parseFloat(document.getElementById('af-tol-'+stopId)?.value) || 0 : null
   try {
-    await createActivity(stopId, { type, question, points, media_url: mediaUrl, approval, options }, correct === null ? null : { correct, tolerance }, actId || null)
+    const hasExplanation = !!explanation || !!existingKey?.explanation
+    const answerKey = correct !== null || hasExplanation || !!existingKey ? { correct: correct ?? (type === 'foto' ? '__photo__' : 'ok'), tolerance, ...(hasExplanation ? { explanation: explanation || null } : {}) } : null
+    await createActivity(stopId, { type, question, points, media_url: mediaUrl, approval, options, ...(sourceRef || stop.activities.find(item => item.id === actId)?.source_ref ? { source_ref: sourceRef || null } : {}) }, answerKey, actId || null)
   } catch (error) { alert(error.message); return }
   await loadAll()
   openStopId = stopId

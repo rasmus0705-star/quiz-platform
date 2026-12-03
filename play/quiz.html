@@ -166,6 +166,7 @@
     .result-label { font-family:var(--font-display); font-size:1.35rem; font-weight:800; margin-top:.3rem; }
     .result-pts { font-family:var(--font-display); font-size:2.4rem; font-weight:800; color:var(--accent); line-height:1.1; margin-top:.2rem; }
     .result-sub { color:var(--muted); font-size:.9rem; margin-top:.2rem; }
+    .result-explanation { max-width:42rem; margin:.8rem auto 0; padding:.8rem 1rem; border-radius:12px; background:var(--tint); color:var(--text); text-align:left; line-height:1.55; }
 
     /* ── Stop-liste ── */
     #stops-overlay { position:fixed; inset:0; z-index:600; background:var(--night); display:flex; flex-direction:column; transform:translateY(100%); visibility:hidden; }
@@ -1112,7 +1113,8 @@ function showResult(res) {
     <div class="result-box ${cls}"><div class="result-emoji">${emoji}</div>
       <div class="result-label">${esc(label)}</div>
       ${pts !== null ? '<div class="result-pts" id="rpts">+0</div>' : ''}
-      <div class="result-sub">${esc(sub)}</div></div>
+      <div class="result-sub">${esc(sub)}</div>
+      ${res.explanation ? `<div class="result-explanation">${esc(res.explanation)}</div>` : ''}</div>
     ${next
       ? '<button class="send-btn" id="go">Næste opgave →</button>'
       : '<div class="result-sub" style="text-align:center;margin-bottom:.4rem">Tilbage til kortet om <span id="cd">3</span> sek…</div><button class="alt-btn" id="go">← Tilbage til kortet nu</button>'}`;

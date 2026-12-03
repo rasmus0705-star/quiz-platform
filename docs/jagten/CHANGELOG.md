@@ -1,6 +1,7 @@
 # Jagten · aendringslog
 En linje pr. opgave fra FORSIDE-01.md (nyeste oeverst).
 
+- 2026-12-03 · J6 · Tilføjede forklarings- og kildefelter, kørte migrationen i Supabase og viste forklaringen efter besvarelse i GPS-spillet.
 - 2026-12-03 · J5 · Tilføjede browserbaseret spørgsmålsbank i begge GPS-editorer, med typekonvertering, filtre, brugt-markering, årstalstolerance og fælles gemmefunktion.
 - 2026-12-03 · J1 · Bevarede den tidligere GPS-forside på gps.html, tilføjede bank-teaser, rettede GPS-logoets mål, manifestnavn og rod-cache til jagten-v7.
 - 2026-12-03 · J4 · Tilføjede firefelts mobilkode med indsætning/tastaturnavigation, desktopkodefelt og direkte QR-scannerindgang til den eksisterende Quizjagten-scanner.

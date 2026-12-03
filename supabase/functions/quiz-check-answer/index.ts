@@ -43,19 +43,33 @@ Deno.serve(async (req) => {
     }
 
     // Hent den aktuelle runde. Submissions er versionsstyret pr. runde.
-    const { data: quiz, error: quizErr } = await sb
-      .from('quizzes')
-      .select('round_no')
-      .eq('id', team.quiz_id)
-      .single();
-
-    if (quizErr || !quiz) {
-      return json({ error: 'Quiz ikke fundet' }, 404);
-    }
-
     const round_no = quiz.round_no ?? 1;
 
-    // 2. Tjek kun om holdet allerede har besvaret aktiviteten i denne runde.
+    // Check at aktiviteten belongs til quizzens stop before returning duplicate data.
+    const { data: activity, error: actErr } = await sb
+      .from('activities')
+      .select('id, points, type, approval, stops!inner(quiz_id)')
+      .eq('id', activity_id)
+      .eq('stops.quiz_id', team.quiz_id)
+      .single();
+
+    if (actErr || !activity) {
+      return json({ error: 'Aktivitet ikke fundet i denne quiz' }, 404);
+    }
+
+    // Hent forklaringen sammen med facit. Facit returneres kun efter svar eller dublet.
+    const { data: key, error: keyErr } = await sb
+      .from('answer_keys')
+      .select('correct, tolerance, explanation')
+      .eq('activity_id', activity_id)
+      .maybeSingle();
+
+    if (keyErr) {
+      console.error('answer_keys read error:', keyErr);
+      return json({ error: 'Kunne ikke kontrollere svaret' }, 500);
+    }
+
+    // Gentagne kald receive the same result og forklaring som den oprindelige besvarelse.
     const { data: existing } = await sb
       .from('submissions')
       .select('id, is_correct, points')
@@ -70,39 +84,20 @@ Deno.serve(async (req) => {
         points:     existing.points,
         message:    'Allerede besvaret',
         duplicate:  true,
+        explanation: key?.explanation ?? null,
       });
     }
 
-    // 3. Hent aktivitet (tjek den tilhører quizzens stops)
-    const { data: activity, error: actErr } = await sb
-      .from('activities')
-      .select('id, points, type, approval, stops!inner(quiz_id)')
-      .eq('id', activity_id)
-      .eq('stops.quiz_id', team.quiz_id)
-      .single();
-
-    if (actErr || !activity) {
-      return json({ error: 'Aktivitet ikke fundet i denne quiz' }, 404);
-    }
-
-    // 4. Hent fasit fra answer_keys (kun tilgængeligt via service role)
-    const { data: key, error: keyErr } = await sb
-      .from('answer_keys')
-      .select('correct, tolerance')
-      .eq('activity_id', activity_id)
-      .maybeSingle();
-
-    // Ingen fasit = aktiviteten godkendes automatisk (fx foto-opgaver)
+    // Ingen fasit = aktiviteten godkendes automatisk (manuel review/foto).
     const isPhoto = activity.type === 'foto';
     const photoApproval = activity.approval ?? 'auto';
     const manualPhoto = isPhoto && photoApproval === 'manuel';
     let is_correct = false;
 
     if (manualPhoto) {
-      // Manuel bedømmelse: gem svaret, men giv hverken point eller endeligt resultat endnu.
+      // Manuel review: gem svaret, men giv hverken point eller endeligt resultat endnu.
       is_correct = true;
-    } else if (!key || keyErr) {
-      // Ingen fasit defineret – marker som korrekt (manuel bedømmelse)
+    } else if (activity.type === 'info' || activity.type === 'foto' || !key || key.correct == null) {
       is_correct = true;
     } else {
       // correct er jsonb: enten "streng", ["a","b"], eller tal
@@ -136,6 +131,7 @@ Deno.serve(async (req) => {
       points,
       status,
       message: is_correct ? 'Korrekt!' : 'Forkert – prøv igen',
+      explanation: key?.explanation ?? null,
     });
 
   } catch (err) {
