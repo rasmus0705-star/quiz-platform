@@ -43,6 +43,16 @@ Deno.serve(async (req) => {
     }
 
     // Hent den aktuelle runde. Submissions er versionsstyret pr. runde.
+    const { data: quiz, error: quizErr } = await sb
+      .from('quizzes')
+      .select('round_no')
+      .eq('id', team.quiz_id)
+      .single();
+
+    if (quizErr || !quiz) {
+      return json({ error: 'Quiz ikke fundet' }, 404);
+    }
+
     const round_no = quiz.round_no ?? 1;
 
     // Check at aktiviteten belongs til quizzens stop before returning duplicate data.
