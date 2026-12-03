@@ -2,7 +2,8 @@ const { test, expect } = require('@playwright/test');
 
 test('read-aloud game can enable a separate per-player +1 tally', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.mode[data-m="spoerg"]').click();
+  await page.locator('#home-read-aloud').click();
+  await page.locator('[data-read="spoerg"]').click();
   await page.locator('#add').click();
   await page.locator('#add').click();
   await page.locator('#pl input').nth(0).fill('Ada');

@@ -44,14 +44,15 @@ test('private edit link loads the quiz, saves edits, and extends expiry', async 
 });
 test('home exposes Quiz Builder as its own menu item', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.mode[data-m="builder"]')).toContainText('Lav din egen quiz');
-  await page.locator('.mode[data-m="builder"]').click();
+  await expect(page.locator('.home-mode[data-m="builder"]')).toContainText('Lav din egen quiz');
+  await page.locator('.home-mode[data-m="builder"]').click();
   await expect(page).toHaveURL(/builder\.html$/);
 });
 
 test('live host asks for the private owner key when a custom quiz is selected', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.mode[data-m="host"]').click();
+  await page.locator('.home-primary[data-m="host"]').click();
+  await page.locator('#custom-quiz-details summary').click();
   await expect(page.locator('#custom-quiz-code')).toBeVisible();
   await expect(page.locator('#custom-quiz-secret')).toBeHidden();
   await page.locator('#custom-quiz-code').fill('DEADBEEF');
@@ -74,7 +75,8 @@ test('live setup reads private edit QR and public share QR images without losing
     window.createImageBitmap = async () => ({ close() {} });
   });
   await page.goto('/?debug=1');
-  await page.locator('.mode[data-m="host"]').click();
+  await page.locator('.home-primary[data-m="host"]').click();
+  await page.locator('#custom-quiz-details summary').click();
 
   await page.locator('#scan-custom-quiz').click();
   await expect(page.locator('#custom-quiz-qr-dialog')).toBeVisible();

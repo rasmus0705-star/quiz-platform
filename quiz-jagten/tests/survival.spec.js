@@ -23,7 +23,7 @@ test('survival shows the record marker and near-record warning, then game over',
   await page.addInitScript(() => localStorage.setItem('surv-best', '3'));
   const bank = await (await page.request.get('/questions.json')).json();
   await page.goto('/');
-  await page.locator('.mode[data-m="surv"]').click();
+  await page.locator('.home-mode[data-m="surv"]').click();
   await expect(page.locator('.survival-record-line')).toBeVisible();
   await page.locator('#go').click();
   await answerCorrectly(page, bank);
@@ -37,7 +37,7 @@ test('survival shows the record marker and near-record warning, then game over',
 test('survival celebrates a new record and can start again', async ({ page }) => {
   const bank = await (await page.request.get('/questions.json')).json();
   await page.goto('/');
-  await page.locator('.mode[data-m="surv"]').click();
+  await page.locator('.home-mode[data-m="surv"]').click();
   await page.locator('#go').click();
   await answerCorrectly(page, bank);
   await answerIncorrectly(page, bank);

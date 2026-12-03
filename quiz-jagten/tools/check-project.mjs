@@ -8,6 +8,7 @@ assert.ok(bank.length > 0, 'Danish question bank must not be empty');
 const ids = new Set();
 const errors = [];
 let missingExplanations = 0;
+const lowercaseAnswers = [];
 for (const [index, q] of bank.entries()) {
   const label = `questions.json[${index}]`;
   if (!/^[a-z]{3}-\d{4}$/.test(q.id ?? '')) errors.push(`${label}: invalid id ${q.id}`);
@@ -18,6 +19,7 @@ for (const [index, q] of bank.entries()) {
   }
   if (typeof q.spoergsmaal !== 'string' || !q.spoergsmaal.trim()) errors.push(`${label}: empty question`);
   if (typeof q.korrekt !== 'string' || !q.korrekt.trim()) errors.push(`${label}: empty answer`);
+  if (typeof q.korrekt === 'string' && /^[a-zæøå]/u.test(q.korrekt.trim())) lowercaseAnswers.push(`${q.id}: ${q.korrekt.trim()}`);
   if (!Array.isArray(q.forkerte)) errors.push(`${label}: wrong answers must be an array`);
   if (q.type === 'mc' && (q.forkerte?.length !== 3 || new Set([q.korrekt, ...q.forkerte]).size !== 4)) errors.push(`${label}: MC question needs four distinct answers`);
   if (typeof q.forklaring !== 'string' || !q.forklaring.trim()) missingExplanations++;
@@ -86,4 +88,5 @@ assert.ok(scripts.length, 'scoreboard.html must include its canvas script');
 for (const [index, match] of scripts.entries()) new vm.Script(match[1], { filename: `scoreboard.html inline script ${index + 1}` });
 
 if (missingExplanations) console.warn(`${missingExplanations} Danish questions have an empty explanation; review before using explanation-heavy formats.`);
+if (lowercaseAnswers.length) console.warn(`${lowercaseAnswers.length} Danish answers start with a lowercase letter; review these (math variables and branded spellings may be intentional): ${lowercaseAnswers.join(' | ')}`);
 console.log(`Project checks passed: ${bank.length} Danish questions, ${ids.size} unique IDs, app and scoreboard syntax valid.`);

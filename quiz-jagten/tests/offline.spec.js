@@ -13,10 +13,10 @@ test('Dagens quiz and training load from the installed cache without a network',
   await page.reload();
 
   await expect(page.locator('.home-shell')).toBeVisible();
-  await page.locator('.mode[data-m="dag"]').click();
+  await page.locator('.home-daily-card [data-m="dag"]').click();
   await expect(page.locator('.question')).toBeVisible();
   await page.locator('[data-home]').click();
-  await page.locator('.mode[data-m="traen"]').click();
+  await page.locator('.home-mode[data-m="traen"]').click();
   await page.locator('#go').click();
   await expect(page.locator('.question')).toBeVisible();
 

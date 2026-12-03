@@ -14,6 +14,7 @@ test('daily quiz is the same for different question histories', async ({ browser
   const sets = [];
   for (const page of pages) {
     await page.goto('/');
+    await expect(page.locator('#home-join-form')).toBeVisible();
     sets.push(await page.evaluate(() => dailyQuestions().map(question => question.id)));
   }
   expect(sets[0]).toHaveLength(10);
@@ -28,7 +29,7 @@ test('daily results show a streak number and ten shareable colored squares', asy
     value: async payload => { window.__dailyShareText = payload.text; },
   }));
   await page.goto('/');
-  await page.locator('.mode[data-m="dag"]').click();
+  await page.locator('.home-daily-card [data-m="dag"]').click();
   for (let index = 0; index < 10; index++) {
     await expect(page.locator('.question')).toBeVisible();
     await page.locator('.tile').first().click();

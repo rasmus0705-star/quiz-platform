@@ -1,0 +1,53 @@
+/* Homepage hierarchy and typography refinements from UI review 02. */
+.home-v2 .home-language button[aria-pressed="true"] {
+  background: var(--tavle2);
+  color: var(--papir);
+}
+
+.home-v2 .home-install,
+.home-daily-card .home-primary {
+  border: 1px solid var(--border);
+  background: var(--tavle2);
+  color: var(--papir);
+}
+
+.home-v2-groups .home-group {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.home-v2-groups .home-mode {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.home-v2-groups .home-mode:hover {
+  background: rgba(255, 255, 255, .035);
+}
+
+.home-steps > div > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fog);
+  color: var(--guld);
+  font: 800 .95rem Inter, var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-art-timeline {
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(10px, 1vw, 14px);
+}
+
+@media (max-width: 620px) {
+  .home-v2-groups .home-group { padding: 0; }
+  .home-v2-groups .home-group h2 { padding: 0 6px; }
+}

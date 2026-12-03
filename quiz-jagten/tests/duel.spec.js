@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('one-phone duel shows private handoffs, tug progress, and a replay', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.mode[data-m="duel"]').click();
+  await page.locator('.home-mode[data-m="duel"]').click();
   await page.locator('#n0').fill('Ada');
   await page.locator('#n1').fill('Bo');
   await page.locator('#n button[data-v="3"]').click();

@@ -2,7 +2,8 @@ const { test, expect } = require('@playwright/test');
 
 test('Quizmaster reveals answers, awards a team, and supports long-press undo', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.mode[data-m="qm"]').click();
+  await page.locator('#home-read-aloud').click();
+  await page.locator('[data-read="qm"]').click();
   await page.locator('#teams input').nth(0).fill('Ravens');
   await page.locator('#teams input').nth(1).fill('Wolves');
   await page.locator('#go').click();
@@ -24,7 +25,8 @@ test('Quizmaster reveals answers, awards a team, and supports long-press undo', 
 
 test('Quizmaster uses mini standings for more than two teams', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.mode[data-m="qm"]').click();
+  await page.locator('#home-read-aloud').click();
+  await page.locator('[data-read="qm"]').click();
   await page.locator('#add').click();
   await page.locator('#go').click();
   await expect(page.locator('#qm-reveal')).toBeVisible();

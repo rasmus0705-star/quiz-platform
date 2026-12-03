@@ -103,8 +103,7 @@
     return Object.entries(players || {}).map(([id, player]) => ({
       id, name: player.name, score: Number(player.score) || 0,
       yearError: Number(stats[id]?.yearError) || 0,
-      responseMs: Number(stats[id]?.responseMs) || 0,
-    })).sort((a, b) => b.score - a.score || a.yearError - b.yearError || a.responseMs - b.responseMs);
+    })).sort((a, b) => b.score - a.score || a.yearError - b.yearError);
   }
 
   root.QJTimelineCore = { correctGaps, scoreAnswer, pickCards, pickAnchors, rankPlayers };

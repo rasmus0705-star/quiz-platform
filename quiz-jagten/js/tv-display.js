@@ -10,19 +10,21 @@
   const rootUrl=new URL('index.html',location.href);
   const controllerUrl=new URL(rootUrl);controllerUrl.searchParams.set('styr',code);
   const playerUrl=new URL(rootUrl);playerUrl.searchParams.set('rum',code);
+  if(query.get('transport')==='local'&&query.get('dev')==='1')for(const url of [controllerUrl,playerUrl]){url.searchParams.set('dev','1');url.searchParams.set('transport','local');}
   $('#tv-code').textContent=code;$('#tv-control-link').href=controllerUrl.href;$('#tv-control-link').textContent=controllerUrl.href;
   $('#tv-room-code').textContent=code;
   const joinAddress=`${location.host}${rootUrl.pathname}`;
   $('#tv-lobby-address').textContent=joinAddress;$('#tv-lobby-address').href=playerUrl.href;
   if(!query.has('code')){const url=new URL(location.href);url.searchParams.set('code',code);history.replaceState(null,'',url.href);}
 
-  let qrReady=false,boardReady=false,channel=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
+  let qrReady=false,boardReady=false,channel=null,tvClient=null,helloTimer=null,paired=false,manualTvMode=false,tvMode=false,soundEnabled=false,tvAudio=null;
+  function loadExternalScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error(`Could not load ${src}`));document.head.append(script);});}
   const lobbyPlayers=new Map(),playerColors=['#ff4d6d','#4dabff','#ffd23f','#3ddc97','#b388ff','#ff8c42','#00e5ff','#ff6ec7'],animals=['🦊','🦉','🐻','🐇','🐺','🐈','🦅','🦡'];
   let timelineFrame=0,timelineTimers=[],timelineDisplayKey='',timelineLandedKey='',timelineProgressTimer=null,timelineNextTimer=null,rulesTimer=null;
   const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const timelineText=(card,language)=>language==='en'?(card?.event_en||card?.event||''):(card?.event||'');
   const clearTimelineTimers=()=>{timelineTimers.forEach(clearTimeout);timelineTimers=[];};
-  function timelineYearAxis(answers,players,year,language){
+  function timelineYearAxis(answers,players,year,language,playerColor){
     const guesses=players.flatMap(player=>Number.isFinite(Number(answers[player.id]?.year))?[{player,year:Number(answers[player.id].year),correct:!!answers[player.id].correctGap}]:[]);
     const values=[year,...guesses.map(item=>item.year)],low=Math.min(...values),high=Math.max(...values),raw=Math.max(1,(high-low)/6),power=10**Math.floor(Math.log10(raw)),step=([1,2,5,10].find(value=>value*power>=raw)||10)*power;
     let min=Math.floor((low-step)/step)*step,max=Math.ceil((high+step)/step)*step;if(max<=min)max=min+step*6;
@@ -50,7 +52,7 @@
     $('#tv-timeline-prompt').textContent=final?(language==='en'?'Game complete':'Spillet er færdigt'):(revealing||landed?'':language==='en'?'When did this happen? Place it on the timeline.':'Hvornår skete det? Placér begivenheden på tidslinjen.');
     const year=$('#tv-timeline-year');
     if(question){year.hidden=true;year.textContent='';}
-    else if(revealing||landed){year.hidden=false;if(revealing){year.textContent='0';year.dataset.value='0';}else year.textContent=String(state.card?.year||'');}
+    else if(revealing||landed){year.hidden=false;if(revealing){if(timelineDisplayKey!==`${state.round}:${state.card?.id}`){year.textContent='0';year.dataset.value='0';}}else year.textContent=String(state.card?.year||'');}
     const full=state.timeline||[],prior=state.priorTimeline||full.filter(item=>item.id!==state.card?.id),displayTimeline=revealing?prior:full;
     const animateInsert=landed&&timelineLandedKey!==displayKey,flipOrigin=animateInsert?$('#tv-timeline-event').getBoundingClientRect():null;
     const beforeCards=animateInsert?new Map([...$('#tv-timeline-track').querySelectorAll('.tv-timeline-card')].map(element=>[element.dataset.cardId,element.getBoundingClientRect()])):new Map();
@@ -60,11 +62,7 @@
     const windowResult=window.QJTimelineLive?.visibleWindow(displayTimeline,focusId,13)||{cards:displayTimeline.slice(0,13),start:0,total:displayTimeline.length};
     const shown=windowResult.cards||[],start=windowResult.start||0,total=displayTimeline.length;
     const first=displayTimeline[0]?.year||0,last=displayTimeline.at(-1)?.year||first;
-    $('#tv-timeline-range-label').textContent=total>13?`${first} — ${last}`:'';
-    const rangeWindow=$('#tv-timeline-range-window'),rangeMarker=$('#tv-timeline-range-marker');
-    const from=total>1?window.QJTimelineLive.rangePosition(shown[0]?.year||first,first,last):0,to=total>1?window.QJTimelineLive.rangePosition(shown.at(-1)?.year||last,first,last):1;
-    rangeWindow.style.left=`${from*100}%`;rangeWindow.style.width=`${Math.max(2,(to-from)*100)}%`;
-    rangeMarker.hidden=question;rangeMarker.style.left=`${window.QJTimelineLive.rangePosition(focusYear,first,last)*100}%`;
+    const revealVisible=revealing||landed;
     const answers=state.answersByPlayer||{},players=data.players||[],answersForGap=index=>players.filter(player=>{const answer=answers[player.id];if(!Number.isInteger(answer?.gap))return false;if(!landed)return answer.gap===index;if(answer.correctGap)return false;const postGap=answer.gap<=insertedAt?answer.gap:answer.gap+1;return postGap===index;}),playerColor=player=>playerColors[Math.max(0,players.indexOf(player))%playerColors.length];
     const avatarMarkup=(player,correct)=>`<i class="tv-timeline-vote ${correct?'is-correct':'is-wrong'}" style="--player-color:${playerColor(player)}" title="${escapeHtml(player.name||'Guest')}">${escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i>`;
     const packVotes=list=>`${list.slice(0,8).map(player=>avatarMarkup(player,!!answers[player.id]?.correctGap)).join('')}${list.length>8?`<b class="tv-timeline-vote-more">+${list.length-8}</b>`:''}`;
@@ -82,9 +80,18 @@
     const desiredTrackWidth=shown.length<=7?shown.length*330+(shown.length-1)*12:1776;
     $('#tv-timeline-track').style.width=`${Math.max(0,Math.min(1776,window.innerWidth-144,desiredTrackWidth))}px`;
     $('#tv-timeline-track').innerHTML=`${start>0?'<span class="tv-timeline-ellipsis is-start">…</span>':''}${items.join('')}${start+shown.length<total?'<span class="tv-timeline-ellipsis is-end">…</span>':''}${gaps.join('')}`;
-    const axis=$('#tv-timeline-minimap'),points=$('#tv-timeline-points'),revealVisible=revealing||landed;
+    const axis=$('#tv-timeline-minimap'),points=$('#tv-timeline-points');
     axis.classList.toggle('is-year-axis',revealVisible);
-    if(revealVisible)axis.innerHTML=timelineYearAxis(answers,players,Number(state.card?.year)||0,language);
+    if(revealVisible){
+      axis.innerHTML=timelineYearAxis(answers,players,Number(state.card?.year)||0,language,playerColor);
+    }else{
+      axis.innerHTML='<span id="tv-timeline-range-label"></span><div><i id="tv-timeline-range-window"></i><b id="tv-timeline-range-marker"></b></div>';
+      $('#tv-timeline-range-label').textContent=total>13?`${first} — ${last}`:'';
+      const rangeWindow=$('#tv-timeline-range-window'),rangeMarker=$('#tv-timeline-range-marker');
+      const from=total>1?window.QJTimelineLive.rangePosition(shown[0]?.year||first,first,last):0,to=total>1?window.QJTimelineLive.rangePosition(shown.at(-1)?.year||last,first,last):1;
+      rangeWindow.style.left=`${from*100}%`;rangeWindow.style.width=`${Math.max(2,(to-from)*100)}%`;
+      rangeMarker.hidden=question;rangeMarker.style.left=`${window.QJTimelineLive.rangePosition(focusYear,first,last)*100}%`;
+    }
     points.hidden=!revealVisible;points.classList.toggle('many-players',players.length>8);
     const answeredWithRightGap=players.filter(player=>answers[player.id]?.correctGap).length,noHit=$('#tv-timeline-no-hit');
     noHit.hidden=!revealVisible||answeredWithRightGap>0;
@@ -102,7 +109,7 @@
     $('#tv-timeline-players').innerHTML=players.map((player,index)=>{const done=answered.has(player.id),color=playerColors[index%playerColors.length],points=state.gained?.[player.id];return `<div class="tv-timeline-player ${done?'is-answered':''}" style="--player-color:${color}"><i>${done?'✓':escapeHtml((player.name||'?').slice(0,1).toUpperCase())}</i><b>${escapeHtml(player.name||'Guest')}</b><small>${final||revealing?`${Number(player.score)||0} ${language==='en'?'points':'point'}`:done?(language==='en'?'Answered':'Har svaret'):''}${revealing&&points?` · +${points}`:''}</small></div>`;}).join('');
     const finalPanel=$('#tv-timeline-final');
     finalPanel.hidden=!final;
-    if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}<small>${Number(player.yearError)||0} ${language==='en'?'years off':'års afvigelse'} · ${Math.round((Number(player.responseMs)||0)/100)/10}s</small></span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
+    if(final)finalPanel.innerHTML=`<h2>${language==='en'?'Final standings':'Endelig stilling'}</h2><ol>${(state.ranking||[]).map(player=>`<li><span>${escapeHtml(player.name)}<small>${Number(player.yearError)||0} ${language==='en'?'years off':'års afvigelse'}</small></span><b>${Number(player.score)||0}</b></li>`).join('')}</ol>`;
     if(question){clearTimelineTimers();clearInterval(timelineProgressTimer);timelineProgressTimer=null;$('#tv-timeline-timer').textContent='';}
     else {clearInterval(timelineProgressTimer);timelineProgressTimer=null;$('#tv-timeline-timer').textContent='';}
     if(revealing){
@@ -118,7 +125,8 @@
             format: value => value.toLocaleString(language === 'en' ? 'en-US' : 'da-DK'),
           }).then(() => {
             if (sequence !== timelineFrame) return;
-            renderTimeline({ ...data, state: { ...state, phase: 'timeline-landed' } });
+            const landedState={ ...state, phase: 'timeline-landed' };
+            renderTimeline({ ...data, state: landedState }, landedState);
           });
         }, Math.max(0, (answerCount - 1) * 120 + 450)));
       }
@@ -140,7 +148,12 @@
   }
   const pending=[];
   function makeQr(){
-    if(typeof QRCode!=='function')return;
+    if(typeof QRCode!=='function'){
+      if(window.__qjQrLoading)return;
+      window.__qjQrLoading=true;
+      loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(makeQr).catch(()=>{});
+      return;
+    }
     new QRCode($('#tv-control-qr'),{text:controllerUrl.href,width:220,height:220,colorDark:'#17205A',colorLight:'#ffffff'});
     new QRCode($('#tv-player-qr'),{text:playerUrl.href,width:300,height:300,colorDark:'#17205A',colorLight:'#ffffff'});
     qrReady=true;
@@ -234,10 +247,21 @@
     els.state.textContent=data.language==='en'?'Live game':'Livequiz';
   }
   async function connect(){
+    if(window.QJLocalTransport?.enabled){
+      tvClient=window.QJLocalTransport.createClient();
+      channel=tvClient.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
+      channel.on('broadcast',{event:'display-state'},({payload}={})=>renderState(payload));
+      channel.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(payload?.id)channel.send({type:'broadcast',event:'remove-player',payload:{id:payload.id}});});
+      channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload);});
+      await channel.subscribe(); await channel.track({role:'display'});
+      const sayHello=()=>channel.send({type:'broadcast',event:'display-hello',payload:{role:'display'}});
+      sayHello();helloTimer=setInterval(()=>{if(!paired)sayHello();},2500);return;
+    }
     if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY){els.state.textContent='Supabase er ikke sat op';els.state.classList.add('tv-error');return;}
+    if(!window.supabase?.createClient){try{await loadExternalScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');}catch{}}
     if(!window.supabase?.createClient){els.state.textContent='Supabase-klienten kunne ikke indlæses';els.state.classList.add('tv-error');return;}
-    const client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);
-    channel=client.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
+    tvClient=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);
+    channel=tvClient.channel('quiz-'+code,{config:{broadcast:{self:false},presence:{key:'display'}}});
     channel.on('broadcast',{event:'display-state'},({payload}={})=>renderState(payload));
     channel.on('broadcast',{event:'display-remove-request'},({payload}={})=>{if(payload?.id)channel.send({type:'broadcast',event:'remove-player',payload:{id:payload.id}});});
     channel.on('broadcast',{event:'display'},({payload}={})=>{if(payload)sendToBoard(payload);});
@@ -249,6 +273,6 @@
       }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){els.state.textContent='Kunne ikke oprette TV-forbindelse';els.state.classList.add('tv-error');reject(new Error(status));}
     }));
   }
-  window.addEventListener('pagehide',()=>{clearInterval(helloTimer);if(channel)window.supabase?.removeChannel(channel);});
+  window.addEventListener('pagehide',()=>{clearInterval(helloTimer);if(channel)tvClient?.removeChannel(channel);});
   makeQr();connect().catch(()=>{});
 })();

@@ -14,7 +14,7 @@ test('a training session shows the topics whose level increased', async ({ page 
   const response = await page.request.get('/questions.json');
   const questions = await response.json();
   await page.goto('/');
-  await page.locator('.mode[data-m="traen"]').click();
+  await page.locator('.home-mode[data-m="traen"]').click();
   for (const chip of await page.locator('#kats .chip').all()) {
     if (await chip.getAttribute('data-k') !== 'historie') await chip.click();
   }

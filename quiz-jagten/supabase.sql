@@ -1,5 +1,5 @@
 -- Quizjagten: statistik og fejlmeldinger
--- KÃ¸r hele filen Ã©n gang i Supabase â†’ SQL Editor. Den kan kÃ¸res igen uden at Ã¸delÃ¦gge data.
+-- Kør hele filen én gang i Supabase → SQL Editor. Den kan køres igen uden at ødelægge data.
 
 -- 1) Tabeller ------------------------------------------------------------
 create table if not exists public.question_stats (
@@ -17,8 +17,8 @@ create table if not exists public.question_reports (
   created_at  timestamptz not null default now()
 );
 
--- RLS slÃ¥et til uden policies = ingen kan lÃ¦se/skrive direkte via API'et.
--- Appen mÃ¥ kun bruge de to funktioner herunder.
+-- RLS slået til uden policies = ingen kan læse/skrive direkte via API'et.
+-- Appen må kun bruge de to funktioner herunder.
 alter table public.question_stats   enable row level security;
 alter table public.question_reports enable row level security;
 
@@ -31,7 +31,7 @@ set search_path = public
 as $$
 begin
   if jsonb_typeof(answers) <> 'array' or jsonb_array_length(answers) > 50 then
-    raise exception 'Ugyldig forespÃ¸rgsel';
+    raise exception 'Ugyldig forespørgsel';
   end if;
 
   insert into question_stats as s (question_id, answered, correct)
@@ -57,7 +57,7 @@ set search_path = public
 as $$
 begin
   if p_qid !~ '^[a-z]{3}-[0-9]{4}$' then
-    raise exception 'Ugyldigt spÃ¸rgsmÃ¥ls-id';
+    raise exception 'Ugyldigt spørgsmåls-id';
   end if;
   insert into question_reports (question_id, reason, comment)
   values (p_qid, p_reason, left(nullif(trim(p_comment), ''), 500));
@@ -70,7 +70,7 @@ grant execute on function public.log_answers(jsonb) to anon, authenticated;
 grant execute on function public.report_question(text, text, text) to anon, authenticated;
 
 -- 4) Overblik til dig (kun synligt i dashboardet, ikke via API'et) -----------
--- ForeslÃ¥et niveau ud fra svarprocent, nÃ¥r et spÃ¸rgsmÃ¥l har mindst 30 svar.
+-- Foreslået niveau ud fra svarprocent, når et spørgsmål har mindst 30 svar.
 create or replace view public.question_quality
 with (security_invoker = true) as
 select s.question_id,

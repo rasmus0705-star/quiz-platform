@@ -84,7 +84,7 @@ test('recent card ids are avoided when enough fresh live cards remain, but remai
   expect(fallback).toHaveLength(10);
 });
 
-test('timeline ranking uses points, then cumulative year error, then cumulative response time', () => {
+test('timeline ranking uses points and cumulative year error without a time tiebreak', () => {
   const { rankPlayers } = loadCore();
   const players = {
     slow: { name: 'Slow', score: 1000 },
@@ -93,10 +93,10 @@ test('timeline ranking uses points, then cumulative year error, then cumulative 
     fast: { name: 'Fast', score: 1000 },
   };
   const stats = {
-    slow: { yearError: 2, responseMs: 900 },
-    year: { yearError: 1, responseMs: 1200 },
-    points: { yearError: 50, responseMs: 20000 },
-    fast: { yearError: 1, responseMs: 800 },
+    slow: { yearError: 2 },
+    year: { yearError: 1 },
+    points: { yearError: 50 },
+    fast: { yearError: 1 },
   };
-  expect(rankPlayers(players, stats).map(player => player.id)).toEqual(['points', 'fast', 'year', 'slow']);
+  expect(rankPlayers(players, stats).map(player => player.id)).toEqual(['points', 'year', 'fast', 'slow']);
 });

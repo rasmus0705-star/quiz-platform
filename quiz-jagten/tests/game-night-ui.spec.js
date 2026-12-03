@@ -4,7 +4,7 @@ test('host can configure a game-night plan in Danish and English', async ({ page
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/?debug=1');
-  await page.locator('.mode[data-m="host"]').click();
+  await page.locator('.home-primary[data-m="host"]').click();
   await expect(page.locator('#game-night-enabled')).toBeVisible();
   await expect(page.locator('#game-night-options')).toBeHidden();
   await page.locator('#game-night-enabled').check();
@@ -17,8 +17,8 @@ test('host can configure a game-night plan in Danish and English', async ({ page
   expect(errors).toEqual([]);
 
   await page.goto('/?debug=1');
-  await page.locator('#quiz-language').selectOption('en');
-  await page.locator('.mode[data-m="host"]').click();
+  await page.locator('.home-language [data-lang="en"]').click();
+  await page.locator('.home-primary[data-m="host"]').click();
   await expect(page.locator('#game-night-title')).toHaveText('Plan a game night');
   await page.locator('#game-night-enabled').check();
   await expect(page.locator('label[for="game-night-duration"]')).toHaveText('Duration');

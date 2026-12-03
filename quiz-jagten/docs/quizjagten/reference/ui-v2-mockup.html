@@ -325,6 +325,38 @@ kbd{font:700 20px var(--font);border:1px solid rgba(255,255,255,.25);border-bott
 .hand h2{font-size:32px;line-height:1.1}
 .hand p{color:var(--daemp);margin-top:10px;font-size:16px}
 .goal{margin:26px auto 0;display:inline-flex;gap:8px;align-items:center;font:600 14px var(--font);color:var(--daemp);border:1px solid var(--border);border-radius:999px;padding:8px 14px}
+
+/* ---------- G quiz tv ---------- */
+.qband{position:absolute;top:150px;left:96px;right:96px;text-align:center}
+.qband .tchip{font-size:20px;padding:8px 18px}
+.qband h1{font:800 72px/1.12 var(--font);letter-spacing:-.02em;margin:20px auto 0;max-width:1640px}
+.qtiles{position:absolute;top:400px;left:96px;right:96px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.qt{height:116px;border-radius:22px;display:flex;align-items:center;gap:26px;padding:0 34px;font:800 42px var(--font);color:#fff;position:relative;overflow:hidden}
+.qt .sh{font-size:34px;width:40px;text-align:center}
+.qt.a{background:var(--a)}.qt.b{background:var(--b)}.qt.c{background:var(--c);color:#2a1d00}.qt.d{background:var(--d)}
+.qt .cnt{margin-left:auto;font:800 40px var(--font);position:relative}
+.qt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.16)}
+.qt>*{position:relative}
+.qt.dim{filter:saturate(.35) brightness(.55)}
+.qt.win{box-shadow:0 0 0 6px #fff,0 0 60px rgba(255,255,255,.35)}
+.qt.win .ok{width:54px;height:54px;border-radius:50%;background:#fff;color:var(--b);display:grid;place-items:center;font:900 30px var(--font)}
+.gband{position:absolute;left:72px;right:72px;top:690px;bottom:48px;border-radius:28px;background:radial-gradient(900px 300px at 50% 100%,rgba(62,142,232,.22),transparent 70%),#121522;border:1px solid var(--border);overflow:hidden}
+.gband .lab{position:absolute;left:28px;top:20px;font:600 22px var(--font);color:var(--daemp)}
+.gband .lab b{color:var(--papir)}
+.gband .hint{position:absolute;right:28px;top:20px;font:600 18px var(--font);color:var(--daemp2)}
+.gb{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;font:700 20px/1.1 var(--font);color:#fff;box-shadow:inset 0 0 0 4px rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.3)}
+.gb small{display:block;font:800 24px var(--font)}
+.gb.wait{opacity:.35}
+.lead5{position:absolute;left:28px;right:28px;bottom:26px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.l5{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.l5 .rk{font:800 28px var(--font);color:var(--daemp2);width:28px}
+.l5 .av{width:54px;height:54px;font-size:28px}
+.l5 b{font:700 26px var(--font);display:block}
+.l5 small{font:800 22px var(--font);color:var(--ok)}
+.l5.first{background:var(--fog);border-color:rgba(232,200,74,.5)}
+.l5.first .rk{color:var(--guld)}
+.qfacts{position:absolute;top:660px;left:96px;right:96px;display:flex;gap:16px;align-items:center;font:600 24px var(--font);color:var(--daemp)}
+.qfacts .tchip{font-size:22px}
 </style>
 </head>
 <body>
@@ -357,7 +389,7 @@ kbd{font:700 20px var(--font);border:1px solid rgba(255,255,255,.25);border-bott
   <div class="logo">Quizjagten</div>
   <p><b>UI v2 – mockup og retning.</b> Statiske skærme, der viser det foreslåede udtryk. De samme farver (<code>--nat</code>, <code>--tavle</code>, <code>--guld</code>, dyrefarver) og fonte (Syne og Inter) som appen bruger nu. Mockuppen er ikke pixel-perfekt. Opgaverne står i <code>UI-REVIEW-01.md</code>.</p>
   <nav class="toc">
-    <a href="#a">A · Forside</a><a href="#b">B · Lobby på storskærm</a><a href="#c">C · Tidslinjen på storskærm</a><a href="#d">D · Tidslinjen på telefon</a><a href="#e">E · Kun telefoner</a><a href="#f">F · Tidslinjen på én telefon</a>
+    <a href="#a">A · Forside</a><a href="#b">B · Lobby på storskærm</a><a href="#c">C · Tidslinjen på storskærm</a><a href="#d">D · Tidslinjen på telefon</a><a href="#e">E · Kun telefoner</a><a href="#f">F · Tidslinjen på én telefon</a><a href="#g">G · Quiz på storskærm</a>
   </nav>
 </header>
 
@@ -860,6 +892,85 @@ kbd{font:700 20px var(--font);border:1px solid rgba(255,255,255,.25);border-bott
     <li><b>Reglerne ligger tæt på Hitster:</b> rigtigt placeret betyder, at kortet bliver i ens tidslinje, og forkert betyder, at det ryger ud. Først til 8 kort vinder. Årstalsgættet bruges kun, hvis det står lige.</li>
     <li><b>Skærmen "Giv telefonen til …"</b> skjuler kortet, så den næste ikke ser det for tidligt. Det er samme mønster som i Duel på én telefon.</li>
     <li><b>Komponenten fra D1 genbruges:</b> samme huller og samme årstalsvælger. Ingen Supabase, så det koster intet og virker i bilen og på ferie.</li>
+  </ul>
+</section>
+
+<!-- ===================== G QUIZ TV ===================== -->
+<section class="s" id="g">
+  <h2>G · Quiz på storskærm</h2>
+  <h3>Samme farver og figurer som på telefonen. Stort spørgsmål, svarfordeling, og grafikken under.</h3>
+  <div class="row">
+    <div>
+      <div class="lbl">G1 · Spørgsmål, delt visning (vist 50 %)</div>
+      <div class="frame z50">
+        <div class="tv">
+          <div class="tvbar">
+            <span class="rnd num" style="color:var(--papir);font-weight:700">Spørgsmål 3 af 15</span>
+            <div class="dots" style="margin-left:18px"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="r"><div class="timer num"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#292e39" stroke-width="8" fill="none"/><circle cx="48" cy="48" r="42" stroke="#e8c84a" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70"/></svg>16</div></div>
+          </div>
+          <div class="tbar"><i style="width:74%"></i></div>
+          <div class="qband">
+            <span class="tchip">Historie · Let</span>
+            <h1>Hvilket år blev Danmark besat af Tyskland under Anden Verdenskrig?</h1>
+          </div>
+          <div class="qtiles">
+            <div class="qt a"><span class="sh">▲</span>1939</div>
+            <div class="qt b"><span class="sh">◆</span>1940</div>
+            <div class="qt c"><span class="sh">●</span>1943</div>
+            <div class="qt d"><span class="sh">■</span>1941</div>
+          </div>
+          <div class="gband">
+            <span class="lab"><b class="num">3</b> af <b class="num">5</b> har svaret</span>
+            <span class="hint">G skifter visning</span>
+            <div class="gb fox" style="left:640px;top:70px;width:190px;height:190px">Rasmus<small class="num">2.140</small></div>
+            <div class="gb owl" style="left:850px;top:96px;width:160px;height:160px">Sofie<small class="num">1.890</small></div>
+            <div class="gb bear" style="left:1030px;top:120px;width:130px;height:130px;color:#2a1d00">Mads<small class="num">1.420</small></div>
+            <div class="gb hare wait" style="left:500px;top:140px;width:110px;height:110px">Ida<small class="num">980</small></div>
+            <div class="gb wolf wait" style="left:1180px;top:150px;width:96px;height:96px">Jonas<small class="num">610</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">G2 · Afsløring (vist 50 %)</div>
+      <div class="frame z50">
+        <div class="tv">
+          <div class="tvbar">
+            <span class="rnd num" style="color:var(--papir);font-weight:700">Spørgsmål 3 af 15</span>
+            <div class="dots" style="margin-left:18px"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="qband">
+            <span class="tchip">Historie · Let</span>
+            <h1>Hvilket år blev Danmark besat af Tyskland under Anden Verdenskrig?</h1>
+          </div>
+          <div class="qtiles">
+            <div class="qt a dim"><span class="fill" style="width:20%"></span><span class="sh">▲</span>1939<span class="cnt num">1</span></div>
+            <div class="qt b win"><span class="fill" style="width:60%"></span><span class="sh">◆</span>1940<span class="cnt num">3</span><span class="ok">✓</span></div>
+            <div class="qt c dim"><span class="fill" style="width:0%"></span><span class="sh">●</span>1943<span class="cnt num">0</span></div>
+            <div class="qt d dim"><span class="fill" style="width:20%"></span><span class="sh">■</span>1941<span class="cnt num">1</span></div>
+          </div>
+          <div class="qfacts"><span class="tchip">Hurtigst: Sofie · 2,4 sek.</span><span>Besættelsen begyndte 9. april 1940.</span></div>
+          <div class="gband" style="top:790px">
+            <span class="lab">Stilling</span>
+            <div class="lead5">
+              <div class="l5 first"><span class="rk num">1</span><span class="av fox">🦊</span><div><b>Rasmus</b><small class="num">+812</small></div></div>
+              <div class="l5"><span class="rk num">2</span><span class="av owl">🦉</span><div><b>Sofie</b><small class="num">+951</small></div></div>
+              <div class="l5"><span class="rk num">3</span><span class="av bear">🐻</span><div><b>Mads</b><small class="num">+640</small></div></div>
+              <div class="l5"><span class="rk num">4</span><span class="av hare">🐇</span><div><b>Ida</b><small class="num" style="color:var(--daemp2)">0</small></div></div>
+              <div class="l5"><span class="rk num">5</span><span class="av wolf">🐺</span><div><b>Jonas</b><small class="num" style="color:var(--daemp2)">0</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Svarfelterne har fuld farve og figur</b>, ligesom på telefonen. Så kan man se fra sofaen, hvilken knap der er hvilken. I dag er de mørke med en tynd farvekant.</li>
+    <li><b>Spørgsmålet står i Inter 800 (72 px)</b> og ikke i Syne. Lange spørgsmål fylder 2 linjer i stedet for 4.</li>
+    <li><b>Ved afsløringen vises svarfordelingen automatisk</b> med antal og en lys bjælke i hvert felt. I dag ligger den skjult bag "Vis svarfordeling og forklaring", og på et tv er der ingen, der klikker på den.</li>
+    <li><b>Grafikken ligger i den nederste del</b> (Delt visning), og G skifter visning. Ved afsløringen bliver den til stillingen med point fra runden.</li>
+    <li><b>Værtsbjælken skjules</b> (visning, grafiktype, pause, fuld skærm og lyd). Den kommer frem ved musebevægelse eller tastetryk og forsvinder igen efter 3 sekunder.</li>
   </ul>
 </section>
 </div>

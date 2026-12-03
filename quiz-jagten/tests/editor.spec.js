@@ -51,6 +51,7 @@ test('editor filters by difficulty and keeps edits locally after reload', async 
 });
 
 test('editor creates and exports timeline drafts when the timeline has no cards yet', async ({ page }) => {
+  await page.route('**/timeline.json', route => route.fulfill({ json: [] }));
   await page.goto('/editor.html');
   await page.locator('[data-kind="timeline"]').click();
   await expect(page.locator('#item-count')).toContainText('0 af 0');

@@ -7,7 +7,9 @@ const timelineCards = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tim
 
 test('planned game night starts the next selected game in the same room', async ({ browser }) => {
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
-  const playerContext = await browser.newContext({ serviceWorkers: 'block' });
+  // The local transport shares presence through localStorage and broadcasts through
+  // BroadcastChannel, so simulated devices must share one browser context.
+  const playerContext = hostContext;
   const mockExternal = async route => {
     const url = route.request().url();
     if (url.endsWith('/timeline.json')) return route.fulfill({ json: timelineCards });
@@ -20,8 +22,8 @@ test('planned game night starts the next selected game in the same room', async 
   const player = await playerContext.newPage();
   await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
   await player.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
-  await host.goto('/?debug=1');
-  await host.locator('.mode[data-m="host"]').click();
+  await host.goto('/?dev=1&transport=local');
+  await host.locator('.home-primary[data-m="host"]').click();
   await host.locator('#n [data-v="5"]').click();
   await host.locator('#sek [data-v="10"]').click();
   await host.locator('#auto-next').uncheck();
@@ -32,9 +34,9 @@ test('planned game night starts the next selected game in the same room', async 
   await expect(host.locator('#roomcode')).toBeVisible({ timeout: 20_000 });
   const code = await host.locator('#roomcode').innerText();
 
-  await player.goto('/');
-  await player.locator('.mode[data-m="join"]').click();
-  await player.locator('#code').fill(code);
+  await player.goto('/?dev=1&transport=local');
+  await player.locator('#home-join-code').fill(code);
+  await player.locator('#home-join-form button[type="submit"]').click();
   await player.locator('#nm').fill('Planlægger-test');
   await player.locator('#go').click();
   await expect(player.getByText('Du er med')).toBeVisible();
@@ -64,8 +66,7 @@ test('planned game night starts the next selected game in the same room', async 
   await expect(host.locator('#timeline-rules-start')).toBeVisible();
   await host.locator('#timeline-rules-start').click();
   await expect(player.locator('.timeline-phone')).toBeVisible();
-  await expect(player.locator('.timeline-phone')).toContainText('Hvornår skete det?');
+  await expect(player.locator('.timeline-phone')).toContainText('Vælg et hul, og gæt derefter årstallet.');
   await expect(player.locator('#code')).toHaveCount(0);
   await hostContext.close();
-  await playerContext.close();
 });

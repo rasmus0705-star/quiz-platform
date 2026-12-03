@@ -23,12 +23,12 @@ test('timeline has a home menu entry and can open a room while cards await revie
   const host = await context.newPage();
   await host.route('**/timeline.json', route => route.fulfill({ json: sourcedTimelineFixture().map(card => ({ ...card, status: 'review' })) }));
   await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
-  await host.goto('/?debug=1');
-  await expect(host.locator('.mode[data-m="timeline"]')).toBeVisible();
-  await host.locator('.mode[data-m="timeline"]').click();
+  await host.goto('/?dev=1&transport=local');
+  await expect(host.locator('.home-feature-timeline')).toBeVisible();
+  await host.locator('.home-feature-timeline').click();
   await expect(host.locator('#live-game-type')).toHaveValue('timeline');
   await expect(host.locator('#go')).toBeEnabled();
-  await expect(host.locator('#timeline-readiness')).toContainText('Der er 0 live-kort');
+  await expect(host.locator('#timeline-readiness')).toContainText('0 kort klar');
   await host.locator('#go').click();
   await expect(host.locator('#roomcode')).toBeVisible({ timeout: 20_000 });
   await expect(host.locator('.timeline-readiness-warning')).toBeVisible();
@@ -38,8 +38,8 @@ test('timeline has a home menu entry and can open a room while cards await revie
 
 async function createHost(page, boardFrequency = 1, pairCode = null) {
   await page.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
-  await page.goto(pairCode ? `/?styr=${pairCode}` : '/?debug=1');
-  if (!pairCode) await page.locator('.mode[data-m="host"]').click();
+  await page.goto(pairCode ? `/?styr=${pairCode}&dev=1&transport=local` : '/?dev=1&transport=local');
+  if (!pairCode) await page.locator('.home-feature-live').click();
   await page.locator('#n [data-v="5"]').click();
   await page.locator('#sek [data-v="10"]').click();
   await page.locator('#auto-next').uncheck();
@@ -49,16 +49,23 @@ async function createHost(page, boardFrequency = 1, pairCode = null) {
   return page.locator('#roomcode').innerText();
 }
 
-async function createPlayer(context, code, name, language = 'da') {
+async function createPlayer(context, code, name, language = 'da', local = false) {
   const page = await context.newPage();
   await page.addInitScript(() => {
     localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000));
     window.__wakeRequests=0;
     Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{window.__wakeRequests++;return window.__fakeWakeLock={released:false,addEventListener(){}};}}});
   });
-  await page.goto('/');
-  await page.locator('.mode[data-m="join"]').click();
-  await page.locator('#code').fill(code);
+  if (local) await page.addInitScript(code => {
+    const key = `qj-player-${code}`, tabKey = `qj-test-${key}`;
+    const native = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, remove: Storage.prototype.removeItem };
+    Storage.prototype.getItem = function (name) { return name === key ? sessionStorage.getItem(tabKey) : native.get.call(this, name); };
+    Storage.prototype.setItem = function (name, value) { return name === key ? sessionStorage.setItem(tabKey, value) : native.set.call(this, name, value); };
+    Storage.prototype.removeItem = function (name) { return name === key ? sessionStorage.removeItem(tabKey) : native.remove.call(this, name); };
+  }, code);
+  await page.goto(local ? '/?dev=1&transport=local' : '/');
+  await page.locator('#home-join-code').fill(code);
+  await page.locator('#home-join-form button[type="submit"]').click();
   await page.locator('#nm').fill(name);
   if (language === 'en') await page.locator('#player-language').selectOption('en');
   await page.locator('#go').click();
@@ -83,15 +90,14 @@ async function readStandings(page) {
 test('live game reconnects host and player and keeps one shared scoreboard', async ({ browser }) => {
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
   const host = await hostContext.newPage();
-  const tvContext = await browser.newContext({ serviceWorkers: 'block' });
-  const tv = await tvContext.newPage();
+  const tv = await hostContext.newPage();
   await host.setViewportSize({ width: 1920, height: 1080 });
   const rpcBlock = route => route.request().url().endsWith('/timeline.json')
     ? route.fulfill({ json: sourcedTimelineFixture() })
     : route.request().url().includes('/rest/v1/rpc/log_answers') ? route.abort() : route.continue();
   await hostContext.route('**/*', rpcBlock);
 
-  await tv.goto('/tv.html?code=TVAB');
+  await tv.goto('/tv.html?code=TVAB&dev=1&transport=local');
   await expect(tv.locator('#tv-code')).toHaveText('TVAB');
   await tv.locator('#tv-mode').click();
   await expect(tv.locator('#tv-mode')).toHaveText('TV-tilstand: til');
@@ -102,13 +108,9 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   const code = await createHost(host, 2, 'TVAB');
   await expect(tv.locator('#tv-lobby')).toBeVisible();
   await expect(tv.locator('#tv-player-count')).toContainText('0 af 0');
-  const contexts = [];
   const players = [];
   for (let index = 1; index <= 6; index++) {
-    const context = await browser.newContext({ serviceWorkers: 'block' });
-    await context.route('**/*', rpcBlock);
-    contexts.push(context);
-    players.push(await createPlayer(context, code, `Spiller ${index}`));
+    players.push(await createPlayer(hostContext, code, `Spiller ${index}`, 'da', true));
     await expect(tv.locator('#tv-player-bubbles [data-player-id]')).toHaveCount(index,{timeout:5000});
   }
 
@@ -229,30 +231,31 @@ test('live game reconnects host and player and keeps one shared scoreboard', asy
   }
   await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
 
-  await Promise.all([hostContext.close(), tvContext.close(), ...contexts.map(context => context.close())]);
+  await hostContext.close();
 });
 
 test('timeline live game completes ten rounds with six test players', async ({ browser }) => {
   test.setTimeout(120_000);
   const hostContext = await browser.newContext({ serviceWorkers: 'block' });
   const host = await hostContext.newPage();
+  host.on('dialog', dialog => dialog.accept());
   await hostContext.route('**/timeline.json', route => {
     return route.fulfill({ json: sourcedTimelineFixture() });
   });
   await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
-  await host.goto('/?debug=1');
-  await host.locator('.mode[data-m="host"]').click();
+  await host.goto('/?debug=1&dev=1&transport=local');
+  await host.locator('.home-feature-live').click();
   await host.locator('#live-game-type').selectOption('timeline');
   await expect(host.locator('#go')).toBeEnabled();
   await host.locator('#go').click();
   await expect(host.locator('#roomcode')).toBeVisible({ timeout: 20_000 });
-  const tvContext = await browser.newContext({ serviceWorkers: 'block' });
+  const tvContext = hostContext;
   const tv = await tvContext.newPage();
   await tv.setViewportSize({ width: 1920, height: 1080 });
-  await tv.goto(`/tv.html?code=${await host.locator('#roomcode').innerText()}`);
+  await tv.goto(`/tv.html?code=${await host.locator('#roomcode').innerText()}&dev=1&transport=local`);
   await expect(tv.locator('#tv-lobby')).toBeVisible();
-  const phoneContext = await browser.newContext({ serviceWorkers: 'block' });
-  const phone = await createPlayer(phoneContext, await host.locator('#roomcode').innerText(), 'Phone EN', 'en');
+  const phoneContext = hostContext;
+  const phone = await createPlayer(phoneContext, await host.locator('#roomcode').innerText(), 'Phone EN', 'en', true);
   await phone.setViewportSize({ width: 390, height: 844 });
   await expect(host.locator('.lobby-player')).toHaveCount(1);
   await host.locator('.debug-test-players summary').click();
@@ -263,7 +266,8 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await expect(host.locator('.lobby-player')).toHaveCount(6);
   await host.locator('#start').click();
   await expect(tv.locator('#tv-timeline-rules')).toBeVisible();
-  await expect(tv.locator('#tv-timeline-rules')).toContainText('Intet svar: 0 point');
+  await expect(tv.locator('#tv-timeline-rules')).toContainText('Vælg hul');
+  await expect(tv.locator('#tv-timeline-rules')).toContainText('Op til 1.000 point');
   await host.locator('#timeline-rules-start').click();
   const played = new Set();
   const fixture = sourcedTimelineFixture();
@@ -276,7 +280,7 @@ test('timeline live game completes ten rounds with six test players', async ({ b
     await expect(tv.locator('#tv-timeline')).toBeVisible();
     await expect(tv.locator('#tv-timeline-event')).toHaveText(event);
     await expect(phone.locator('.timeline-phone')).toBeVisible();
-    await expect(phone.locator('.timeline-phone')).toContainText('When did this happen?');
+    await expect(phone.locator('.timeline-phone')).toContainText('Choose a gap, then guess the year.');
     await expect(phone.locator('.timeline-gap')).toHaveCount(round + 3);
     expect(await phone.locator('.timeline-gap').first().evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
     expect(await phone.locator('#timeline-submit').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
@@ -288,8 +292,8 @@ test('timeline live game completes ten rounds with six test players', async ({ b
       await phone.locator('#timeline-year').evaluate((el, year) => { el.value = String(year); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, revealed.year);
     } else {
       await phone.locator('.timeline-gap').last().click();
-      await expect(phone.locator('.timeline-gap').last()).toHaveText('Your card here');
       await expect(phone.locator('.timeline-gap').last()).toHaveAttribute('aria-pressed', 'true');
+      await expect(phone.locator('#timeline-year-picker')).toBeVisible();
       await expect(phone.locator('#timeline-year')).toHaveAttribute('min', String(lastVisibleYear));
       await phone.locator('.timeline-gap').first().click();
     }
@@ -297,8 +301,8 @@ test('timeline live game completes ten rounds with six test players', async ({ b
     await expect(host.locator('#timeline-next')).toBeVisible({ timeout: 10_000 });
     await expect(tv.locator('.tv-timeline-vote')).toHaveCount(6, { timeout: 10_000 });
     await expect.poll(async () => (await tv.locator('#tv-timeline-year').innerText()).replace(/\D/g, '')).toBe(String(revealed.year));
-    await expect(tv.locator('.tv-timeline-card')).toHaveCount(round + 3, { timeout: 10_000 });
     await expect(tv.locator('.tv-timeline-card.is-new')).toContainText(String(revealed.year));
+    await expect(tv.locator('.tv-timeline-card')).toHaveCount(round + 3, { timeout: 10_000 });
     if (round < 10) await host.locator('#timeline-next').click();
   }
   await host.locator('#timeline-next').click();
@@ -310,8 +314,97 @@ test('timeline live game completes ten rounds with six test players', async ({ b
   await host.locator('#timeline-evening-summary').click();
   await expect(host.locator('.evening-summary')).toBeVisible();
   await expect(host.locator('#evening-games')).toContainText('1 spil gennemført');
-  await expect(host.locator('#evening-exact')).toContainText('Phone EN');
+  await expect(host.locator('#evening-totals')).toContainText('Phone EN');
   await expect(tv.locator('#tv-next-game')).toContainText('Aftensoversigt');
   await expect(phone.locator('.evening-phone-summary')).toBeVisible();
-  await Promise.all([hostContext.close(), phoneContext.close(), tvContext.close()]);
+  await hostContext.close();
+});
+
+test('local e2e plays quiz and Timeline rounds with two phones and saves review captures', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const captures = path.join(__dirname, '../tools/screens/out/e2e', `run-${Date.now()}`);
+  fs.mkdirSync(captures, { recursive: true });
+  const pageErrors = [], supabaseRequests = [];
+  const runRoom = async gameType => {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.route('https://**/*.supabase.co/**', route => { supabaseRequests.push(route.request().url()); return route.abort(); });
+    await context.route('**/timeline.json', route => route.fulfill({ json: sourcedTimelineFixture() }));
+    const host = await context.newPage();
+    host.on('pageerror', error => pageErrors.push(error.message));
+    await host.setViewportSize({ width: 1920, height: 1080 });
+    await host.addInitScript(() => localStorage.setItem('quizjagten-install-dismissed-until', String(Date.now() + 60 * 60 * 1000)));
+    await host.goto('/?dev=1&transport=local');
+    await host.locator('.home-feature-live').click();
+    await host.locator('#n [data-v="5"]').click();
+    await host.locator('#live-game-type').selectOption(gameType);
+    if (gameType === 'quiz') await host.locator('#auto-next').uncheck();
+    if (gameType === 'timeline') {
+      await expect(host.locator('#timeline-rounds-field')).toBeVisible();
+      await host.locator('#timeline-rounds').selectOption('5');
+      await expect(host.locator('#sek')).toBeHidden();
+    }
+    await host.locator('#go').click();
+    await expect(host.locator('#roomcode')).toBeVisible({ timeout: 15_000 });
+    const code = await host.locator('#roomcode').innerText();
+    const tv = await context.newPage();
+    tv.on('pageerror', error => pageErrors.push(error.message));
+    await tv.setViewportSize({ width: 1920, height: 1080 });
+    await tv.goto(`/tv.html?code=${code}&dev=1&transport=local`);
+    const phoneA = await createPlayer(context, code, `${gameType} A`, 'da', true);
+    const phoneB = await createPlayer(context, code, `${gameType} B`, 'en', true);
+    for (const page of [phoneA, phoneB]) page.on('pageerror', error => pageErrors.push(error.message));
+    await phoneA.setViewportSize({ width: 390, height: 844 });
+    await phoneB.setViewportSize({ width: 390, height: 844 });
+    await expect(host.locator('.lobby-player')).toHaveCount(2);
+    await expect(tv.locator('#tv-player-count')).toContainText('2 af 2');
+    await tv.screenshot({ path: path.join(captures, `${gameType}-lobby-tv.png`) });
+    await phoneA.screenshot({ path: path.join(captures, `${gameType}-lobby-phone-da.png`), fullPage: true });
+    await host.locator('#start').click();
+
+    if (gameType === 'quiz') {
+      for (let round = 1; round <= 2; round++) {
+        await expect(host.locator('.live-phone-question, .live-side-question')).toBeVisible({ timeout: 15_000 });
+        await expect(tv.locator('#tv-state')).toContainText(`Spørgsmål ${round} af 5`);
+        await tv.screenshot({ path: path.join(captures, `quiz-question-${round}-tv.png`) });
+        await phoneA.screenshot({ path: path.join(captures, `quiz-question-${round}-phone.png`), fullPage: true });
+        await answerRound([phoneA, phoneB]);
+        await expect(host.locator('#next')).toBeVisible({ timeout: 10_000 });
+        await expect(phoneA.locator('.live-phone-reveal')).toBeVisible();
+        await tv.screenshot({ path: path.join(captures, `quiz-reveal-${round}-tv.png`) });
+        await phoneA.screenshot({ path: path.join(captures, `quiz-reveal-${round}-phone.png`), fullPage: true });
+        if (round === 1) await host.locator('#next').click();
+      }
+    } else {
+      await expect(tv.locator('#tv-timeline-rules')).toBeVisible({ timeout: 15_000 });
+      await tv.screenshot({ path: path.join(captures, 'timeline-rules-tv.png') });
+      await phoneA.screenshot({ path: path.join(captures, 'timeline-rules-phone.png'), fullPage: true });
+      await host.locator('#timeline-rules-start').click();
+      for (let round = 1; round <= 2; round++) {
+        await expect(host.locator('.timeline-live-host h1')).toBeVisible();
+        await expect(phoneA.locator('.timeline-phone')).toBeVisible();
+        await expect(phoneB.locator('.timeline-phone')).toBeVisible();
+        await tv.screenshot({ path: path.join(captures, `timeline-question-${round}-tv.png`) });
+        await phoneA.screenshot({ path: path.join(captures, `timeline-question-${round}-phone.png`), fullPage: true });
+        for (const page of [phoneA, phoneB]) {
+          await page.locator('.timeline-gap').last().click();
+          if (page === phoneA) await page.screenshot({ path: path.join(captures, `timeline-answer-${round}-phone.png`), fullPage: true });
+          await page.locator('#timeline-submit').click();
+        }
+        await expect(tv.locator('#tv-timeline-year')).not.toBeEmpty({ timeout: 10_000 });
+        await expect(host.locator('#timeline-next')).toBeVisible();
+        await host.waitForTimeout(1400);
+        await tv.screenshot({ path: path.join(captures, `timeline-reveal-${round}-tv.png`) });
+        await phoneA.screenshot({ path: path.join(captures, `timeline-reveal-${round}-phone.png`), fullPage: true });
+        if (round === 1) await host.locator('#timeline-next').click();
+      }
+    }
+    await context.close();
+  };
+
+  await runRoom('quiz');
+  await runRoom('timeline');
+  expect(supabaseRequests).toEqual([]);
+  expect(pageErrors).toEqual([]);
 });
