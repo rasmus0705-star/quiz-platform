@@ -54,3 +54,6 @@ Kodefeltet normaliserer til fire store bogstaver/tal. Deltag-knappen kalder `liv
 - Frie tekstsvar bruger trim + case-insensitiv eksakt sammenligning. Bevar denne adfærd i bankimporten; del ikke et array-facit på komma, men gem det som JSON-liste.
 - Spillere kan se spørgsmål og MC-muligheder før svar, men ikke facit eller `answer_keys`. J6-placeringen i `answer_keys` er korrekt. Edge Functionen skal kun sende forklaringen efter vurdering.
 - Videoerne, der blev leveret, er `assets/jagten-forside.mp4` og `assets/gps-jagten-demo.mp4`. De fylder henholdsvis 18,7 MB og 18,8 MB, så fællesfilmen overskrider planens ønskede 5 MB. Ingen `ffmpeg` blev fundet i PATH ved J0. J2 genererede JPG-plakaten lokalt ved at indfange filmens billede ved 1 sekund i Chromium; MP4-filen er stadig 18,7 MB og overstiger planens mål på 5 MB.
+
+### J4-afvigelse
+J0 viste, at QR-kameraet kun kunne åbnes ved at trykke på Quizjagtens forsideknap. For at lade den fælles forside åbne kameraet direkte blev en lille `?scan=1`-indgang tilføjet; den genbruger den eksisterende scanner og ændrer ikke spilflowet.

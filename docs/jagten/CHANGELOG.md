@@ -1,4 +1,5 @@
 #- 2026-12-03 · J1 · Bevarede den tidligere GPS-forside på gps.html, tilføjede bank-teaser, rettede GPS-logoets mål, manifestnavn og rod-cache til jagten-v7.
+- 2026-12-03 · J4 · Tilføjede firefelts mobilkode med indsætning/tastaturnavigation, desktopkodefelt og direkte QR-scannerindgang til den eksisterende Quizjagten-scanner.
 - 2026-12-03 · J3 · Tilføjede bank-stats-generator og JSON med godkendte spørgsmål/live-tidslinjekort; forsiden henter tal med fast HTML-fallback.
 - 2026-12-03 · J2 · Byggede den fælles Jagten-forside med responsive Quiz/GPS-døre, fælles-sektion, lokal videoramme, GPS-demofilm og kombinationsvejledning i Hjælp.
 - 2026-12-03 · J2 · Byggede den fælles Jagten-forside med responsive Quiz/GPS-døre, fælles-sektion, lokal videoramme, GPS-demofilm og kombinationsvejledning i Hjælp.

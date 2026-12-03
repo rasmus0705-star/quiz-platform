@@ -2709,6 +2709,7 @@ async function init() {
   if (p.has('styr')) return liveHostSetup(p.get('styr').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));
   if (p.has('vaert')) return liveHostResumePrompt(p.get('vaert').toUpperCase().slice(0, 4));
   if (p.has('rum')) return liveJoin(p.get('rum').toUpperCase().slice(0, 4));
+  if (p.has('scan')) return scanLiveQr();
   home();
 }
 
