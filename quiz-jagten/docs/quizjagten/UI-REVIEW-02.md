@@ -114,8 +114,9 @@ Derefter fortsætter rækkefølgen fra review 01: U9 → U11 → U13 → U14 →
    - Den må først vises efter et afsluttet spil.
    - Brug `--tavle` og guld.
 7. **Opsætning af Tidslinjen:** Emner og Sværhedsgrad vises, selvom de ikke bruges. Runder og tid mangler, så spillet kører "uden tidsgrænse".
-   - Skjul quiz-indstillingerne.
-   - Tilføj **Runder** (5/10/15) og **Sek. pr. kort** (15/20/30, standard 20).
+   - [x] Skjul quiz-indstillingerne.
+   - [x] Tilføj **Runder** (5/10/15). Spillet har ingen svartid efter brugerens ønske; det fortsætter, når alle har svaret, eller værten afslører.
+   - [x] Vis det valgte antal runder i lobbyen.
 8. **Lobby:**
    - Adressen brydes midt i et ord ("…/qui" "z-platform…"). Indsæt `<wbr>` efter hver "/", eller vis den korte adresse, når `SHORT_URL` er sat.
    - "Venter på deltagere" står to gange.

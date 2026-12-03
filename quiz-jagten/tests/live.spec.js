@@ -350,6 +350,7 @@ test('local e2e plays quiz and Timeline rounds with two phones and saves review 
     }
     await host.locator('#go').click();
     await expect(host.locator('#roomcode')).toBeVisible({ timeout: 15_000 });
+    if (gameType === 'timeline') await expect(host.locator('.lobby .explain')).toContainText('5 runder · uden tidsgrænse');
     const code = await host.locator('#roomcode').innerText();
     const tv = await context.newPage();
     tv.on('pageerror', error => pageErrors.push(error.message));

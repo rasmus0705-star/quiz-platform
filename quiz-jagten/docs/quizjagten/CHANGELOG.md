@@ -1,5 +1,6 @@
 # Ændringslog – Quizjagten
 
+- 2026-12-03 · UI-review-02 W2 · Tidslinjens valgte rundetal vises nu korrekt i værtens lobby; 5-rundersforløbet har e2e-kontrol. App v0.12.8, shell v104.
 - 2026-12-03 · UI-review-02 W4 · TV-introen viser nu en stor, centreret nedtælling med dansk/engelsk kicker; tilføjet demo og skærmbilledkontrol. App v0.12.7, shell v103.
 
 Én linje pr. færdig opgave: `ÅÅÅÅ-MM-DD · opgave-id · kort beskrivelse`. Afvigelser fra planen noteres med **Afvigelse:**.
