@@ -209,7 +209,7 @@ Skriv en linje i docs/jagten/CHANGELOG.md, og beskriv, hvordan jeg tester det ma
 ## 7. Status
 
 - [x] J0 Kortlægning
-- [ ] J1 GPS-forsiden → gps.html
+- [x] J1 GPS-forsiden → gps.html
 - [ ] J2 Fælles forside
 - [ ] J3 Tal til forsiden
 - [ ] J4 Kodeboksen
