@@ -59,7 +59,7 @@ python -m http.server 8000
 
 ## Udgiv
 
-Mappen kan udgives som undermappe på GitHub Pages, fx `/quiz-platform/quiz-jagten/`. Stierne i appen er relative. `questions.json` indeholder 1.702 danske spørgsmål. Kør bankkontrollen med `node quiz-jagten/tools/check-project.mjs`, før ændringer i spørgsmål deles.
+Mappen kan udgives som undermappe på GitHub Pages, fx `/quiz-platform/quiz-jagten/`. Stierne i appen er relative. `questions.json` indeholder 1.702 danske spørgsmål. Kør `node quiz-jagten/tools/bank-stats.mjs`, når spørgsmål eller tidslinjekort ændres, så `bank-stats.json` følger de godkendte spørgsmål og live-kort. Kør derefter bankkontrollen med `node quiz-jagten/tools/check-project.mjs`, før ændringer deles.
 
 ## Spørgsmålsformat
 

@@ -1,0 +1,27 @@
+{
+  "total": 1702,
+  "byCategory": {
+    "Historie": 253,
+    "Geografi": 227,
+    "Natur": 184,
+    "Sport": 155,
+    "Underholdning": 218,
+    "Videnskab": 232,
+    "Sprog & kultur": 187,
+    "Mad & drikke": 169,
+    "Blandet": 77
+  },
+  "byType": {
+    "mc": 1289,
+    "sandt_falsk": 117,
+    "fri": 296
+  },
+  "byLevel": {
+    "1": 409,
+    "2": 875,
+    "3": 325,
+    "4": 93
+  },
+  "timeline": 36,
+  "updated": "2026-12-03"
+}
