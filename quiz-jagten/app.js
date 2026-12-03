@@ -1937,7 +1937,7 @@ async function liveHost(s, recovery = null, requestedCode = null) {
     if(!(restoring&&st.phase==='intro')) {st={phase:'intro',qi:i,total:s.qs.length,category:categoryName(question.kategori),difficulty:question.niveau};saveHostState();send(st);}
     const hue=[...String(st.category||categoryName(question.kategori))].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%360,0);
     render(`<div class="screen wide live-host-screen live-intro"><div class="intro-content" style="--topic-hue:${hue}"><p class="intro-kicker">${quizLanguage==='en'?'GET READY':'GØR JER KLAR'}</p><p class="intro-count">${quizLanguage==='en'?'Question':'Spørgsmål'} ${i+1} ${quizLanguage==='en'?'of':'af'} ${s.qs.length}</p><span class="intro-topic">${esc(st.category||categoryName(question.kategori))}</span><h1>${esc(difficultyName(question.niveau)||'')}</h1><div class="intro-ring" aria-hidden="true"><span>3</span></div></div></div>`);
-    let left=3;const ring=$('.intro-ring span');const countdown=()=>{left--;if(left<=0){clearTimeout(introTimer);nextQ(i);return;}if(ring)ring.textContent=String(left);introTimer=setTimeout(countdown,1000);};
+    let left=3;const ring=$('.intro-ring span');broadcastDisplayState({...st,countdown:left});const countdown=()=>{left--;if(left<=0){clearTimeout(introTimer);nextQ(i);return;}if(ring)ring.textContent=String(left);broadcastDisplayState({...st,countdown:left});introTimer=setTimeout(countdown,1000);};
     introTimer=setTimeout(countdown,1000);
   }
   function nextQ(i, restoring = false) {

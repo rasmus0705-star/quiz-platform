@@ -24,7 +24,7 @@ Telefonskærmene (U2, U3) og forsiden (U8) er ægte og virker i rigtige spil.
 
 **Årsag:** U0 byggede demoerne som separate preview-komponenter. W1 skal derfor koble fixture-data til de eksisterende rigtige renderfunktioner og gøre forskellen mellem TV, vært og telefon tydelig. W0 skal etablere en lokal transport og ende-til-ende-test uden Supabase.
 
-**Status efter seneste gennemgang (3. december 2026):** `tools/e2e.mjs` kører nu den lokale Playwright-test med vært, TV og to telefoner. TV-fixtures bruger den rigtige `tv-display.js`-renderer, og quiz-fixtures bruger scoreboard-iframe-rendereren. Den gamle duplikerede TV-markup og forsidefixture er fjernet fra `demo-mode.js`; forsidebilleder tages nu af den rigtige app. Telefonens lobby viser spillerfigur, spilnavn, runder og deltagerantal på begge sprog, og e2e kontrollerer én og to spillere. Lobbyadressen kan brydes ved skråstreger, og tilmeldingssidens overskrift virker på begge sprog. Telefon-fixtures og værtens Tidslinje-visning bruger fortsat særskilt markup; derfor er W1 stadig åben. Quiz-TV-afsløringen viser nu svarfordeling, bjælker og forklaring uden banner-overlap. W4 er fortsat åben, indtil typografi, pointvisning og kontrolbjælke er gennemgået. De øvrige W2- og W3-punkter er ikke færdige.
+**Status efter seneste gennemgang (3. december 2026):** `tools/e2e.mjs` kører nu den lokale Playwright-test med vært, TV og to telefoner. TV-fixtures bruger den rigtige `tv-display.js`-renderer, og quiz-fixtures bruger scoreboard-iframe-rendereren. Den gamle duplikerede TV-markup og forsidefixture er fjernet fra `demo-mode.js`; forsidebilleder tages nu af den rigtige app. Telefonens lobby viser spillerfigur, spilnavn, runder og deltagerantal på begge sprog, og e2e kontrollerer én og to spillere. Lobbyadressen kan brydes ved skråstreger, og tilmeldingssidens overskrift virker på begge sprog. Telefon-fixtures og værtens Tidslinje-visning bruger fortsat særskilt markup; derfor er W1 stadig åben. Quiz-TV-afsløringen viser nu svarfordeling, bjælker og forklaring uden banner-overlap. TV-introens nedtælling er nu stor og centreret med demo- og skærmbilledkontrol. W4 er fortsat åben for spørgsmål-/svartypografi, pointvisning og kontrolbjælke. De øvrige W2- og W3-punkter er ikke færdige.
 
 ---
 
@@ -139,7 +139,7 @@ Derefter fortsætter rækkefølgen fra review 01: U9 → U11 → U13 → U14 →
     - Tekst på 12–19 px skal op på mindst 22 px.
 16. **Quiz på tv:**
     - Værtsbjælken (Visning, Grafiktype, Pause, Fuld skærm, Lyd og tastaturhjælp) står fremme hele tiden med lille, svag tekst. Skjul den efter 3 s uden mus eller tastetryk.
-    - Nedtællingen "Gør jer klar" er lille og står øverst. Gør den stor og centreret.
+   - [x] Nedtællingen "Gør jer klar" er stor og centreret (`quiz-tv-intro` demo og skærmbilledkontrol).
 
 **Accept**
 - Hvert punkt er rettet i det rigtige spil og ses på et e2e-skærmbillede.

@@ -3,7 +3,7 @@
 
   const demoNames = new Set([
     'setup-tl', 'lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
-    'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
+    'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-intro', 'quiz-tv-question', 'quiz-tv-reveal'
   ]);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
@@ -55,7 +55,7 @@
   async function start(name) {
     const allowed = ['localhost', '127.0.0.1', '::1'].includes(location.hostname) || new URLSearchParams(location.search).get('dev') === '1';
     if (!allowed) return;
-    if (['lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'].includes(name)) {
+    if (['lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-intro', 'quiz-tv-question', 'quiz-tv-reveal'].includes(name)) {
       location.replace('tv.html?demo=' + encodeURIComponent(name) + '&dev=1');
       return;
     }

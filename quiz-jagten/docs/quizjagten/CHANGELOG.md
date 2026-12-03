@@ -1,5 +1,7 @@
 # Ændringslog – Quizjagten
 
+- 2026-12-03 · UI-review-02 W4 · TV-introen viser nu en stor, centreret nedtælling med dansk/engelsk kicker; tilføjet demo og skærmbilledkontrol. App v0.12.7, shell v103.
+
 Én linje pr. færdig opgave: `ÅÅÅÅ-MM-DD · opgave-id · kort beskrivelse`. Afvigelser fra planen noteres med **Afvigelse:**.
 
 - 2026-11-28 · PLAN · Implementeringsplan v1.0 oprettet med referencefiler og eksempeldata.

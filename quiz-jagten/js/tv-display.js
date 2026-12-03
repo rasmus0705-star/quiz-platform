@@ -232,9 +232,11 @@
     clearTimelineTimers();clearInterval(timelineProgressTimer);timelineProgressTimer=null;timelineDisplayKey='';
     els.timeline.hidden=true;els.scoreboard.hidden=false;
     if(phase==='intro'){
-      els.state.textContent=data.language==='en'?'Get ready':'Gør jer klar';els.intro.hidden=false;els.podium.hidden=true;
+      const english=data.language==='en';
+      els.state.textContent=english?'Get ready':'Gør jer klar';els.intro.hidden=false;els.podium.hidden=true;
+      $('#tv-intro-kicker').textContent=english?'GET READY':'GØR JER KLAR';
       $('#tv-intro-number').textContent=data.language==='en'?`Question ${(state.qi||0)+1} of ${state.total||''}`:`Spørgsmål ${(state.qi||0)+1} af ${state.total||''}`;
-      $('#tv-intro-topic').textContent=state.category||'';$('#tv-intro-level').textContent=state.difficulty||'';return;
+      $('#tv-intro-topic').textContent=state.category||'';$('#tv-intro-level').textContent=state.difficulty||'';$('#tv-intro-countdown').textContent=String(Math.max(1,Number(state.countdown)||3));return;
     }
     els.intro.hidden=true;
     if(phase==='podium'){
@@ -342,6 +344,18 @@
       els.stage.hidden = false;
       els.scoreboard.hidden = false;
       document.documentElement.lang = 'da';
+      if (demoName === 'quiz-tv-intro') {
+        els.intro.hidden = false;
+        els.podium.hidden = true;
+        els.state.textContent = 'Gør jer klar';
+        $('#tv-intro-kicker').textContent = 'GØR JER KLAR';
+        $('#tv-intro-number').textContent = 'Spørgsmål 3 af 15';
+        $('#tv-intro-topic').textContent = 'Historie';
+        $('#tv-intro-level').textContent = 'Middel';
+        $('#tv-intro-countdown').textContent = '3';
+        document.documentElement.dataset.fixtureReady = 'true';
+        return;
+      }
       const fixturePlayers = common.players.map((player, index) => ({ ...player, id: `fixture-player-${index + 1}`, score: index < fixture.answered ? 200 * (fixture.answered - index) : 0 }));
       els.state.textContent = demoName === 'quiz-tv-reveal' ? `Spørgsmål ${fixture.round} · Afsløring` : `Spørgsmål ${fixture.round} af ${fixture.total}`;
       sendToBoard({ type: 'quizjagten-view-mode', mode: 'graphic' });

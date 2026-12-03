@@ -16,9 +16,9 @@ catch {
 
 const demos = [
   'home', 'setup-tl', 'lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal',
-  'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal'
+  'tl-phone-place', 'tl-phone-place-13', 'tl-phone-place-selected', 'tl-phone-result', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-intro', 'quiz-tv-question', 'quiz-tv-reveal'
 ];
-const tvDemos = new Set(['lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-question', 'quiz-tv-reveal']);
+const tvDemos = new Set(['lobby-tv', 'lobby-tv-12', 'lobby-tv-empty', 'rules-tl', 'tl-tv-question', 'tl-tv-question-13', 'tl-tv-reveal', 'tl-tv-reveal-12', 'tl-tv-reveal-miss', 'quiz-tv-intro', 'quiz-tv-question', 'quiz-tv-reveal']);
 const viewports = [
   { name: '1920x1080', width: 1920, height: 1080 },
   { name: '390x844', width: 390, height: 844 }
@@ -94,6 +94,10 @@ try {
       else if (name === 'home') await page.locator('#app .home-shell').waitFor({ state: 'visible', timeout: 10_000 });
       else await page.locator('[data-demo-ready="true"]').waitFor({ state: 'visible', timeout: 10_000 });
       if (name.startsWith('quiz-tv-')) await page.waitForTimeout(name === 'quiz-tv-reveal' ? 3500 : 800);
+      if (name === 'quiz-tv-intro') {
+        const countdown = page.locator('#tv-intro-countdown');
+        if (await countdown.innerText() !== '3' || parseFloat(await countdown.evaluate(element => getComputedStyle(element).fontSize)) < 100) throw new Error('quiz-tv-intro: countdown is missing or too small');
+      }
       if (name === 'tl-phone-place-selected') {
         await page.locator('[data-phone-ready="true"]').waitFor({ state: 'attached', timeout: 2_000 });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

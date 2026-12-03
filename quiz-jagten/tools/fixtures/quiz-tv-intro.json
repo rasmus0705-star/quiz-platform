@@ -1,0 +1,12 @@
+{
+  "view": "quiz-tv-intro",
+  "title": "Quiz · intro",
+  "round": 3,
+  "total": 15,
+  "seconds": 20,
+  "category": "Historie",
+  "question": "",
+  "answers": [],
+  "answered": 0,
+  "playerCount": 5
+}
