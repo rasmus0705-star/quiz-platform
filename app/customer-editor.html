@@ -10,6 +10,7 @@
   <title>Byg dit løb – GPS Jagten</title>
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="question-bank.css">
   <script src="../vendor/leaflet/leaflet.js"></script>
   <script src="../vendor/supabase.js"></script>
   <script src="../vendor/qrcode.min.js"></script>
@@ -18,6 +19,7 @@
   <script src="../js/map.js"></script>
   <script src="../js/themes.js"></script>
   <script src="../js/api.js"></script>
+  <script src="question-bank.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1045,8 +1047,10 @@ function renderStopBody(stop) {
 
   return `<div class="stop-body">
     ${rows || '<p style="color:var(--muted);font-size:.85rem;margin-bottom:.75rem;">Ingen opgaver endnu</p>'}
-    <button class="btn btn-ghost btn-sm btn-full" style="margin-top:.5rem;"
-      onclick="openActModal('${stop.id}','')">+ Tilføj opgave</button>
+    <div class="bank-import-trigger-row">
+      <button class="btn btn-ghost btn-sm" style="margin-top:.5rem;flex:1;" onclick="openActModal('${stop.id}','')">+ Tilf&#248;j opgave</button>
+      <button class="btn btn-ghost btn-sm bank-import-trigger" style="margin-top:.5rem;flex:1;" onclick="openQuestionBank('${stop.id}')">Hent fra sp&#248;rgsm&#229;lsbanken</button>
+    </div>
   </div>`
 }
 
@@ -1262,57 +1266,84 @@ function clearActImg() {
   showActImg(''); setImgStatus('Billedet fjernes, når du trykker "Gem opgave"')
 }
 
-async function saveActivity() {
-  if (actImgBusy) { setImgStatus('Venter på at billedet bliver uploadet…'); try { await actImgBusy } catch (_) {} }
-  const stopId   = editStopId
-  const actId    = editActId
-  const stop     = stops.find(s => s.id === stopId)
-  const type     = document.getElementById('maf-type').value
-  const question = document.getElementById('maf-q').value.trim()
-  const points   = parseInt(document.getElementById('maf-pts').value)||0
-  const mediaUrl = document.getElementById('maf-media-url')?.value || null
-  const approval = type==='foto' ? (document.getElementById('maf-approval')?.value ?? 'auto') : 'auto'
-
-  let options = null
-  if (type==='mc') {
-    const mcCount = parseInt(document.getElementById('maf-mccount')?.value ?? '4')
-    options = [0,1,2,3].filter(i=>i<mcCount).map(i => document.getElementById('maf-o'+i)?.value??'')
-  }
-
+async function createActivity(stopId, activity, answerKey, actId = null) {
+  const stop = stops.find(item => item.id === stopId)
+  if (!stop) throw new Error('Posten findes ikke længeree.')
   const payload = {
-    stop_id: stopId, type, question, points,
-    media_url: mediaUrl, approval,
-    ...(options ? { options } : { options: null })
+    stop_id: stopId,
+    type: activity.type,
+    question: activity.question,
+    points: Number(activity.points) || 0,
+    media_url: activity.media_url ?? null,
+    approval: activity.approval ?? 'auto',
+    options: activity.options ?? null
   }
   if (!actId) payload.sort = nextSort(stop.activities)
-
-  let actRecord
-  if (actId) {
-    const { data, error } = await sb.schema('quiz').from('activities')
-      .update(payload).eq('id', actId).select().single()
-    if (error) { alert(error.message); return; }
-    actRecord = data
-  } else {
-    const { data, error } = await sb.schema('quiz').from('activities')
-      .insert(payload).select().single()
-    if (error) { alert(error.message); return; }
-    actRecord = data
+  const query = sb.schema('quiz').from('activities')
+  const result = actId
+    ? await query.update(payload).eq('id', actId).select().single()
+    : await query.insert(payload).select().single()
+  if (result.error) throw result.error
+  const record = result.data
+  if (answerKey && answerKey.correct != null) {
+    const existing = stop.activities.find(item => item.id === actId)?.answerKey
+    const keyPayload = { correct: answerKey.correct, tolerance: answerKey.tolerance ?? null }
+    const keyResult = existing
+      ? await sb.schema('quiz').from('answer_keys').update(keyPayload).eq('activity_id', record.id)
+      : await sb.schema('quiz').from('answer_keys').insert({ activity_id: record.id, ...keyPayload })
+    if (keyResult.error) throw new Error(`Opgaven blev gemt, men facit kunne ikke gemmes: ${keyResult.error.message}`)
   }
+  const saved = { ...record, answerKey: answerKey ? { ...answerKey } : stop.activities.find(item => item.id === actId)?.answerKey ?? null }
+  if (actId) stop.activities = stop.activities.map(item => item.id === actId ? saved : item)
+  else stop.activities.push(saved)
+  return saved
+}
 
-  // Fasit
-  const correctVal = getCorrectVal(type, options)
-  const tolerance  = type==='tal' ? parseFloat(document.getElementById('maf-tol')?.value)||0 : null
-  if (correctVal !== null) {
-    const existingKey = stop.activities.find(a=>a.id===actId)?.answerKey
-    if (existingKey) {
-      await sb.schema('quiz').from('answer_keys')
-        .update({ correct: correctVal, tolerance }).eq('activity_id', actRecord.id)
-    } else {
-      await sb.schema('quiz').from('answer_keys')
-        .insert({ activity_id: actRecord.id, correct: correctVal, tolerance })
-    }
+async function importBankToStop(stopId, entries) {
+  for (const entry of entries) await createActivity(stopId, entry.activity, entry.answerKey)
+  await loadAll()
+  openStopId = stopId
+  renderStops()
+}
+
+async function importBankToEmptyStops(rows) {
+  for (const row of rows) await createActivity(row.stopId, row.entry.activity, row.entry.answerKey)
+  await loadAll()
+  renderStops()
+}
+
+function openQuestionBank(stopId) {
+  const stop = stops.find(item => item.id === stopId)
+  if (!stop) return
+  QuestionBank.open({
+    stopId,
+    stopName: stop.name,
+    stops,
+    defaultPoints: 10,
+    onAdd: entries => importBankToStop(stopId, entries),
+    onFill: importBankToEmptyStops
+  }).catch(error => alert(`Spørgsmålsbanken kunne ikke åbnes: ${error.message}`))
+}
+
+async function saveActivity() {
+  if (actImgBusy) { setImgStatus('Venter p? at billedet bliver uploadet?'); try { await actImgBusy } catch (_) {} }
+  const stopId = editStopId
+  const actId = editActId
+  const type = document.getElementById('maf-type').value
+  const question = document.getElementById('maf-q').value.trim()
+  const points = parseInt(document.getElementById('maf-pts').value) || 0
+  const mediaUrl = document.getElementById('maf-media-url')?.value || null
+  const approval = type === 'foto' ? (document.getElementById('maf-approval')?.value ?? 'auto') : 'auto'
+  let options = null
+  if (type === 'mc') {
+    const mcCount = parseInt(document.getElementById('maf-mccount')?.value ?? '4')
+    options = [0,1,2,3].filter(i => i < mcCount).map(i => document.getElementById('maf-o'+i)?.value ?? '')
   }
-
+  const correct = getCorrectVal(type, options)
+  const tolerance = type === 'tal' ? parseFloat(document.getElementById('maf-tol')?.value) || 0 : null
+  try {
+    await createActivity(stopId, { type, question, points, media_url: mediaUrl, approval, options }, correct === null ? null : { correct, tolerance }, actId || null)
+  } catch (error) { alert(error.message); return }
   closeActModal()
   await loadAll()
   openStopId = stopId

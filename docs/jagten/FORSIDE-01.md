@@ -213,7 +213,7 @@ Skriv en linje i docs/jagten/CHANGELOG.md, og beskriv, hvordan jeg tester det ma
 - [x] J2 Fælles forside
 - [x] J3 Tal til forsiden
 - [x] J4 Kodeboksen
-- [ ] J5 Spørgsmålsbanken i GPS-editoren
+- [x] J5 Spørgsmålsbanken i GPS-editoren
 - [ ] J6 Forklaring efter svaret
 - [ ] J7 Kreditering og licens
 - [ ] J8 Link fra Quizjagten

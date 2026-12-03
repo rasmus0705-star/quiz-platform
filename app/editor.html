@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../themes/standard.css">
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="question-bank.css">
   <script src="../vendor/leaflet/leaflet.js"></script>
   <script src="../vendor/supabase.js"></script>
   <script src="../vendor/qrcode.min.js"></script>
@@ -19,6 +20,7 @@
   <script src="../js/map.js"></script>
   <script src="../js/themes.js"></script>
   <script src="../js/api.js"></script>
+  <script src="question-bank.js"></script>
   <style>
     #map { height:260px; border-radius:var(--radius); margin-bottom:.75rem; }
 
@@ -589,8 +591,10 @@ function stopDetail(stop) {
         <span class="muted" style="font-size:.75rem;">Anbefalet: 10–20m</span>
       </div>
       ${rows || '<p class="muted">Ingen opgaver endnu.</p>'}
-      <button class="btn btn-sm" style="margin-top:.5rem;width:100%;"
-        onclick="openActForm('${stop.id}','')">+ Tilføj opgave</button>
+      <div class="bank-import-trigger-row">
+        <button class="btn btn-sm" style="margin-top:.5rem;flex:1;" onclick="openActForm('${stop.id}','')">+ Tilf&#248;j opgave</button>
+        <button class="btn btn-sm bank-import-trigger" style="margin-top:.5rem;flex:1;" onclick="openQuestionBank('${stop.id}')">Hent fra sp&#248;rgsm&#229;lsbanken</button>
+      </div>
       <div id="af-${stop.id}"></div>
     </div>`;
 }
@@ -783,69 +787,86 @@ function removeTaskImage(stopId) {
   if (fileInput) fileInput.value = '';
 }
 
-async function saveActivity(stopId, actId) {
-  const stop     = stops.find(s=>s.id===stopId);
-  const type     = document.getElementById('af-type-'+stopId).value;
-  const question = document.getElementById('af-q-'+stopId).value.trim();
-  const points   = parseInt(document.getElementById('af-pts-'+stopId).value)||0;
-  const mediaUrl = document.getElementById('af-media-url-'+stopId)?.value || null;
-  const approval = type === 'foto'
-    ? (document.getElementById('af-approval-'+stopId)?.value ?? 'auto')
-    : 'auto';
-
-  let options = null;
-  if (type==='mc') {
-    const mcCount = parseInt(document.getElementById('af-mccount-'+stopId)?.value ?? '4');
-    options = [0,1,2,3].filter(i=>i<mcCount).map(i => document.getElementById('af-o'+i+'-'+stopId)?.value??'');
-  }
-
+async function createActivity(stopId, activity, answerKey, actId = null) {
+  const stop = stops.find(item => item.id === stopId)
+  if (!stop) throw new Error('Posten findes ikke længeree.')
   const payload = {
-    stop_id: stopId, type, question, points,
-    media_url: mediaUrl,
-    approval,
-    ...(options ? { options } : { options: null })
-  };
-  if (!actId) payload.sort = nextSort(stop.activities);
-
-  let actRecord;
-  if (actId) {
-    const { data, error } = await sb.schema('quiz').from('activities')
-      .update(payload).eq('id', actId).select().single();
-    if (error) { alert(error.message); return; }
-    actRecord = data;
-  } else {
-    const { data, error } = await sb.schema('quiz').from('activities')
-      .insert(payload).select().single();
-    if (error) { alert(error.message); return; }
-    actRecord = data;
+    stop_id: stopId,
+    type: activity.type,
+    question: activity.question,
+    points: Number(activity.points) || 0,
+    media_url: activity.media_url ?? null,
+    approval: activity.approval ?? 'auto',
+    options: activity.options ?? null
   }
-
-  // Gem fasit (ikke relevant for foto/info)
-  const correctVal = getCorrectVal(type, stopId, options);
-  const tolerance  = type==='tal'
-    ? parseFloat(document.getElementById('af-tol-'+stopId)?.value)||0
-    : null;
-
-  if (correctVal !== null) {
-    const existingKey = stop.activities.find(a=>a.id===actId)?.answerKey;
-    if (existingKey) {
-      await sb.schema('quiz').from('answer_keys')
-        .update({ correct: correctVal, tolerance })
-        .eq('activity_id', actRecord.id);
-    } else {
-      await sb.schema('quiz').from('answer_keys')
-        .insert({ activity_id: actRecord.id, correct: correctVal, tolerance });
-    }
+  if (!actId) payload.sort = nextSort(stop.activities)
+  const query = sb.schema('quiz').from('activities')
+  const result = actId
+    ? await query.update(payload).eq('id', actId).select().single()
+    : await query.insert(payload).select().single()
+  if (result.error) throw result.error
+  const record = result.data
+  if (answerKey && answerKey.correct != null) {
+    const existing = stop.activities.find(item => item.id === actId)?.answerKey
+    const keyPayload = { correct: answerKey.correct, tolerance: answerKey.tolerance ?? null }
+    const keyResult = existing
+      ? await sb.schema('quiz').from('answer_keys').update(keyPayload).eq('activity_id', record.id)
+      : await sb.schema('quiz').from('answer_keys').insert({ activity_id: record.id, ...keyPayload })
+    if (keyResult.error) throw new Error(`Opgaven blev gemt, men facit kunne ikke gemmes: ${keyResult.error.message}`)
   }
+  const saved = { ...record, answerKey: answerKey ? { ...answerKey } : stop.activities.find(item => item.id === actId)?.answerKey ?? null }
+  if (actId) stop.activities = stop.activities.map(item => item.id === actId ? saved : item)
+  else stop.activities.push(saved)
+  return saved
+}
 
-  await loadAll();
-  openStopId = stopId;
-  renderStops();
-  setTimeout(() => {
-    document.getElementById('stop-list')
-      ?.querySelector(`[onclick*="${stopId}"]`)
-      ?.scrollIntoView({ behavior:'smooth', block:'nearest' });
-  }, 100);
+async function importBankToStop(stopId, entries) {
+  for (const entry of entries) await createActivity(stopId, entry.activity, entry.answerKey)
+  await loadAll()
+  openStopId = stopId
+  renderStops()
+}
+
+async function importBankToEmptyStops(rows) {
+  for (const row of rows) await createActivity(row.stopId, row.entry.activity, row.entry.answerKey)
+  await loadAll()
+  renderStops()
+}
+
+function openQuestionBank(stopId) {
+  const stop = stops.find(item => item.id === stopId)
+  if (!stop) return
+  QuestionBank.open({
+    stopId,
+    stopName: stop.name,
+    stops,
+    defaultPoints: 10,
+    onAdd: entries => importBankToStop(stopId, entries),
+    onFill: importBankToEmptyStops
+  }).catch(error => alert(`Spørgsmålsbanken kunne ikke åbnes: ${error.message}`))
+}
+
+async function saveActivity(stopId, actId) {
+  const stop = stops.find(item => item.id === stopId)
+  const type = document.getElementById('af-type-'+stopId).value
+  const question = document.getElementById('af-q-'+stopId).value.trim()
+  const points = parseInt(document.getElementById('af-pts-'+stopId).value) || 0
+  const mediaUrl = document.getElementById('af-media-url-'+stopId)?.value || null
+  const approval = type === 'foto' ? (document.getElementById('af-approval-'+stopId)?.value ?? 'auto') : 'auto'
+  let options = null
+  if (type === 'mc') {
+    const mcCount = parseInt(document.getElementById('af-mccount-'+stopId)?.value ?? '4')
+    options = [0,1,2,3].filter(i => i < mcCount).map(i => document.getElementById('af-o'+i+'-'+stopId)?.value ?? '')
+  }
+  const correct = getCorrectVal(type, stopId, options)
+  const tolerance = type === 'tal' ? parseFloat(document.getElementById('af-tol-'+stopId)?.value) || 0 : null
+  try {
+    await createActivity(stopId, { type, question, points, media_url: mediaUrl, approval, options }, correct === null ? null : { correct, tolerance }, actId || null)
+  } catch (error) { alert(error.message); return }
+  await loadAll()
+  openStopId = stopId
+  renderStops()
+  setTimeout(() => document.getElementById('stop-list')?.querySelector(`[onclick*="${stopId}"]`)?.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100)
 }
 
 function getCorrectVal(type, stopId, options) {

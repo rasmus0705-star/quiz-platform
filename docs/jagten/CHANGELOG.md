@@ -1,11 +1,9 @@
-#- 2026-12-03 · J1 · Bevarede den tidligere GPS-forside på gps.html, tilføjede bank-teaser, rettede GPS-logoets mål, manifestnavn og rod-cache til jagten-v7.
+# Jagten · aendringslog
+En linje pr. opgave fra FORSIDE-01.md (nyeste oeverst).
+
+- 2026-12-03 · J5 · Tilføjede browserbaseret spørgsmålsbank i begge GPS-editorer, med typekonvertering, filtre, brugt-markering, årstalstolerance og fælles gemmefunktion.
+- 2026-12-03 · J1 · Bevarede den tidligere GPS-forside på gps.html, tilføjede bank-teaser, rettede GPS-logoets mål, manifestnavn og rod-cache til jagten-v7.
 - 2026-12-03 · J4 · Tilføjede firefelts mobilkode med indsætning/tastaturnavigation, desktopkodefelt og direkte QR-scannerindgang til den eksisterende Quizjagten-scanner.
 - 2026-12-03 · J3 · Tilføjede bank-stats-generator og JSON med godkendte spørgsmål/live-tidslinjekort; forsiden henter tal med fast HTML-fallback.
 - 2026-12-03 · J2 · Byggede den fælles Jagten-forside med responsive Quiz/GPS-døre, fælles-sektion, lokal videoramme, GPS-demofilm og kombinationsvejledning i Hjælp.
-- 2026-12-03 · J2 · Byggede den fælles Jagten-forside med responsive Quiz/GPS-døre, fælles-sektion, lokal videoramme, GPS-demofilm og kombinationsvejledning i Hjælp.
- Jagten · ændringslog
-
-Én linje pr. opgave fra FORSIDE-01.md (nyeste øverst).
-
 - 2026-12-03 · J0 · Kortlagt Quizjagtens URL-parametre/QR, rodlinks og PWA-cache samt GPS-editorens lagring, RLS og svarbedømmelse; fund dokumenteret i NOTES.md.
-
