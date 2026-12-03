@@ -1,101 +1,101 @@
 {
-    "view":  "tl-tv-reveal",
-    "title":  "Tidslinjen Â· afslÃ¸ring",
-    "round":  1,
-    "total":  10,
-    "animateReveal":  true,
-    "newCardIndex":  3,
-    "autoNext":  true,
-    "nextSeconds":  6,
-    "nextProgress":  34,
-    "event":  "Cityringen Ã¥bner i KÃ¸benhavn",
-    "year":  2019,
-    "explanation":  "Dronning Margrethe Ã¥bnede de 17 nye stationer den 29. september 2019.",
-    "sourceLabel":  "m.dk",
-    "revealCards":  [
-                        {
-                            "year":  1849,
-                            "event":  "Danmark fÃ¥r sin fÃ¸rste grundlov"
-                        },
-                        {
-                            "year":  1945,
-                            "event":  "Danmark bliver befriet efter besÃ¦ttelsen"
-                        },
-                        {
-                            "year":  1989,
-                            "event":  "Berlinmuren falder"
-                        },
-                        {
-                            "year":  2019,
-                            "event":  "Cityringen Ã¥bner i KÃ¸benhavn"
-                        }
-                    ],
-    "roundScores":  [
-                        {
-                            "name":  "Rasmus",
-                            "animal":  "fox",
-                            "animalLabel":  "RÃ¦v",
-                            "emoji":  "ðŸ¦Š",
-                            "language":  "da",
-                            "score":  1000,
-                            "answered":  true,
-                            "gap":  3,
-                            "yearGuess":  2019,
-                            "yearError":  0,
-                            "correctGap":  true,
-                            "points":  1000
-                        },
-                        {
-                            "name":  "Sofie",
-                            "animal":  "owl",
-                            "animalLabel":  "Ugle",
-                            "emoji":  "ðŸ¦‰",
-                            "language":  "da",
-                            "score":  800,
-                            "answered":  true,
-                            "gap":  3,
-                            "yearGuess":  2017,
-                            "yearError":  2,
-                            "correctGap":  true,
-                            "points":  800
-                        },
-                        {
-                            "name":  "Mads",
-                            "animal":  "bear",
-                            "animalLabel":  "BjÃ¸rn",
-                            "emoji":  "ðŸ»",
-                            "language":  "da",
-                            "score":  800,
-                            "answered":  true,
-                            "gap":  3,
-                            "yearGuess":  2021,
-                            "yearError":  2,
-                            "correctGap":  true,
-                            "points":  800
-                        },
-                        {
-                            "name":  "Ida",
-                            "animal":  "hare",
-                            "animalLabel":  "Hare",
-                            "emoji":  "ðŸ°",
-                            "language":  "en",
-                            "score":  0,
-                            "answered":  true,
-                            "gap":  0,
-                            "yearGuess":  1700,
-                            "yearError":  319,
-                            "correctGap":  false,
-                            "points":  0
-                        },
-                        {
-                            "name":  "Jonas",
-                            "animal":  "wolf",
-                            "animalLabel":  "Ulv",
-                            "emoji":  "ðŸº",
-                            "language":  "da",
-                            "score":  0,
-                            "answered":  false,
-                            "points":  0
-                        }
-                    ]
+  "view": "tl-tv-reveal",
+  "title": "Tidslinjen · afsløring",
+  "round": 1,
+  "total": 10,
+  "animateReveal": true,
+  "newCardIndex": 3,
+  "autoNext": true,
+  "nextSeconds": 6,
+  "nextProgress": 34,
+  "event": "Cityringen åbner i København",
+  "year": 2019,
+  "explanation": "Dronning Margrethe åbnede de 17 nye stationer den 29. september 2019.",
+  "sourceLabel": "m.dk",
+  "revealCards": [
+    {
+      "year": 1849,
+      "event": "Danmark får sin første grundlov"
+    },
+    {
+      "year": 1945,
+      "event": "Danmark bliver befriet efter besættelsen"
+    },
+    {
+      "year": 1989,
+      "event": "Berlinmuren falder"
+    },
+    {
+      "year": 2019,
+      "event": "Cityringen åbner i København"
+    }
+  ],
+  "roundScores": [
+    {
+      "name": "Rasmus",
+      "animal": "fox",
+      "animalLabel": "Ræv",
+      "emoji": "ðŸ¦Š",
+      "language": "da",
+      "score": 1000,
+      "answered": true,
+      "gap": 3,
+      "yearGuess": 2019,
+      "yearError": 0,
+      "correctGap": true,
+      "points": 1000
+    },
+    {
+      "name": "Sofie",
+      "animal": "owl",
+      "animalLabel": "Ugle",
+      "emoji": "ðŸ¦‰",
+      "language": "da",
+      "score": 800,
+      "answered": true,
+      "gap": 3,
+      "yearGuess": 2017,
+      "yearError": 2,
+      "correctGap": true,
+      "points": 800
+    },
+    {
+      "name": "Mads",
+      "animal": "bear",
+      "animalLabel": "Bjørn",
+      "emoji": "ðŸ»",
+      "language": "da",
+      "score": 800,
+      "answered": true,
+      "gap": 3,
+      "yearGuess": 2021,
+      "yearError": 2,
+      "correctGap": true,
+      "points": 800
+    },
+    {
+      "name": "Ida",
+      "animal": "hare",
+      "animalLabel": "Hare",
+      "emoji": "ðŸ°",
+      "language": "en",
+      "score": 0,
+      "answered": true,
+      "gap": 0,
+      "yearGuess": 1700,
+      "yearError": 319,
+      "correctGap": false,
+      "points": 0
+    },
+    {
+      "name": "Jonas",
+      "animal": "wolf",
+      "animalLabel": "Ulv",
+      "emoji": "ðŸº",
+      "language": "da",
+      "score": 0,
+      "answered": false,
+      "points": 0
+    }
+  ]
 }

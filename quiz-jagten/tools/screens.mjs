@@ -99,6 +99,8 @@ try {
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       }
       await page.evaluate(() => document.fonts.ready);
+      const visibleText = await page.locator('body').innerText();
+      if (/[\u00c3\u00c2][\u0080-\u00bf]/u.test(visibleText)) throw new Error(`${name}: visible text contains mojibake (check æ/ø/å encoding)`);
       const headingScope = name === 'home' ? 'h1,h2,h3' : '.qj-demo :is(h1,h2,h3).has-number';
       const badNumericHeadings = await page.locator(headingScope).evaluateAll(nodes => nodes.filter(node => /\d/.test(node.textContent) && getComputedStyle(node).fontFamily.toLowerCase().includes('syne')).map(node => node.textContent.trim()));
       if (badNumericHeadings.length) throw new Error(`${name}: Syne used for numeric heading: ${badNumericHeadings.join(' / ')}`);
