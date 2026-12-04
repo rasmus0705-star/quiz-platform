@@ -18,7 +18,20 @@
   <meta name="theme-color" content="#0d0f14">
   <title>GPS Jagten – GPS-løb til foreninger, events og teambuilding</title>
     <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/demo-film.css">
+  <script defer src="js/demo-film.js"></script>
   <style>
+    .gps-intro { width:min(940px,calc(100% - 32px)); margin:auto; padding:clamp(2rem,6vw,5rem) 0 2.5rem; }
+    .gps-intro h1 { font-size:clamp(2rem,5vw,4rem); line-height:1.08; }
+    .gps-intro p,.gps-intro-actions span { color:#c4c8d2; }
+    .gps-intro > p { margin:.85rem 0; }
+    .gps-intro-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem 2rem; padding-left:1.5rem; margin:1.25rem 0; }
+    .gps-intro-steps li::marker { color:var(--gold); font-weight:700; }
+    .gps-intro-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-bottom:1.25rem; }
+    .gps-roadmap { padding:1rem 0; }
+    .gps-roadmap summary { cursor:pointer; font-weight:700; }
+    .gps-roadmap p { margin-top:.5rem; }
+    @media(max-width:620px){.gps-intro-steps{grid-template-columns:1fr}}
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -361,89 +374,31 @@
 </nav>
 
 <!-- Hero -->
-<section class="hero">
-  <div class="hero-eyebrow">
-    <span></span> GPS-løb · Foto-jagt · Live scoreboard
+<section class="gps-intro">
+  <h1>Lav jeres eget GPS-løb med poster på et kort</h1>
+  <p>Holdene finder poster og løser opgaver på mobilen, mens I følger med.</p>
+  <ol class="gps-intro-steps">
+    <li>Sæt poster på kortet</li>
+    <li>Del QR-koderne med holdene</li>
+    <li>Følg holdene live</li>
+  </ol>
+  <div class="gps-intro-actions">
+    <a href="bestil.html" class="btn-primary">Få adgang</a>
+    <span>Gratis i opstartsperioden</span>
+    <a href="app/login.html" class="btn-ghost">Log ind</a>
   </div>
-  <h1 class="hero-title">
-    <span class="line-dim">Velkommen til</span>
-    <span class="line-gold">GPS Jagten</span>
-  </h1>
-  <p class="hero-sub">
-    Byg jeres eget GPS-løb på en eftermiddag. Deltagerne går rundt i byen eller naturen med mobilen,
-    finder posterne og løser opgaver undervejs — mens I følger med på et live scoreboard.
-    Ingen app, ingen udstyr, og I bygger det hele selv.
-  </p>
-  <div class="hero-actions">
-    <a href="bestil.html" class="btn-primary">Bestil login</a>
-    <a href="#hvordan" class="btn-ghost">Se hvordan det virker</a>
-  </div>
-  <div class="scroll-hint">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M12 5v14M5 12l7 7 7-7"/>
-    </svg>
-  </div>
+  <figure class="demo-film" data-demo-film>
+    <video muted loop playsinline preload="none" data-src="assets/gps-jagten-demo.mp4" poster="assets/gps-jagten-demo.jpg" aria-label="Demofilm af GPS Jagten"></video>
+    <button type="button" class="demo-film-toggle" data-demo-toggle data-label="▶ Se GPS Jagten i brug">▶ Se GPS Jagten i brug</button>
+    <p class="demo-film-error" hidden>Videoen kunne ikke hentes.</p>
+  </figure>
 </section>
 
-<!-- Produkter -->
-<section id="produkter">
-  <div class="section-inner">
-    <div class="section-label">Hvad kan I lave?</div>
-    <h2 class="section-title">Ét værktøj.<br>Mange slags løb.</h2>
-    <p class="section-lead">Opgaverne, stilen og ordene følger den type løb, I laver. Vælg et tema, så skifter farver, skrifttype og tekster hos deltagerne — fra "næste stop" til "næste spor".</p>
-
-    <div class="products">
-      <div class="product gps">
-        <div class="product-icon">🗺️</div>
-        <div class="product-label">Klar til brug</div>
-        <div class="product-name">GPS-løbet</div>
-        <p class="product-desc">Hold bevæger sig rundt i det virkelige landskab. Opgaven åbner af sig selv, når de er fremme ved posten, og pointene lander på scoreboardet med det samme.</p>
-        <ul class="product-features">
-          <li>Poster sættes på kortet med et klik</li>
-          <li>Multiple choice, tekst, tal, foto og info-poster</li>
-          <li>Kompas og varm/kold-måler viser vej</li>
-          <li>Fri eller låst rækkefølge</li>
-          <li>Nødkode, hvis GPS'en driller</li>
-          <li>Syv stilarter: klassisk, skattejagt, jul, krimi, byvandring, natur, firma</li>
-        </ul>
-      </div>
-      <div class="product gps">
-        <div class="product-icon">📸</div>
-        <div class="product-label">Klar til brug</div>
-        <div class="product-name">Foto-jagten</div>
-        <p class="product-desc">Opgaver uden rigtige svar. "Genskab et kendt maleri" eller "få hele holdet til at svæve". I giver point efter, hvor godt det er løst, og billederne bliver dagens bedste minde.</p>
-        <ul class="product-features">
-          <li>I bedømmer hvert billede fra 0 til fuld score</li>
-          <li>Fotovæg på scoreboardet med alle holdenes bud</li>
-          <li>Eller bare "bevis at I var her" med fuldt point</li>
-          <li>Billeder kan holdes private, hvis I vil</li>
-          <li>Kan blandes med almindelige quizopgaver</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- Spørgsmålsbanken (forhåndsvisning indtil editor-integrationen J5) -->
-<section id="banken" class="how">
-  <div class="section-inner">
-    <div class="section-label">Spørgsmålsbanken</div>
-    <h2 class="section-title">Brug færdige spørgsmål</h2>
-    <p class="section-lead">Hent spørgsmål fra Quizjagtens bank direkte ind i jeres GPS-løb. Vælg emne, sværhedsgrad og spørgsmålstype. Kilder og forklaringer følger med.</p>
-    <div class="bank-preview">
-      <div class="bank-preview-copy"><h3>Én fælles bank</h3><ul><li>1.702 spørgsmål på tværs af 9 emner.</li><li>Multiple choice, sandt/falsk, fritekst og årstal.</li><li>Vælg flere spørgsmål og læg dem på en eller flere poster.</li></ul></div>
-      <figure class="bank-modal" aria-label="Midlertidig forhåndsvisning af spørgsmålsbankens editor-modal"><h3>Hent fra spørgsmålsbanken</h3><span>Søg i spørgsmål og tidslinjekort</span><span>Historie · Geografi · Natur · Sport</span><span>Hvilket år fik Danmark sin første grundlov?</span><span>3 valgt　·　10 point pr. opgave　·　Tilføj til post</span></figure>
-    </div>
-  </div>
-</section>
-<!-- Sådan virker det -->
 <section id="hvordan" class="how">
   <div class="section-inner">
     <div class="section-label">Processen</div>
     <h2 class="section-title">Fra idé til oplevelse<br>på få minutter.</h2>
     <p class="section-lead">Ingen teknisk viden nødvendig. I bygger løbet i browseren og deler det med et link eller en QR-kode.</p>
-    <video controls playsinline preload="metadata" aria-label="Demofilm af GPS Jagten" style="display:block;width:min(100%,800px);aspect-ratio:16/9;object-fit:cover;margin:2rem auto 0;border-radius:16px;background:#111;box-shadow:0 12px 36px #0005"><source src="assets/gps-jagten-demo.mp4" type="video/mp4">Din browser kan ikke afspille MP4-videoen.</video>
 
     <div class="steps">
       <div class="step">
@@ -542,40 +497,64 @@
   </div>
 </section>
 
-<!-- På vej -->
-<section id="paavej" class="how">
+<!-- Produkter -->
+<section id="produkter">
   <div class="section-inner">
-    <div class="section-label">På tegnebrættet</div>
-    <h2 class="section-title">Mysterier, låse<br>og lukkede rum.</h2>
-    <p class="section-lead">Det næste, vi bygger. Det er ikke klar endnu, og vi lover ingen dato — men det er dét, der ligger forrest.</p>
+    <div class="section-label">Hvad kan I lave?</div>
+    <h2 class="section-title">Ét værktøj.<br>Mange slags løb.</h2>
+    <p class="section-lead">Opgaverne, stilen og ordene følger den type løb, I laver. Vælg et tema, så skifter farver, skrifttype og tekster hos deltagerne — fra "næste stop" til "næste spor".</p>
 
-    <div class="features-grid">
-      <div class="feature">
-        <div class="feature-icon">🔐</div>
-        <div class="feature-title">Escape room i det fri</div>
-        <p class="feature-desc">Hver post giver en brik: et ciffer, et bogstav eller et spor. Til sidst skal holdet sætte koden sammen og låse den sidste gåde op. Kan køres udendørs eller inde i et lokale uden GPS.</p>
+    <div class="products">
+      <div class="product gps">
+        <div class="product-icon">🗺️</div>
+        <div class="product-label">Klar til brug</div>
+        <div class="product-name">GPS-løbet</div>
+        <p class="product-desc">Hold bevæger sig rundt i det virkelige landskab. Opgaven åbner af sig selv, når de er fremme ved posten, og pointene lander på scoreboardet med det samme.</p>
+        <ul class="product-features">
+          <li>Poster sættes på kortet med et klik</li>
+          <li>Multiple choice, tekst, tal, foto og info-poster</li>
+          <li>Kompas og varm/kold-måler viser vej</li>
+          <li>Fri eller låst rækkefølge</li>
+          <li>Nødkode, hvis GPS'en driller</li>
+          <li>Syv stilarter: klassisk, skattejagt, jul, krimi, byvandring, natur, firma</li>
+        </ul>
       </div>
-      <div class="feature">
-        <div class="feature-icon">🕵️</div>
-        <div class="feature-title">Mordgåden</div>
-        <p class="feature-desc">Et mysterium udfolder sig, mens holdet går. Vidneforklaringer ved hver post, mistænkte der kan udelukkes, og en anklage til sidst. Krimi-stilen er der allerede — historien kommer.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">💬</div>
-        <div class="feature-title">Løb uden rigtige svar</div>
-        <p class="feature-desc">Til teambuilding, hvor pointene er lige meget. Hver post giver et dilemma eller et spørgsmål, holdet skal tale om undervejs. Ingen vinder, bare bedre snak.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">🔢</div>
-        <div class="feature-title">Deltag med kode</div>
-        <p class="feature-desc">I stedet for et link til hvert hold: én kode, I råber op, og alle taster den på mobilen. Nemmere, når der står 60 mennesker på en plads.</p>
+      <div class="product gps">
+        <div class="product-icon">📸</div>
+        <div class="product-label">Klar til brug</div>
+        <div class="product-name">Foto-jagten</div>
+        <p class="product-desc">Opgaver uden rigtige svar. "Genskab et kendt maleri" eller "få hele holdet til at svæve". I giver point efter, hvor godt det er løst, og billederne bliver dagens bedste minde.</p>
+        <ul class="product-features">
+          <li>I bedømmer hvert billede fra 0 til fuld score</li>
+          <li>Fotovæg på scoreboardet med alle holdenes bud</li>
+          <li>Eller bare "bevis at I var her" med fuldt point</li>
+          <li>Billeder kan holdes private, hvis I vil</li>
+          <li>Kan blandes med almindelige quizopgaver</li>
+        </ul>
       </div>
     </div>
-
-    <p class="section-lead" style="margin-top:2.5rem;">
-      Har I en idé til et løb, vi burde kunne? <a href="mailto:rasmus0705@gmail.com" style="color:var(--gold);">Skriv til os</a> — vi bygger det, folk faktisk har brug for.
-    </p>
   </div>
+</section>
+
+
+<!-- Spørgsmålsbanken (forhåndsvisning indtil editor-integrationen J5) -->
+<section id="banken" class="how">
+  <div class="section-inner">
+    <div class="section-label">Spørgsmålsbanken</div>
+    <h2 class="section-title">Brug færdige spørgsmål</h2>
+    <p class="section-lead">Hent spørgsmål fra Quizjagtens bank direkte ind i jeres GPS-løb. Vælg emne, sværhedsgrad og spørgsmålstype. Kilder og forklaringer følger med.</p>
+    <div class="bank-preview">
+      <div class="bank-preview-copy"><h3>Én fælles bank</h3><ul><li>1.702 spørgsmål på tværs af 9 emner.</li><li>Multiple choice, sandt/falsk, fritekst og årstal.</li><li>Vælg flere spørgsmål og læg dem på en eller flere poster.</li></ul></div>
+      <figure class="bank-modal" aria-label="Midlertidig forhåndsvisning af spørgsmålsbankens editor-modal"><h3>Hent fra spørgsmålsbanken</h3><span>Søg i spørgsmål og tidslinjekort</span><span>Historie · Geografi · Natur · Sport</span><span>Hvilket år fik Danmark sin første grundlov?</span><span>3 valgt　·　10 point pr. opgave　·　Tilføj til post</span></figure>
+    </div>
+  </div>
+</section>
+<!-- Sådan virker det -->
+<section id="paavej" class="section-inner">
+  <details class="gps-roadmap">
+    <summary>På vej i GPS Jagten</summary>
+    <p>Vi arbejder på escape room i det fri, mordgåder, løb uden rigtige svar og deltagelse med kode.</p>
+  </details>
 </section>
 
 <!-- Kontakt -->

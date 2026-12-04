@@ -1,0 +1,5 @@
+.demo-film { position:relative; aspect-ratio:16/9; overflow:hidden; margin:0; border:1px solid #373c48; border-radius:16px; background:#161a22; }
+.demo-film video { display:block; width:100%; height:100%; object-fit:contain; }
+.demo-film-toggle { position:absolute; inset:auto 12px 12px auto; min-height:44px; padding:8px 14px; border:1px solid #ffffff8a; border-radius:10px; background:#11141eee; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.demo-film-toggle:focus-visible { outline:3px solid #e8c84a; outline-offset:2px; }
+.demo-film-error { position:absolute; inset:auto auto 12px 12px; margin:0; padding:6px; background:#11141eee; color:#fff; }
