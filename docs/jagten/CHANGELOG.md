@@ -1,6 +1,6 @@
 # Jagten · aendringslog
 
-- 2026-12-04 ? J8 ? Tilf?jede et dansk og engelsk link fra Quizjagtens menu og footer til Jagten. Shell v107.
+- 2026-12-04 · J8 · Tilføjede et dansk og engelsk link fra Quizjagtens menu og footer til Jagten. Shell v108.
 En linje pr. opgave fra FORSIDE-01.md (nyeste oeverst).
 
 - 2026-12-03 · J7 · Viste kildeangivelser på spillersiden og efter svar, tilføjede CC BY-NC-filter i bankimporten og dokumenterede, at psch.dk's vilkår stadig skal afklares før betalt brug.
