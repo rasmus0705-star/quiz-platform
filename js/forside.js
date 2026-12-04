@@ -1,34 +1,4 @@
 (() => {
-  const video = document.querySelector('.film');
-  const film = document.querySelector('[data-film]');
-  const poster = film?.querySelector('.film-poster-image');
-  const toggle = document.querySelector('[data-film-toggle]');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const syncVideo = () => {
-    if (!video || !toggle) return;
-    if (reduced.matches && !video.dataset.userPlay) {
-      video.pause(); film.classList.add('film-poster'); if (poster) poster.hidden = false;
-    } else if (!video.dataset.failed) {
-      film.classList.remove('film-poster'); if (poster) poster.hidden = true; video.play().catch(() => {});
-    }
-    toggle.textContent = video.paused ? '▶' : 'Ⅱ';
-    toggle.setAttribute('aria-label', video.paused ? 'Afspil film' : 'Sæt film på pause');
-    toggle.setAttribute('aria-pressed', String(!video.paused));
-  };
-  if (video && film) {
-    video.addEventListener('error', () => { video.dataset.failed = 'true'; film.classList.add('film-failed', 'film-poster'); if (poster) poster.hidden = false; syncVideo(); });
-    video.addEventListener('loadeddata', () => film.classList.add('film-ready'));
-    poster?.addEventListener('error', () => { poster.hidden = true; });
-    const toggleVideo = () => {
-      if (video.paused) { video.dataset.userPlay = 'true'; film.classList.remove('film-poster'); if (poster) poster.hidden = true; video.play().catch(() => {}); }
-      else video.pause();
-    };
-    toggle?.addEventListener('click', toggleVideo);
-    video.addEventListener('click', toggleVideo);
-    video.addEventListener('play', syncVideo); video.addEventListener('pause', syncVideo);
-    reduced.addEventListener?.('change', syncVideo); syncVideo();
-  }
-
   const sheet = document.querySelector('[data-code-sheet]');
   const digits = [...document.querySelectorAll('[data-code-digit]')];
   document.querySelector('[data-open-code]')?.addEventListener('click', () => { sheet?.showModal(); digits[0]?.focus(); });

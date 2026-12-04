@@ -12,6 +12,8 @@ const FILES = [
   'js/forside.js',
   'js/demo-film.js',
   'css/demo-film.css',
+  'js/demo-film.js',
+  'css/demo-film.css',
   'assets/gps-jagten-demo.jpg',
   'css/forside.css',
   'privatliv.html',
