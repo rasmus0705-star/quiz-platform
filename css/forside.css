@@ -29,3 +29,17 @@
   .hero-film { order:2; width:calc(100% - 28px); margin:0 auto 20px; }
   .both, .fits { order:3; }
 }
+
+@media (min-width:801px) {
+  .hero { padding-block:26px 22px; }
+  .hero h1 { font-size:clamp(40px,4.2vw,60px); margin-bottom:10px; }
+  .hero-copy .lead { margin:0; font-size:clamp(16px,1.3vw,19px); }
+  .hero-actions { margin-top:16px; }
+  .hero-film { width:100%; max-width:520px; justify-self:center; }
+  .choose { padding-top:14px; }
+  .choose .section-heading { margin-bottom:16px; }
+  .choose .section-heading .eyebrow { display:none; }
+  .choose .section-heading h2 { font-size:clamp(26px,3vw,36px); }
+  .door-body { padding-top:16px; }
+  .door-art { order:1; }
+}
