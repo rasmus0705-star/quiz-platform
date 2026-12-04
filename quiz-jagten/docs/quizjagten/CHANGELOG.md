@@ -1,5 +1,6 @@
 # Ændringslog – Quizjagten
 
+- 2026-12-04 · K3 · Tilføjede direkte spilindgange, genveje efter antal spillere og særskilte navne til de to koder.
 - 2026-12-04 · J8 · Tilføjede et dansk og engelsk link fra Quizjagtens menu og footer til Jagten. Shell v108.
 
 - 2026-12-03 · UI-review-02 W2 · Tidslinjens valgte rundetal vises nu korrekt i værtens lobby; 5-rundersforløbet har e2e-kontrol. App v0.12.8, shell v104.

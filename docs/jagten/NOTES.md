@@ -57,3 +57,16 @@ Kodefeltet normaliserer til fire store bogstaver/tal. Deltag-knappen kalder `liv
 
 ### J4-afvigelse
 J0 viste, at QR-kameraet kun kunne åbnes ved at trykke på Quizjagtens forsideknap. For at lade den fælles forside åbne kameraet direkte blev en lille `?scan=1`-indgang tilføjet; den genbruger den eksisterende scanner og ændrer ikke spilflowet.
+
+## K1–K3 · Kontrol af indgange, 4. december 2026
+
+Kontrolleret i lokal Chromium ved 1440 × 900, 1024 × 900, 768 × 900 og 390 × 844. Klik tæller fra **Jagten** til den relevante visning. Tastning og rulning tæller ikke. Deltagelse med testkoden ABCD blev kontrolleret frem til formularen til navn og kode. Prøven brugte intet aktivt rum eller virkelig brugerquiz.
+
+| Opgave | Computer | Mobil | Synlig fra første skærm på Jagten? |
+| --- | --- | --- | --- |
+| Find en quiz, du kan spille alene | 1 klik på **Alene** på Quizjagten-kortet. Træning kan vælges med ét klik mere. | Samme vej og klikantal. | **Start et spil** er synlig på begge. Det direkte link **Alene** krævede rulning på begge testskærme. |
+| Deltag med en kode fra tv'et | Indtast koden i topmenuen, og klik **Deltag** (1 klik). | Tryk **Deltag i quiz**, indtast koden, og tryk **Deltag** (2 klik). | Ja, på begge. |
+| Find ud af, hvordan du kommer i gang med at lave dit eget GPS-løb | **Lav et GPS-løb** viser de tre trin (1 klik). **Få adgang** åbner bestillingen (2 klik i alt). | Samme vej og klikantal. | Ja, på begge. |
+| Find feltet til en kode til en quiz, en ven har lavet | **Start et spil**, derefter **Kode til en quiz, som nogen har lavet (8 tegn)** (2 klik). | Samme vej og klikantal. | Quizindgangen er synlig på Jagten. Knap og kodeforklaring er synlige på første skærm i Quizjagten på begge testskærme. |
+
+Ved 390 px var begge produktnavne synlige på første skærm med plakaten og tre rækker i hvert kort. Den lokale browserkontrol bekræftede, at demofilmen hentes efter tryk på mobil, at pause virker på computer, og at reduceret bevægelse holder begge demoer på plakaten. De tre indgange med `?vis=` blev kontrolleret, inklusive at en ukendt værdi viser forsiden. Dagens quiz viser en startknap eller dagens resultat, hvis quizzen allerede er spillet.

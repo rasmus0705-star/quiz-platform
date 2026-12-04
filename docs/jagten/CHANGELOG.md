@@ -3,6 +3,7 @@
 - 2026-12-04 · J8 · Tilføjede et dansk og engelsk link fra Quizjagtens menu og footer til Jagten. Shell v108.
 En linje pr. opgave fra FORSIDE-01.md (nyeste oeverst).
 
+- 2026-12-04 · K3 · Tilføjede direkte spilindgange, genveje efter antal spillere og særskilte navne til de to koder.
 - 2026-12-04 · K2 · Forkortede mobilforsiden og komprimerede demoerne med udsat videohentning på mobil.
 - 2026-12-04 · K1 · Rettede GPS-indgangen, login og Hjælp og gjorde de tre GPS-trin synlige øverst.
 
