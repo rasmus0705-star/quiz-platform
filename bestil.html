@@ -6,8 +6,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<title>Bestil login – GPS Jagten</title>
-<meta name="description" content="Bestil et login til GPS Jagten. Gratis i opstartsperioden.">
+<title>Få adgang – GPS Jagten</title>
+<meta name="description" content="Få gratis adgang til GPS Jagten, og lav dit eget løb med poster og opgaver.">
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <style>
@@ -61,11 +61,11 @@
 
 <main>
   <section>
-    <div class="kicker">Bestil login</div>
+    <div class="kicker">Få adgang</div>
     <h1>Kom i gang med dit eget GPS-løb</h1>
-    <p class="lead">Udfyld formularen, så opretter vi et login til dig. Det tager under et minut.</p>
+    <p class="lead">Udfyld formularen, så opretter vi et login og sender dig en e-mail med adgang.</p>
     <div class="plan">
-      <div class="price">0 kr. <small>i opstartsperioden</small></div>
+      <div class="price">Gratis at bruge</div>
       <ul>
         <li>Opret løb, poster og opgaver selv</li>
         <li>Hold med eget link og QR-kode</li>
@@ -73,7 +73,7 @@
         <li>Resultater, CSV og diplomer</li>
         <li>Hjælp på mail</li>
       </ul>
-      <p class="note">Vi giver besked i god tid, før noget begynder at koste penge. Du forpligter dig ikke til noget ved at bestille.</p>
+
     </div>
   </section>
 
@@ -105,14 +105,14 @@
 
       <div class="hp" aria-hidden="true"><label for="website">Lad dette felt stå tomt</label><input id="website" tabindex="-1" autocomplete="off"></div>
 
-      <label class="consent"><input type="checkbox" id="consent"><span>Jeg accepterer, at I gemmer mine oplysninger for at behandle bestillingen og kontakte mig. Læs <a href="privatliv.html" target="_blank" rel="noopener">privatlivspolitikken</a>.</span></label>
+      <label class="consent"><input type="checkbox" id="consent"><span>Jeg accepterer, at I gemmer mine oplysninger for at behandle min anmodning om adgang og kontakte mig. Læs <a href="privatliv.html" target="_blank" rel="noopener">privatlivspolitikken</a>.</span></label>
       <div id="err" role="alert"></div>
-      <button type="submit" class="go" id="go">Send bestilling</button>
+      <button type="submit" class="go" id="go">Anmod om adgang</button>
     </form>
 
     <div id="done" aria-live="polite">
       <h2>Tak, <span id="done-name"></span>!</h2>
-      <p class="lead" style="margin-bottom:0">Vi har modtaget jeres bestilling. Her er hvad der sker nu:</p>
+      <p class="lead" style="margin-bottom:0">Vi har modtaget din anmodning om adgang. Det sker der nu:</p>
       <ol class="steps">
         <li><div><b>Vi opretter jeres login</b><span>Det sker som regel inden for 1–2 hverdage. Vi skriver til <b style="display:inline" id="done-mail"></b>.</span></div></li>
         <li><div><b>I får et link og en PIN-kode</b><span>Gem dem et sikkert sted. PIN'en kan I selv skifte, når I er logget ind.</span></div></li>
@@ -145,7 +145,7 @@ $('form').addEventListener('submit', async e => {
     p_org: org || null, p_name: name, p_email: email, p_phone: $('phone').value.trim() || null, p_event_type: $('type').value || null,
     p_expected: $('date').value || null, p_message: $('msg').value.trim() || null, p_consent: true, p_website: $('website').value
   })
-  sending = false; $('go').disabled = false; $('go').textContent = 'Send bestilling'
+  sending = false; $('go').disabled = false; $('go').textContent = 'Anmod om adgang'
   if (error) return err(error.message || 'Noget gik galt – prøv igen om lidt.')
   $('done-name').textContent = name.split(' ')[0]; $('done-mail').textContent = email
   $('form').style.display = 'none'; $('done').style.display = 'block'
