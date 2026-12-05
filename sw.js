@@ -5,7 +5,7 @@
 //     aldrig Supabase-kald eller kort-tiles. Netværk først, cache som nødløsning.
 // =============================================================
 
-const CACHE = 'jagten-v12';
+const CACHE = 'jagten-v13';
 const FILES = [
   'index.html',
   'gps.html',
@@ -20,6 +20,7 @@ const FILES = [
   'hjaelp.html',
   'tjekliste.html',
   'js/config.js',
+  'js/gps-email-access.js',
   'js/api.js',
   'js/map-config.js',
   'js/map.js',

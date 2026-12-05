@@ -221,7 +221,7 @@
     <span id="customer-badge">Indlæser…</span>
     <a class="btn-logout" href="../hjaelp.html" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener">Hjælp</a>
     <button class="icon-btn" id="btn-help" onclick="openGuide()" title="Vis velkomstguiden" aria-label="Vis velkomstguiden"><svg class="ic"><use href="#i-help"/></svg></button>
-    <button class="btn-logout" onclick="openPinModal()">Skift PIN</button>
+    <button class="btn-logout" id="change-pin-btn" onclick="openPinModal()">Skift PIN</button>
     <button class="btn-logout" onclick="signOut()">Log ud</button>
   </div>
 </header>
@@ -315,6 +315,7 @@ async function init() {
     if (session.is_admin) { location.href = 'overview.html'; return; }
     activatePinClient()
     customerId = session.customer_id
+    if (session.login_method === 'email') document.getElementById('change-pin-btn').style.display = 'none'
   }
 
   // Kundenavn (kunder må ikke læse customers direkte – via RPC)

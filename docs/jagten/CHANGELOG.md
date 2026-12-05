@@ -1,5 +1,6 @@
 # Jagten · aendringslog
 
+- 2026-12-05 · Klargjorde selvbetjent GPS-adgang med engangskode og automatisk første kladde. Funktionen aktiveres efter opsætning af mailafsender.
 - 2026-12-04 · J8 · Tilføjede et dansk og engelsk link fra Quizjagtens menu og footer til Jagten. Shell v108.
 En linje pr. opgave fra FORSIDE-01.md (nyeste oeverst).
 

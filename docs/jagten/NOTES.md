@@ -70,3 +70,17 @@ Kontrolleret i lokal Chromium ved 1440 × 900, 1024 × 900, 768 × 900 og 390 ×
 | Find feltet til en kode til en quiz, en ven har lavet | **Start et spil**, derefter **Kode til en quiz, som nogen har lavet (8 tegn)** (2 klik). | Samme vej og klikantal. | Quizindgangen er synlig på Jagten. Knap og kodeforklaring er synlige på første skærm i Quizjagten på begge testskærme. |
 
 Ved 390 px var begge produktnavne synlige på første skærm med plakaten og tre rækker i hvert kort. Den lokale browserkontrol bekræftede, at demofilmen hentes efter tryk på mobil, at pause virker på computer, og at reduceret bevægelse holder begge demoer på plakaten. De tre indgange med `?vis=` blev kontrolleret, inklusive at en ukendt værdi viser forsiden. Dagens quiz viser en startknap eller dagens resultat, hvis quizzen allerede er spillet.
+
+## Selvbetjent GPS-adgang med e-mail
+
+Selvbetjening bruger en engangskode på seks cifre sendt fra Edge Functionen `gps-email-access`. Den bruger det eksisterende `x-session`-system til kundeadgang. Aktivér ikke offentlig Supabase Auth-registrering som led i denne ændring, da GPS' ældre adgangsregler giver rollen `authenticated` administrative rettigheder.
+
+### Klargør udgivelsen
+
+1. Kontrollér og anvend `supabase/migrations/20261205120000_gps_email_access.sql`. Følgende databasefunktioner er kun tilgængelige for serverrollen: `quiz.reserve_email_access` og `quiz.finish_email_access`.
+2. Bekræft et afsenderdomæne hos Resend. Indstil `RESEND_API_KEY`, `GPS_ACCESS_MAIL_FROM` og `GPS_ACCESS_CODE_SECRET` (mindst 32 tilfældige tegn) som Supabase Edge Function-hemmeligheder. Gem ingen nøgler i repoet. Edge Functionen bruger også de normale Supabase-variabler og genbruger `APP_ORIGINS`, hvis den er sat. Afsenderformat kan være `GPS Jagten <adgang@dit-domæne>`.
+3. Deploy kun `gps-email-access` med gatewayens JWT-kontrol slået fra, fordi brugeren først får en arrangørsession efter koden. Funktionen udsteder ingen Supabase Auth-bruger.
+4. Afprøv med en testadresse, der modtager rigtig mail. Kontrollér første kladde, login igen, forkert/udløbet kode og den gamle PIN-vej. Brug en kendt testadresse, og send ikke koder til tilfældige modtagere.
+5. Sæt derefter `GPS_EMAIL_ACCESS_ENABLED` til `true` i `js/config.js`, øg rodcachen i `sw.js`, og udgiv frontend. Ved `false` vises den hidtidige adgangsformular.
+
+Koderne udløber efter 10 minutter, kan kun bruges én gang og låses efter fem forkerte forsøg. Sendekald har både grænser pr. adresse og samlet. Kodeudfordringer over 24 timer ryddes ved næste sendekald. Et nyt login med samme bekræftede e-mail går til de eksisterende løb. Konti fra den gamle PIN-ordning får ikke automatisk e-mailadgang.

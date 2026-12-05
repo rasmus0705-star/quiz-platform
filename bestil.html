@@ -44,6 +44,12 @@
   #err { min-height:1.3em; color:var(--bad); font-size:.88rem; margin-top:12px; }
   button.go { width:100%; margin-top:10px; min-height:52px; background:var(--gold); color:#0d0f14; border:none; border-radius:14px; font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; cursor:pointer; }
   button.go:disabled { opacity:.55; cursor:not-allowed; }
+  #email-access h2 { margin-bottom:.75rem; }
+  #email-access [hidden] { display:none; }
+  #email-access label { margin-top:.75rem; }
+  #access-message { color:var(--muted); }
+  #access-error { color:var(--bad); min-height:1.5em; margin:.5rem 0; }
+  .access-link { background:none; border:0; color:var(--gold); cursor:pointer; padding:8px 12px 8px 0; min-height:44px; font:inherit; text-decoration:underline; }
   #done { display:none; } #done h2 { font-size:1.6rem; margin-bottom:6px; }
   .steps { list-style:none; counter-reset:s; margin:18px 0; display:grid; gap:12px; }
   .steps li { counter-increment:s; display:flex; gap:12px; align-items:flex-start; background:var(--deep); border:1px solid var(--border); border-radius:14px; padding:12px 14px; font-size:.92rem; }
@@ -63,7 +69,7 @@
   <section>
     <div class="kicker">Få adgang</div>
     <h1>Kom i gang med dit eget GPS-løb</h1>
-    <p class="lead">Udfyld formularen, så opretter vi et login og sender dig en e-mail med adgang.</p>
+    <p class="lead" id="access-lead">Udfyld formularen, så opretter vi et login og sender dig en e-mail med adgang.</p>
     <div class="plan">
       <div class="price">Gratis at bruge</div>
       <ul>
@@ -78,6 +84,29 @@
   </section>
 
   <section>
+    <div id="email-access" hidden>
+      <form id="email-access-start">
+        <h2 id="access-title">Opret gratis adgang</h2>
+        <div data-signup-field><label for="access-name">Dit navn</label><input id="access-name" autocomplete="name" minlength="2" maxlength="120" required></div>
+        <label for="access-email">E-mail</label>
+        <input id="access-email" type="email" autocomplete="email" maxlength="200" required>
+        <label class="consent" data-signup-field><input type="checkbox" id="access-consent" required><span>Jeg accepterer, at I bruger mit navn og min e-mail til at oprette min adgang. Læs <a href="privatliv.html">privatlivspolitikken</a>.</span></label>
+        <button type="submit" class="go">Send engangskode</button>
+      </form>
+      <form id="email-access-verify" hidden>
+        <h2>Tjek din e-mail</h2>
+        <p id="access-message" role="status"></p>
+        <label for="access-code">Engangskode fra e-mailen</label>
+        <input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        <button type="submit" class="go">Bekræft koden</button>
+        <button type="button" class="access-link" id="access-resend">Send en ny kode</button>
+        <button type="button" class="access-link" id="access-change">Ret e-mail</button>
+      </form>
+      <p id="access-error" role="alert"></p>
+      <p id="access-signup-link" hidden><a href="bestil.html">Opret gratis adgang</a></p>
+      <a href="app/login.html">Jeg har et PIN-login</a>
+    </div>
+
     <form id="form" novalidate>
       <label for="org">Virksomhed, forening eller navn <span class="opt">(valgfri)</span></label>
       <input id="org" autocomplete="organization" maxlength="120" placeholder="Fx privatperson, GPS-klubben eller Firma A/S">
@@ -152,5 +181,6 @@ $('form').addEventListener('submit', async e => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 })
 </script>
+<script src="js/gps-email-access.js"></script>
 </body>
 </html>
