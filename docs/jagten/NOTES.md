@@ -87,7 +87,7 @@ Koderne udløber efter 10 minutter, kan kun bruges én gang og låses efter fem 
 
 ## Engangsinvitationer til GPS Jagten
 
-1. Anvend kun den navngivne migration `supabase/migrations/20261205130000_gps_organiser_invitations.sql` til denne funktion, før frontend udgives. Invitationer har ingen afhængighed af migrationen til e-mailkoder og kræver ingen Edge Function eller ny tjeneste.
+1. Anvend kun den navngivne migration `supabase/migrations/20261205082603_gps_organiser_invitations.sql` til denne funktion, før frontend udgives. Invitationer har ingen afhængighed af migrationen til e-mailkoder og kræver ingen Edge Function eller ny tjeneste.
 2. Log ind med administratorens PIN. Åbn **Invitationer** i GPS Jagtens administration og vælg **Opret invitation**. Kopiér linket, mens det vises, og del det privat med den nye arrangør. Oversigten viser op til 100 seneste invitationer og deres status.
 3. Åbn invitationen i et separat browservindue til afprøvning. Vælg et navn og en PIN med 6–8 cifre. Arrangøren får sit personlige loginlink og kan åbne kladdeløbet ved trin **Poster**. Log ind igen med det personlige link og PIN for at se samme løb.
 4. Afprøv også et brugt, annulleret eller udløbet link. Kun en gyldig administrator-PIN-session kan oprette, liste og annullere invitationer. Invitationen udløber efter syv dage. En indløst invitation kan ikke oprette endnu en konto.
