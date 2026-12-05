@@ -84,3 +84,12 @@ Selvbetjening bruger en engangskode på seks cifre sendt fra Edge Functionen `gp
 5. Sæt derefter `GPS_EMAIL_ACCESS_ENABLED` til `true` i `js/config.js`, øg rodcachen i `sw.js`, og udgiv frontend. Ved `false` vises den hidtidige adgangsformular.
 
 Koderne udløber efter 10 minutter, kan kun bruges én gang og låses efter fem forkerte forsøg. Sendekald har både grænser pr. adresse og samlet. Kodeudfordringer over 24 timer ryddes ved næste sendekald. Et nyt login med samme bekræftede e-mail går til de eksisterende løb. Konti fra den gamle PIN-ordning får ikke automatisk e-mailadgang.
+
+## Engangsinvitationer til GPS Jagten
+
+1. Anvend kun den navngivne migration `supabase/migrations/20261205130000_gps_organiser_invitations.sql` til denne funktion, før frontend udgives. Invitationer har ingen afhængighed af migrationen til e-mailkoder og kræver ingen Edge Function eller ny tjeneste.
+2. Log ind med administratorens PIN. Åbn **Invitationer** i GPS Jagtens administration og vælg **Opret invitation**. Kopiér linket, mens det vises, og del det privat med den nye arrangør. Oversigten viser op til 100 seneste invitationer og deres status.
+3. Åbn invitationen i et separat browservindue til afprøvning. Vælg et navn og en PIN med 6–8 cifre. Arrangøren får sit personlige loginlink og kan åbne kladdeløbet ved trin **Poster**. Log ind igen med det personlige link og PIN for at se samme løb.
+4. Afprøv også et brugt, annulleret eller udløbet link. Kun en gyldig administrator-PIN-session kan oprette, liste og annullere invitationer. Invitationen udløber efter syv dage. En indløst invitation kan ikke oprette endnu en konto.
+
+Hvis loginlinket mistes, kan administratoren finde arrangøren under **Kunder** og kopiere kundens loginlink eller nulstille PIN. Slå ikke `GPS_EMAIL_ACCESS_ENABLED` til for at bruge invitationer.

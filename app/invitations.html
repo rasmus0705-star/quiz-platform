@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Invitationer · GPS Jagten</title>
+  <link rel="stylesheet" href="../css/gps-invitations.css">
+  <script defer src="../vendor/supabase.js"></script>
+  <script defer src="../js/config.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/gps-invitation-admin.js"></script>
+</head>
+<body>
+  <main>
+    <a href="overview.html">Til administrationen</a>
+    <h1>Invitationer</h1>
+    <p>Del et link, så modtageren kan oprette sit eget GPS-løb. Hvert link gælder i syv dage og kan bruges til én arrangør.</p>
+    <p id="invite-error" role="alert" class="error"></p>
+    <section class="panel" id="invite-admin" hidden>
+      <button type="button" id="invite-create">Opret invitation</button>
+      <div id="invite-result" hidden>
+        <label for="invite-link">Invitationslink</label>
+        <input id="invite-link" type="url" readonly>
+        <p class="muted">Kopiér linket, mens det vises her. Du kan annullere invitationen nedenfor.</p>
+        <button type="button" id="invite-copy" class="secondary">Kopiér invitation</button>
+        <p id="invite-feedback" role="status"></p>
+      </div>
+    </section>
+    <section class="panel" id="invite-history" hidden>
+      <h2>Seneste invitationer</h2>
+      <ul id="invite-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

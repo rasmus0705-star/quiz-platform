@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Din invitation · GPS Jagten</title>
+  <link rel="stylesheet" href="css/gps-invitations.css">
+  <script defer src="vendor/supabase.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/gps-invitation-redeem.js"></script>
+</head>
+<body>
+  <main>
+    <a href="gps.html">GPS Jagten</a>
+    <h1>Din invitation til GPS Jagten</h1>
+    <p>Opret din adgang og gå i gang med dit første GPS-løb. Det er gratis.</p>
+    <p id="redeem-error" class="error" role="alert"></p>
+    <form class="panel" id="redeem-invitation" hidden>
+      <label for="organiser-name">Dit navn</label>
+      <input id="organiser-name" autocomplete="name" minlength="2" maxlength="120" required>
+      <label for="organiser-pin">Vælg en PIN med 6–8 cifre</label>
+      <input id="organiser-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6,8}" maxlength="8" required>
+      <label for="repeat-pin">Gentag din PIN</label>
+      <input id="repeat-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6,8}" maxlength="8" required>
+      <p class="muted">Du bruger din PIN og dit personlige loginlink næste gang. Læs <a href="privatliv.html">privatlivspolitikken</a>.</p>
+      <button type="submit" id="redeem-submit">Opret adgang</button>
+    </form>
+    <section class="panel" id="redeem-done" hidden>
+      <h2 tabindex="-1" id="redeem-title">Dit første GPS-løb er klar</h2>
+      <p>Gem dit personlige loginlink. Næste gang åbner du linket og indtaster din PIN.</p>
+      <label for="personal-link">Dit loginlink</label>
+      <input id="personal-link" type="url" readonly>
+      <div class="actions">
+        <a class="button" id="open-first-draft">Åbn editoren</a>
+        <button class="secondary" type="button" id="copy-personal-link">Kopiér loginlink</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+    </section>
+    <p><a href="app/login.html">Jeg har allerede et login</a></p>
+  </main>
+</body>
+</html>
