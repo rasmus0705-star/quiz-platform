@@ -93,3 +93,9 @@ Koderne udløber efter 10 minutter, kan kun bruges én gang og låses efter fem 
 4. Afprøv også et brugt, annulleret eller udløbet link. Kun en gyldig administrator-PIN-session kan oprette, liste og annullere invitationer. Invitationen udløber efter syv dage. En indløst invitation kan ikke oprette endnu en konto.
 
 Hvis loginlinket mistes, kan administratoren finde arrangøren under **Kunder** og kopiere kundens loginlink eller nulstille PIN. Slå ikke `GPS_EMAIL_ACCESS_ENABLED` til for at bruge invitationer.
+
+## Åben GPS-tilmelding
+
+Den åbne formular gemmer navn, e-mail og telefon samt virksomhed/forening, arrangementstype, dato og besked, når de er udfyldt. Oplysningerne ligger på kunden og i den behandlede anmodning. E-mail normaliseres og kan kun bruges til én eksisterende kunde. Telefonen er søgbar i kundekataloget. Kontaktoplysninger bekræftes ikke automatisk.
+
+Dagsgrænsen er 10 åbne tilmeldinger i den danske kalenderdag og håndhæves i databasen. Administratorens invitationer har deres egen adgangsvej. Dagsgrænsen kan justeres i en ny migration. For at lukke åben tilmelding kan den offentlige EXECUTE-tilladelse til oprettelsesfunktionen tilbagekaldes.
