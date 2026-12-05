@@ -13,6 +13,7 @@
   <script src="../vendor/qrcode.min.js"></script>
   <script src="../js/config.js"></script>
   <script src="../js/themes.js"></script>
+  <script src="../js/gps-sessions.js"></script>
   <script src="../js/api.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -309,14 +310,11 @@ let filter     = 'alle'
 const ico = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`
 
 async function init() {
-  const session = await getSession()
-  if (!session) { location.href = 'login.html'; return; }
-  if (session.type === 'pin') {
-    if (session.is_admin) { location.href = 'overview.html'; return; }
-    activatePinClient()
-    customerId = session.customer_id
-    if (session.login_method === 'email') document.getElementById('change-pin-btn').style.display = 'none'
-  }
+  const session = await getSession('customer')
+  if (!session) { location.href = 'login.html?mode=customer'; return; }
+  activatePinClient()
+  customerId = session.customer_id
+  if (session.login_method === 'email') document.getElementById('change-pin-btn').style.display = 'none'
 
   // Kundenavn (kunder må ikke læse customers direkte – via RPC)
   const { data: me } = await sb.schema('quiz').rpc('get_my_customer')
@@ -526,9 +524,9 @@ function openQuiz(quizId, step) {
   try { if (step) localStorage.setItem('ced_step', step) } catch (_) {}
   location.href = `customer-editor.html?q=${quizId}`
 }
-function openResults(quizId) { location.href = 'results.html?q=' + quizId }
+function openResults(quizId) { location.href = 'results.html?q=' + quizId + '&mode=customer' }
 const scoreUrl = id => new URL('../board/scoreboard.html?q=' + id, location.href).href
-function openScoreboard(quizId) { window.open(scoreUrl(quizId), '_blank', 'noopener') }
+function openScoreboard(quizId) { window.open(scoreUrl(quizId) + '&mode=customer', '_blank', 'noopener') }
 
 async function copyQuiz(quizId) {
   const q = quizzes.find(x => x.id === quizId)

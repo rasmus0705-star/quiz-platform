@@ -11,6 +11,7 @@
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.min.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/gps-sessions.js"></script>
 <script src="../js/api.js"></script>
 <script src="../js/admin-stats.js"></script>
 <style>
@@ -311,10 +312,7 @@ let editingId = null
 ;(async () => {
   const session = await getSession()
   if (!session) { location.href = 'login.html'; return; }
-  if (session.type === 'pin') {
-    if (!session.is_admin) { location.href = 'customer-overview.html'; return; }
-    activatePinClient()
-  }
+  activatePinClient();
   initAdminStats('customers')
   await loadCustomers()
 })()
@@ -411,6 +409,7 @@ async function loadCustomerQuizzes(id) {
       </div>
       <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
         <a href="editor.html?q=${q.id}" class="btn btn-sm btn-outline">✏️</a>
+        <a class="btn btn-sm btn-ghost-light" href="${escHtml(getScoreboardUrl(q.id))}&amp;mode=admin" target="_blank" rel="noopener">Åbn scoreboard</a>
         <button class="btn btn-sm btn-ghost-light" onclick="copyScoreboard('${q.id}')" title="Kopiér scoreboard-link">📋</button>
         <button class="btn btn-sm btn-ghost-light" onclick="showScoreboardQR('${q.id}')">📱</button>
         <button class="btn btn-sm btn-ghost-light" onclick="mailQuizLinks('${q.id}')">📧</button>

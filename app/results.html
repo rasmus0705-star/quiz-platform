@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../vendor/supabase.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/gps-sessions.js"></script>
 <script src="../js/api.js"></script>
 <script src="../js/themes.js"></script>
 <style>
@@ -112,6 +113,7 @@
 <script>
 const qs = new URLSearchParams(location.search);
 const quizId = qs.get('q');
+const resultRole = qs.get('mode') === 'admin' ? 'admin' : 'customer';
 let round = Number(qs.get('r')) || null;
 let D = null, isAdmin = false;
 
@@ -124,8 +126,8 @@ const rankClass = i => i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze
 function fail(msg) { $('loading').style.display = 'none'; const e = $('err'); e.textContent = msg; e.style.display = 'block'; }
 
 async function init() {
-  const session = await getSession();
-  if (!session) { location.href = 'login.html'; return; }
+  const session = await getSession(resultRole);
+  if (!session) { location.href = resultRole === 'admin' ? 'login.html' : 'login.html?mode=customer'; return; }
   if (session.type === 'pin') { activatePinClient(); isAdmin = !!session.is_admin; }
   if (isAdmin) { $('back').href = 'dashboard.html'; $('back').textContent = '← Alle løb'; }
   if (!quizId || !UUID.test(quizId)) return fail('Ugyldigt link – der mangler ?q=<quiz-id>.');
@@ -145,7 +147,7 @@ function render() {
   document.title = q.title + ' – Resultater';
   $('title').textContent = q.title || '(uden titel)';
   $('sub').textContent = [D.customer, D.rounds.length > 1 ? 'Runde ' + D.round : '', q.status === 'arkiveret' ? 'Afsluttet' : q.status === 'aktiv' ? 'Kører nu' : 'Ikke startet'].filter(Boolean).join(' · ');
-  $('board-link').href = new URL('../board/scoreboard.html?q=' + q.id + (D.rounds.length > 1 ? '&r=' + D.round : ''), location.href).href;
+  $('board-link').href = new URL('../board/scoreboard.html?q=' + q.id + (D.rounds.length > 1 ? '&r=' + D.round : '') + '&mode=' + resultRole, location.href).href;
   $('btn-reopen').style.display = q.status === 'arkiveret' ? '' : 'none';
 
   const sel = $('round');

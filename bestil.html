@@ -10,6 +10,7 @@
 <meta name="description" content="Få gratis adgang til GPS Jagten, og lav dit eget løb med poster og opgaver.">
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
+  <script src="js/gps-sessions.js"></script>
 <style>
   *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
   :root { --night:#0d0f14; --deep:#13161e; --panel:#1a1e28; --border:rgba(255,255,255,.1); --gold:#e8c84a; --text:#f0eeea; --muted:rgba(255,255,255,.6); --bad:#ff7b8f; --good:#4ade80; }
@@ -106,7 +107,7 @@
       </form>
       <p id="access-error" role="alert"></p>
       <p id="access-signup-link" hidden><a href="bestil.html">Opret gratis adgang</a></p>
-      <a href="app/login.html">Jeg har et PIN-login</a>
+      <a href="app/login.html?mode=customer">Jeg har et PIN-login</a>
     </div>
 
     <form id="form">

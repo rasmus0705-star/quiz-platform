@@ -18,7 +18,8 @@
   <script src="../js/map-config.js"></script>
   <script src="../js/map.js"></script>
   <script src="../js/themes.js"></script>
-  <script src="../js/api.js"></script>
+  <script src="../js/gps-sessions.js"></script>
+<script src="../js/api.js"></script>
   <script src="question-bank.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -541,6 +542,7 @@ oninput="onSearchInput()" onkeydown="searchKey(event)">
       <p style="font-size:.85rem;color:var(--ink-2);margin-bottom:.85rem;">Del scoreboard-linket med tilskuere eller vis det på en storskærm.</p>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
         <button class="btn btn-ghost btn-sm" onclick="copyScoreboard()">📋 Kopiér link</button>
+        <button class="btn btn-ghost btn-sm" onclick="window.open(getScoreboardUrl() + '&mode=customer', '_blank', 'noopener')">Åbn som arrangør</button>
         <button class="btn btn-ghost btn-sm" onclick="showScoreboardQR()">📱 QR-kode</button>
         <button class="btn btn-ghost btn-sm" onclick="mailScoreboard()">📧 Send via mail</button>
       </div>
@@ -609,12 +611,9 @@ let editStopId = null
 
 // ── Init ──────────────────────────────────────────────────────
 async function init() {
-  const session = await getSession()
-  if (!session) { location.href = 'login.html'; return; }
-  if (session.type === 'pin') {
-    if (session.is_admin) { location.href = 'overview.html'; return; }
-    activatePinClient()
-  }
+  const session = await getSession('customer')
+  if (!session) { location.href = 'login.html?mode=customer'; return; }
+  activatePinClient();
   if (quizId) {
     await loadAll()
     try { const t = parseInt(localStorage.getItem('ced_step')); if (t >= 1 && t <= 4) goStep(t, false); } catch {}

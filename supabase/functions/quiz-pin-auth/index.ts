@@ -43,18 +43,38 @@ Deno.serve(async (req: Request) => {
   const headers = corsHeaders(req)
   if (req.method === 'OPTIONS') return new Response(null, { headers })
 
-  let body: { quiz_id?: string; customer_id?: string; pin?: string }
+  if (req.method !== 'POST') return Response.json({ error: 'Ugyldig request' }, { status: 405, headers });
+
+  let body: { quiz_id?: string; customer_id?: string; email?: string; pin?: string }
   try { body = await req.json() } catch {
     return Response.json({ error: 'Ugyldig request' }, { status: 400, headers })
   }
 
-  const { quiz_id, customer_id, pin } = body
-  if (!pin) {
-    return Response.json({ error: 'PIN mangler' }, { status: 400, headers })
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return Response.json({ error: 'Ugyldig request' }, { status: 400, headers });
+  }
+  const { quiz_id, email, pin } = body;
+  let { customer_id } = body;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (typeof pin !== 'string' || !pin.trim() || pin.length > 32 ||
+      (customer_id !== undefined && (typeof customer_id !== 'string' || !uuid.test(customer_id))) ||
+      (quiz_id !== undefined && (typeof quiz_id !== 'string' || !uuid.test(quiz_id))) ||
+      (email !== undefined && (typeof email !== 'string' || email.length > 200 ||
+        !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim()))) ||
+      [email, customer_id, quiz_id].filter(value => value !== undefined).length > 1) {
+    return Response.json({ error: 'Kontrollér dine loginoplysninger.' }, { status: 400, headers });
   }
 
-  const sb     = createClient(SUPABASE_URL, SERVICE_KEY)
-  const target = customer_id ? 'customer:' + customer_id : (quiz_id ?? 'admin')
+  const adminLogin = email === undefined && customer_id === undefined && quiz_id === undefined;
+  const sb = createClient(SUPABASE_URL, SERVICE_KEY, { auth:{ persistSession:false } });
+  const address = email?.trim().toLowerCase();
+  if (address) {
+    const { data, error } = await sb.schema('quiz').rpc('find_login', { p_email: address });
+    if (error) return Response.json({ error: 'Login er midlertidigt utilgængeligt.' }, { status: 503, headers });
+    customer_id = data?.[0]?.customer_id;
+  }
+  const target = customer_id ? 'customer:' + customer_id.toLowerCase() :
+    (address ? 'email:' + await sha256(address) : (quiz_id?.toLowerCase() ?? 'admin'));
 
   // ── Rate-limit: max 5 forkerte forsøg pr. 10 minutter pr. target ──
   const windowStart = new Date(Date.now() - 10 * 60 * 1000).toISOString()
@@ -86,7 +106,7 @@ Deno.serve(async (req: Request) => {
   let expiresAt: Date
 
   // ── Admin-PIN ──────────────────────────────────────────────
-  if (ADMIN_PIN_ENV && pinHash === adminHash) {
+  if (adminLogin && ADMIN_PIN_ENV && pinHash === adminHash) {
     isAdmin       = true
     sessionQuizId = null
     expiresAt     = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 dage
@@ -105,7 +125,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: valid, error: verifyErr } = await sb.schema('quiz').rpc('verify_customer_pin', {
-      p_customer_id: customer_id,
+      p_customer_id: customer.id,
       p_pin: pin.trim()
     })
     if (verifyErr || !valid) {
@@ -117,7 +137,7 @@ Deno.serve(async (req: Request) => {
       return Response.json({ error: 'PIN er udløbet' }, { status: 401, headers })
     }
 
-    sessionCustomerId = customer_id
+    sessionCustomerId = customer.id
     expiresAt = customer.pin_expires_at
       ? new Date(customer.pin_expires_at)
       : new Date(Date.now() + 24 * 60 * 60 * 1000)

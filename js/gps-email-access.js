@@ -88,10 +88,10 @@
         throw new Error('Der er endnu ingen e-mailadgang til denne adresse.');
       }
       if (data.status !== 'ok') throw new Error('Koden er forkert eller udløbet. Bed om en ny kode, hvis du har brug for det.');
-      localStorage.setItem('pin_session', JSON.stringify({
+      GPSPin.save('customer', {
         session_id: data.session_id, customer_id: data.customer_id, expires_at: data.expires_at,
         is_admin: false, login_method: 'email',
-      }));
+      });
       if (data.draft_id) {
         localStorage.setItem('ced_step', '2');
         location.assign('app/customer-editor.html?q=' + encodeURIComponent(data.draft_id));

@@ -9,6 +9,7 @@
 <title>Statistik – GPS Jagten</title>
 <script src="../vendor/supabase.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/gps-sessions.js"></script>
 <script src="../js/api.js"></script>
 <script src="../js/admin-stats.js"></script>
 <style>
@@ -54,7 +55,7 @@ const labels = { mc:'Multiple choice', tekst:'Tekst', tal:'Tal', foto:'Foto', in
 ;(async () => {
   const session = await getSession()
   if (!session) { location.href = 'login.html'; return }
-  if (session.type === 'pin') { if (!session.is_admin) { location.href = 'customer-overview.html'; return } activatePinClient() }
+  activatePinClient();
   initAdminStats('analytics')
   const { data, error } = await sb.schema('quiz').rpc('admin_analytics', { p_months: 12 })
   $('loading').style.display = 'none'

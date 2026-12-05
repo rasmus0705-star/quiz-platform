@@ -51,9 +51,9 @@
       get('signup-login').value = login.href;
       const open = get('open-first-draft');
       try {
-        localStorage.setItem('pin_session', JSON.stringify({
+        GPSPin.save('customer', {
           session_id: data.session_id, customer_id: data.customer_id, expires_at: data.expires_at, is_admin: false
-        }));
+        });
         localStorage.setItem('ced_step', '2');
         open.href = editor.href;
       } catch {

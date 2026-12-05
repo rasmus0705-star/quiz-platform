@@ -385,7 +385,7 @@
   <div class="gps-intro-actions">
     <a href="bestil.html" class="btn-primary">Få adgang</a>
     <span>Gratis at bruge</span>
-    <a href="app/login.html" class="btn-ghost">Log ind</a>
+    <a href="app/login.html?mode=customer" class="btn-ghost">Log ind</a>
   </div>
   <figure class="demo-film" data-demo-film>
     <video muted loop playsinline preload="none" data-src="assets/gps-jagten-demo.mp4" poster="assets/gps-jagten-demo.jpg" aria-label="Demofilm af GPS Jagten"></video>
@@ -579,22 +579,9 @@
   </div>
 </section>
 
-<!-- Login -->
 <div class="login-section" id="login">
-  <p style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.4rem;">Er du allerede kunde?</p>
-  <p>Indtast din email og vi finder dit login-link.</p>
-
-  <div style="display:flex;gap:.5rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap;">
-    <input type="email" id="login-email" placeholder="din@email.dk"
-      style="padding:.7rem 1.1rem;border-radius:99px;border:1px solid var(--border);
-      background:var(--panel);color:var(--text);font-size:.9rem;width:260px;outline:none;"
-      onkeydown="if(event.key==='Enter')findLogin()">
-    <button onclick="findLogin()" class="btn-primary" style="padding:.7rem 1.4rem;">
-      Find mit login
-    </button>
-  </div>
-
-  <div id="login-result" style="margin-top:1.25rem;min-height:1.5rem;font-size:.88rem;"></div>
+  <p>Har du allerede oprettet et GPS-løb?</p>
+  <a class="btn-primary" href="app/login.html?mode=customer">Log ind med e-mail og PIN</a>
 </div>
 
 <!-- Footer --><footer>
@@ -602,42 +589,5 @@
   <div style="margin-top:.5rem;">GPS-quiz · Danmark · <a href="mailto:rasmus0705@gmail.com" style="color:inherit;">rasmus0705@gmail.com</a> · <a href="privatliv.html" style="color:inherit;">Privatlivspolitik</a> · <a href="vilkaar.html" style="color:inherit;">Vilkår</a> · <a href="hjaelp.html" style="color:inherit;">Hjælp</a> · <a href="bestil.html" style="color:inherit;">Få adgang</a></div>
 </footer>
 
-<script src="vendor/supabase.js"></script>
-<script src="js/config.js"></script>
-<script>
-const { createClient } = supabase
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON)
-
-async function findLogin() {
-  const email = document.getElementById('login-email').value.trim()
-  const result = document.getElementById('login-result')
-  result.textContent = ''
-
-  const note = (text, color) => { const sp = document.createElement('span'); sp.style.color = color; sp.textContent = text; result.appendChild(sp); return sp }
-
-  if (!email || !email.includes('@')) { note('Indtast venligst en gyldig email.', '#f87171'); return }
-  note('Søger…', 'var(--muted)')
-
-  const { data, error } = await sb.schema('quiz').rpc('find_login', { p_email: email })
-  result.textContent = ''
-
-  if (error || !data || !data.length) {
-    const sp = note('Vi kunne ikke finde en konto med den email. ', 'var(--muted)')
-    const a = document.createElement('a'); a.href = '#kontakt'; a.style.color = 'var(--gold)'; a.textContent = 'Kontakt os'
-    sp.appendChild(a); sp.appendChild(document.createTextNode(' hvis du mener det er en fejl.'))
-    return
-  }
-
-  const c = data[0]
-  const loginUrl = new URL('app/login.html?c=' + encodeURIComponent(c.customer_id), location.href).href
-  note('Vi fandt din konto – velkommen, ' + c.customer_name + '!', '#86efac')
-  result.appendChild(document.createElement('br'))
-  const btn = document.createElement('a')
-  btn.href = loginUrl; btn.className = 'btn-primary'; btn.textContent = 'Gå til login →'
-  btn.style.cssText = 'display:inline-block;margin-top:.75rem;font-size:.85rem;padding:.6rem 1.25rem;'
-  result.appendChild(btn)
-}
-</script>
 </body>
 </html>
-

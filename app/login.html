@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../themes/standard.css">
   <script src="../vendor/supabase.js"></script>
   <script src="../js/config.js"></script>
+  <script src="../js/gps-sessions.js"></script>
   <style>
     body {
       display: flex; align-items: center; justify-content: center;
@@ -22,6 +23,7 @@
       text-align: center; font-size: 1.1rem; font-weight: 700;
       margin-bottom: 1.75rem; color: var(--text);
     }
+    #customer-email { width:100%; margin:.4rem 0 1rem; }
     #pin-input {
       font-size: 1.8rem; text-align: center;
       letter-spacing: .6rem; font-weight: 700;
@@ -43,105 +45,74 @@
     <div class="logo">🗺️</div>
     <div class="app-name">GPS Jagten</div>
 
-    <div class="card">
+    <form class="card" id="pin-login-form">
       <div id="context-label"></div>
+      <div id="customer-email-field" hidden><label for="customer-email">E-mail</label><input id="customer-email" type="email" autocomplete="username" maxlength="200"></div>
       <label for="pin-input" style="display:block;margin-bottom:.4rem;font-size:.82rem;color:var(--text-muted);">
         PIN-kode
       </label>
       <input id="pin-input" type="password" inputmode="numeric"
-        maxlength="8" placeholder="••••" autocomplete="off" autofocus>
-      <p id="error-msg"></p>
-      <p style="font-size:.875rem;line-height:1.55;margin-top:.5rem">Har du ikke adgang endnu? <a href="../bestil.html" style="color:inherit;text-decoration:underline">Få adgang</a><br>Gratis at bruge</p>
-      <button id="login-btn" class="btn" style="width:100%;margin-top:.75rem;"
-        onclick="login()">Log ind</button>
-      <p id="email-login-link" hidden style="margin-top:1rem"><a href="../bestil.html?login=email" style="color:inherit">Log ind med en kode på e-mail</a></p>
-    </div>
+        maxlength="8" placeholder="••••" autocomplete="current-password" required autofocus>
+      <p id="error-msg" role="alert"></p>
+      <p id="customer-access-link" hidden style="font-size:.875rem;line-height:1.55;margin-top:.5rem">Har du ikke adgang endnu? <a href="../bestil.html" style="color:inherit;text-decoration:underline">Få adgang</a><br>Gratis at bruge</p>
+      <button type="submit" id="login-btn" class="btn" style="width:100%;margin-top:.75rem;">Log ind</button>
+    </form>
   </div>
 
 <script>
-  if (GPS_EMAIL_ACCESS_ENABLED) document.getElementById("email-login-link").hidden = false;
-  const params     = new URLSearchParams(location.search)
-  const customerId = params.get('c')   // kunde-login
-  // admin-login: ingen parameter
+  const params = new URLSearchParams(location.search);
+  const customerId = params.get('c');
+  const role = customerId || params.get('mode') === 'customer' ? 'customer' : 'admin';
+  const get = id => document.getElementById(id);
+  const destination = role === 'admin' ? 'overview.html' : 'customer-overview.html';
+  const pinInput = get('pin-input');
+  const emailInput = get('customer-email');
+  const needsEmail = role === 'customer' && !customerId;
 
-  if (customerId) {
-    document.getElementById('context-label').textContent = 'Kunde-adgang'
-  }
+  get('context-label').textContent = role === 'admin' ? 'Administration · GPS Jagten' : 'Arrangørlogin · GPS Jagten';
+  get('customer-email-field').hidden = !needsEmail;
+  emailInput.required = needsEmail;
+  get('customer-access-link').hidden = role !== 'customer';
+  if (role === 'admin') document.title = 'Administratorlogin – GPS Jagten';
 
-  // Allerede logget ind? Redirect
-  const stored = (() => {
-    try {
-      const raw = localStorage.getItem('pin_session')
-      if (!raw) return null
-      const s = JSON.parse(raw)
-      if (!s.expires_at || new Date(s.expires_at) < new Date()) {
-        localStorage.removeItem('pin_session'); return null
-      }
-      return s
-    } catch { return null }
-  })()
+  const stored = GPSPin.read(role);
+  if (stored && (!customerId || stored.customer_id === customerId)) location.replace(destination);
+  else if (needsEmail) emailInput.focus();
 
-  // Auto-redirect hvis session findes og vi ikke er midt i et nyt login
-  if (stored && !customerId) {
-    if (stored.is_admin) location.replace('overview.html')
-    else                 location.replace('customer-overview.html')
-  }
-  if (stored && customerId && stored.customer_id === customerId) {
-    location.replace('customer-overview.html')
-  }
-
-  document.getElementById('pin-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') login()
-  })
-
-  async function login() {
-    const pin = document.getElementById('pin-input').value.trim()
-    if (!pin) return
-
-    const btn = document.getElementById('login-btn')
-    btn.disabled = true; btn.textContent = '…'
-    document.getElementById('error-msg').textContent = ''
+  get('pin-login-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const pin = pinInput.value.trim();
+    const btn = get('login-btn');
+    if (!pin || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Logger ind…';
+    get('error-msg').textContent = '';
 
     try {
-      const { createClient } = supabase
-      const client = createClient(SUPABASE_URL, SUPABASE_ANON)
-
-      const body = customerId
-        ? { customer_id: customerId, pin }
-        : { pin }
-
-      const { data, error } = await client.functions.invoke('quiz-pin-auth', { body })
-
+      const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ persistSession:false } });
+      const body = { pin };
+      if (customerId) body.customer_id = customerId;
+      else if (needsEmail) body.email = emailInput.value.trim();
+      const { data, error } = await client.functions.invoke('quiz-pin-auth', { body });
       if (error || data?.error) {
-        // supabase-js giver kun en generisk fejl ved 401/429 – læs den rigtige besked fra svaret
-        let msg = data?.error ?? 'Fejl ved login'
-        if (error) { try { const body = await error.context.json(); msg = body.error || msg } catch (_) {} }
-        showError(msg)
-        btn.disabled = false; btn.textContent = 'Log ind'
-        return
+        let msg = data?.error || 'Kunne ikke logge ind.';
+        try { msg = (await error?.context?.json())?.error || msg; } catch {}
+        throw new Error(msg);
       }
-
-      localStorage.setItem('pin_session', JSON.stringify({
-        session_id  : data.session_id,
-        is_admin    : data.is_admin,
-        customer_id : data.customer_id,
-        expires_at  : data.expires_at
-      }))
-
-      if (data.is_admin) location.href = 'overview.html'
-      else               location.href = 'customer-overview.html'
-
-    } catch (e) {
-      showError('Netværksfejl – prøv igen')
-      btn.disabled = false; btn.textContent = 'Log ind'
+      if (!data || data.is_admin !== (role === 'admin') || (role === 'customer' && !data.customer_id)) {
+        throw new Error('Det login hører til en anden adgang.');
+      }
+      GPSPin.save(role, data);
+      location.assign(destination);
+    } catch (error) {
+      get('error-msg').textContent = error.message || 'Netværksfejl. Prøv igen.';
+      pinInput.value = '';
+      pinInput.focus();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Log ind';
     }
-  }
-
-  function showError(msg) {
-    document.getElementById('error-msg').textContent = msg
-    document.getElementById('pin-input').value = ''
-    document.getElementById('pin-input').focus()
-  }
+  });
 </script>
 <p style="position:fixed;bottom:.7rem;left:0;right:0;text-align:center;font-size:.72rem;opacity:.65"><a href="../privatliv.html" style="color:inherit">Privatlivspolitik</a></p>
 </body>

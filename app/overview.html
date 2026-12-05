@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../vendor/supabase.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/gps-sessions.js"></script>
 <script src="../js/api.js"></script>
 <script src="../js/admin-stats.js"></script>
 <style>
@@ -160,10 +161,7 @@ function go(url) { if (window.__nav) window.__nav.push(url); else location.href 
 ;(async () => {
   const session = await getSession();
   if (!session) { go('login.html'); return; }
-  if (session.type === 'pin') {
-    if (!session.is_admin) { go('customer-overview.html'); return; }     // kunder hører ikke til her
-    activatePinClient();
-  }
+  activatePinClient();
   await loadOverview();
 })();
 

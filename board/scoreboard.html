@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../vendor/supabase.js"></script>
 <script src="../js/config.js"></script>
+<script src="../js/gps-sessions.js"></script>
 <script src="../js/themes.js"></script>
 <script src="../js/map-config.js"></script>
 <script src="../js/map.js"></script>
@@ -236,9 +237,10 @@
 
 <script>
 const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON);          // offentlig klient – kun RPC
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ persistSession:false } });          // offentlig klient – kun RPC
 const qs = new URLSearchParams(location.search);
 const quizId = qs.get('q');
+const managerRole = qs.get('mode');
 let viewRound = Number(qs.get('r')) || null;
 let sbm = null, isManager = false;                              // klient med quizmaster-session
 let prev = {}, prevState = {}, prevLeader = null, firstRender = true, lastData = null, appliedTheme = null;
@@ -254,9 +256,11 @@ function notice(text, err) { const n = $('notice'); n.textContent = text; n.clas
 // ── quizmaster-detektion: kun hvis der ligger en gyldig session OG den må styre dette løb ──
 async function detectManager() {
   try {
-    const s = JSON.parse(localStorage.getItem('pin_session') || 'null');
-    if (!s || !(new Date(s.expires_at) > new Date())) return;
-    sbm = createClient(SUPABASE_URL, SUPABASE_ANON, { global: { headers: { 'x-session': s.session_id } } });
+    const s = GPSPin.read(managerRole);
+    if (!s) return;
+    sbm = createClient(SUPABASE_URL, SUPABASE_ANON, {
+      auth:{ persistSession:false }, global:{ headers:{ 'x-session':s.session_id } }
+    });
     const { data } = await sbm.schema('quiz').rpc('check_session', { p_quiz_id: quizId });
     isManager = data === true;
     $('mgr').classList.toggle('show', isManager);
@@ -371,7 +375,7 @@ function render(d) {
     sel.innerHTML = d.rounds.slice().reverse().map(r => `<option value="${r}" ${r === d.round ? 'selected' : ''}>Runde ${r}${r === q.round_no ? ' (nuværende)' : ''}</option>`).join('');
   } else sel.style.display = 'none';
 
-  $('res-link').href = new URL('../app/results.html?q=' + q.id + '&r=' + d.round, location.href).href;
+  $('res-link').href = new URL('../app/results.html?q=' + q.id + '&r=' + d.round + '&mode=' + managerRole, location.href).href;
   $('btn-end').style.display    = isManager && q.status !== 'arkiveret' ? '' : 'none';
   $('btn-reopen').style.display = isManager && q.status === 'arkiveret' ? '' : 'none';
 

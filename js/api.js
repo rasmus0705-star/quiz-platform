@@ -3,68 +3,34 @@
 // Kræver: config.js indlæst først, supabase-js fra CDN
 // =============================================================
 
-const { createClient } = supabase
+const { createClient } = supabase;
+let sb = createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ persistSession:false } });
+let pinRole = 'admin';
 
-// Basis-klient (ingen session-header)
-let sb = createClient(SUPABASE_URL, SUPABASE_ANON)
-
-// ── PIN session ───────────────────────────────────────────────
-
-function getPinSession() {
-  try {
-    const raw = localStorage.getItem('pin_session')
-    if (!raw) return null
-    const s = JSON.parse(raw)
-    if (!s.expires_at || new Date(s.expires_at) < new Date()) {
-      localStorage.removeItem('pin_session')
-      return null
-    }
-    return s   // { session_id, is_admin, customer_id, expires_at }
-  } catch { return null }
-}
-
-function createPinClient(sessionId) {
-  return createClient(SUPABASE_URL, SUPABASE_ANON, {
-    global: { headers: { 'x-session': sessionId } }
-  })
-}
+function getPinSession() { return GPSPin.read(pinRole); }
 
 function activatePinClient() {
-  const s = getPinSession()
-  if (!s) return false
-  sb = createPinClient(s.session_id)
-  return true
+  const session = getPinSession();
+  if (!session) return false;
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
+    auth:{ persistSession:false },
+    global:{ headers:{ 'x-session':session.session_id } }
+  });
+  return true;
 }
 
-// ── Auth ──────────────────────────────────────────────────────
-
-async function getSession() {
-  const pinSession = getPinSession()
-  if (pinSession) return { type: 'pin', ...pinSession }
-  const { data: { session } } = await sb.auth.getSession()
-  return session
-}
-
-async function signInWithMagicLink(email) {
-  const root = location.href.substring(0, location.href.lastIndexOf('/') + 1)
-  const { error } = await sb.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: root + 'app/dashboard.html' }
-  })
-  return error
+async function getSession(role = pinRole) {
+  pinRole = role;
+  const session = getPinSession();
+  return session ? { type:'pin', ...session } : null;
 }
 
 async function signOut() {
   if (getPinSession()) {
-    // slet sessionen på serveren (ellers lever den videre til den udløber)
-    try { await sb.schema('quiz').rpc('end_session') } catch (_) {}
-    localStorage.removeItem('pin_session')
-    location.href = 'login.html'
-    return
+    try { await sb.schema('quiz').rpc('end_session'); } catch {}
+    GPSPin.clear(pinRole);
   }
-  await sb.auth.signOut()
-  const depth = location.pathname.split('/').length - 2
-  location.href = '../'.repeat(Math.max(0, depth)) + 'index.html'
+  location.href = pinRole === 'admin' ? 'login.html' : 'login.html?mode=customer';
 }
 
 // ── Hold-token adgang (ingen login) ──────────────────────────

@@ -19,7 +19,8 @@
   <script src="../js/map-config.js"></script>
   <script src="../js/map.js"></script>
   <script src="../js/themes.js"></script>
-  <script src="../js/api.js"></script>
+  <script src="../js/gps-sessions.js"></script>
+<script src="../js/api.js"></script>
   <script src="question-bank.js"></script>
   <style>
     #map { height:260px; border-radius:var(--radius); margin-bottom:.75rem; }
@@ -230,10 +231,7 @@ async function init() {
   const session = await getSession();
   if (!session) { location.href = 'login.html'; return; }
 
-  if (session.type === 'pin') {
-    if (!session.is_admin) { location.href = 'customer-editor.html' + (quizId ? '?q=' + quizId : ''); return; }
-    activatePinClient();
-  }
+  activatePinClient();
 
   map = L.map('map').setView([56.3, 10.0], 7);
   // Kortfliser (ikke vektor) i editoren: man klikker direkte på kortet her, og et WebGL-lag kan sluge klikket
